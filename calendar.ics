@@ -10,7 +10,7 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:6a7cf095daf6ae2771e50e03@nofuntroy.com
-DTSTAMP:20261211T212744Z
+DTSTAMP:20261211T223557Z
 DTSTART:20261202T000000Z
 DTEND:20261216T040000Z
 SUMMARY:VCR Vortex - VHS Night: The Fly (1986) / Dead Ringers (1988)
@@ -21,7 +21,7 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/aj7bzz6ad9y8n5x
 END:VEVENT
 BEGIN:VEVENT
 UID:6ac7d08a43f786635726a5c8@nofuntroy.com
-DTSTAMP:20261211T212744Z
+DTSTAMP:20261211T223557Z
 DTSTART:20261212T000000Z
 DTEND:20261212T040000Z
 SUMMARY:Deaf Club / Prize / 100 Psychic Dreams / Violent Streets
@@ -35,7 +35,7 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/dive-presents-deaf-club-p
 END:VEVENT
 BEGIN:VEVENT
 UID:6b0770dda039a80252ceaa3f@nofuntroy.com
-DTSTAMP:20261211T212744Z
+DTSTAMP:20261211T223557Z
 DTSTART:20261213T000000Z
 DTEND:20261213T040000Z
 SUMMARY:No Fun 5 Year Anniversary Show: Talking Heads Cover Show
@@ -49,7 +49,7 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/no-fun-5-year-anniversary
 END:VEVENT
 BEGIN:VEVENT
 UID:6b05eed48056d77a972a3046@nofuntroy.com
-DTSTAMP:20261211T212744Z
+DTSTAMP:20261211T223557Z
 DTSTART:20261213T200000Z
 DTEND:20261214T040000Z
 SUMMARY:NY State Of Grind: A Fast\, Loud and Obnoxious Benefit for CRSC
@@ -63,7 +63,7 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/ny-state-of-grind-a-fast-
 END:VEVENT
 BEGIN:VEVENT
 UID:6a7ceeab2fee3f2761829c73@nofuntroy.com
-DTSTAMP:20261211T212744Z
+DTSTAMP:20261211T223557Z
 DTSTART:20261214T230000Z
 DTEND:20261215T040000Z
 SUMMARY:BYO Vinyl Night + All Day Happy Hour
@@ -73,8 +73,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/553krb3tm2tdacx
  yrrjgsyr998yk3w
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture05@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6a7cf05efd3293271c24e372@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261216T000000Z
 DTEND:20261216T010000Z
 SUMMARY:VCR Vortex - VHS Night: Kill Bill (2003) / Kill Bill 2 (2004)
@@ -84,8 +84,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/nyp7ja3rs72r3aj
  5ctgl7x57r7jw9j
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture06@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6a9ee1155b7cee5fad069d01@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261217T000000Z
 DTEND:20261217T040000Z
 SUMMARY:Lydia Lunch : Murderous Again w/ Tim Dahl + Matt Nelson / Melting R
@@ -99,8 +99,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/lydia-lunch-murderous-aga
  ular
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture07@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6af72b3ea1235635409edf86@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261219T010000Z
 DTEND:20261219T040000Z
 SUMMARY:Hellseeker Goth Nite presents: MODELE
@@ -112,8 +112,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/hellseeker-goth-night-w-m
  roy.com/events/hellseeker-goth-nite-presents-modele
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture08@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b05ef31bd4625373f608b50@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261220T000000Z
 DTEND:20261220T040000Z
 SUMMARY:ETLY Fourth Annual Holiday Show: ETLY / Cali Cuzns / Fire\, Escape!
@@ -127,8 +127,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/etly-fourth-annual-holida
  l-holiday-show-etly-cali-cuzns-fire-escape-daisy-chain
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture09@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6ae211723753997022a1d33a@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261220T233000Z
 DTEND:20261221T040000Z
 SUMMARY:EYEHATEGOD / Ice Queen / Carnwennan
@@ -140,8 +140,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/eyehategod-at-no-fun-tick
  /events/eyehategod
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture10@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6a7ceefd4471ee234d830434@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261221T230000Z
 DTEND:20261222T040000Z
 SUMMARY:BYO Vinyl Night + All Day Happy Hour
@@ -151,8 +151,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/pc9ncahcla8ee63
  rjnwzbph7yrthxx
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture11@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6a7cf0da4471ee234d840032@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261223T000000Z
 DTEND:20261223T040000Z
 SUMMARY:VCR Vortex - VHS Night: Silent Night\, Deadly Night Part 2 (1987) /
@@ -163,8 +163,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/d3swsezdkbyx5nn
  ta3jywpcr7dtg9r
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture12@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b0f1e8f07b36920df06a461@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261224T010000Z
 DTEND:20261224T040000Z
 SUMMARY:No Fun Holiday Karaoke Night
@@ -174,8 +174,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/no-fun-holiday-
  karaoke-night
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture13@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b0f1be94231941fd394a412@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261227T000000Z
 DTEND:20261227T040000Z
 SUMMARY:Pony in the Pancake Annual Holiday Show w/ The AM's / Huntress Wiza
@@ -188,8 +188,8 @@ DESCRIPTION:$10\nDetails: https://www.nofuntroy.com/events/pony-in-the-panc
  os-espejos
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture14@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6a7cef3e189d6e1eb975aa90@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261228T230000Z
 DTEND:20261229T040000Z
 SUMMARY:BYO Vinyl Night + All Day Happy Hour
@@ -199,8 +199,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/t728j5kjkt9cpxw
  db8mekdda9dj9e3
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture15@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b0f1fe14530d362fe9ce597@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261230T000000Z
 DTEND:20261230T040000Z
 SUMMARY:VCR Vortex - VHS Night - SE7EN (1995) / Fallen (1998)
@@ -211,8 +211,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/vcr-vortex-vhs-
  night-se7en-1995-fallen-1998
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture16@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b0f1ee3b5e229562067b6ed@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20261231T000000Z
 DTEND:20261231T010000Z
 SUMMARY:No Fun Open Mic & Talent Show
@@ -222,8 +222,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/no-fun-open-mic
  -talent-show-4
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture17@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b05f0a6f6bf0018bfee7b95@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20270101T170000Z
 DTEND:20270108T170000Z
 SUMMARY:CLOSED FOR WINTER BREAK
@@ -233,8 +233,8 @@ DESCRIPTION:CLOSED FOR WINTER BREAK\nDetails: https://www.nofuntroy.com/eve
  nts/closed-for-winter-break
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture18@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b0f2116be1c495862b6a69b@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20270113T000000Z
 DTEND:20270113T040000Z
 SUMMARY:VCR Vortex - VHS Night - Wicked City (1987) / Demon City Shinjuku (
@@ -246,8 +246,8 @@ DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/vcr-vortex-vhs-
  night-wicked-city-1987-demon-city-shinjuku-1988
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture19@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b135a9cca6ff66fd0118193@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20270116T000000Z
 DTEND:20270116T040000Z
 SUMMARY:Rare DM + Architrave - presented by Hellseeker + Future Ruins
@@ -260,8 +260,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/rare-dm-architrave-presen
  llseeker-future-ruins
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture20@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b05efba8879e96e2bde2f9c@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20270118T000000Z
 DTEND:20270118T040000Z
 SUMMARY:Messer Chups / Nicky Diamonds
@@ -273,8 +273,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/messer-chups-nicky-diamon
  www.nofuntroy.com/events/messer-chups-nicky-diamonds
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture21@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b05f00b14e7a707f2652630@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20270124T000000Z
 DTEND:20270124T040000Z
 SUMMARY:Temple of Bones / Intrusive / Skull Mason / Pawn of Shame
@@ -287,8 +287,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/temple-of-bones-intrusive
  on-pawn-of-shame
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture22@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b1234529c84720766ae2a50@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20270206T000000Z
 DTEND:20270207T040000Z
 SUMMARY:Wicca Phase Springs Eternal / Trauma Ray
@@ -300,8 +300,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/wicca-phase-springs-etern
  /www.nofuntroy.com/events/wicca-phase-springs-eternal-trauma-ray
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture23@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6aecf99575d4c71dd97129b0@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20270223T000000Z
 DTEND:20270223T040000Z
 SUMMARY:Lydia Loveless / The Regal Selects
@@ -313,8 +313,8 @@ DESCRIPTION:Tickets: https://www.eventbrite.com/e/lydia-loveless-wsg-the-re
  ww.nofuntroy.com/events/lydia-loveless
 END:VEVENT
 BEGIN:VEVENT
-UID:fixture24@nofuntroy.com
-DTSTAMP:20261211T212744Z
+UID:6b05f04399f8ee6738308db5@nofuntroy.com
+DTSTAMP:20261211T223557Z
 DTSTART:20270327T230000Z
 DTEND:20270328T030000Z
 SUMMARY:Efrim Manuel Menuck and Tashi Dorji Present BLOOM AND RUIN / One Le
