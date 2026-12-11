@@ -1,14 +1,14 @@
 {
- "digest": "34a94b08bcc6f750",
- "look": "b0320afc2f10",
- "generated": "2026-12-11T17:43:47.486454-05:00",
+ "digest": "ef2abb5064ac2fb9",
+ "look": "4da04e79cd58",
+ "generated": "2026-12-11T17:53:56.972568-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
    "uid": "6a7cf095daf6ae2771e50e03@nofuntroy.com",
    "title": "VCR Vortex - VHS Night: The Fly (1986) / Dead Ringers (1988)",
    "start": "2026-12-01T19:00:00.246000-05:00",
-   "end": "2026-12-15T23:00:00.246000-05:00",
+   "end": "2026-12-01T23:00:00-05:00",
    "page_url": "https://www.nofuntroy.com/events/aj7bzz6ad9y8n5xbzzc7jgnl9ff3nn",
    "ticket_url": null,
    "label": "FREE",
