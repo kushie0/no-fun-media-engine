@@ -59,6 +59,17 @@ class Build(unittest.TestCase):
         self.assertNotIn("{style}", page)
         self.assertNotIn("{script}", page)
 
+    def test_only_closures_span_days(self):
+        for n in self.nights:
+            hours = (datetime.fromisoformat(n.end) - datetime.fromisoformat(n.start)).total_seconds() / 3600
+            if "CLOSED" in n.title.upper():
+                self.assertGreater(hours, 30, n.title)
+            else:
+                self.assertLessEqual(hours, 30, n.title)
+        vcr = next(n for n in self.nights if "The Fly" in n.title)
+        self.assertEqual(vcr.start[:10], "2026-12-01")
+        self.assertEqual(vcr.end[:16], "2026-12-01T23:00")
+
     def test_titles_are_escaped(self):
         feed = {"upcoming": [{"id": "x", "title": "<script>alert(1)</script>", "fullUrl": "/events/x",
                               "startDate": 1797033600000, "endDate": 1797048000000, "body": ""}]}

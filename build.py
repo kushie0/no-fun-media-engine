@@ -33,7 +33,7 @@ import sys
 import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -126,6 +126,11 @@ def nights_from_feed(feed: dict) -> list[Night]:
             continue
         if not end or end < start:
             end = start
+        # No Fun's listings are single nights. Only a closure (like a winter break) really spans days,
+        # so any other listing that runs past the next day is drawn as one night on its start date.
+        if end - start > timedelta(hours=30) and not re.search(r"\bclosed\b", title, re.I):
+            same_night = start.replace(hour=end.hour, minute=end.minute, second=0, microsecond=0)
+            end = same_night if same_night > start else start + timedelta(hours=4)
         full = str(ev.get("fullUrl") or "")
         page = SHOWS_BASE + full if full.startswith("/") else SHOWS_BASE + "/events"
         image = ev.get("assetUrl")
@@ -253,7 +258,7 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime) -> str:
             btn = "Tickets" if n.ticket_url else "Details"
             tag = f'<span class="tag">{esc(n.label)}</span>' if n.label else ""
             parts.append(
-                f'<li class="night" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}">'
+                f'<li class="night" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}" data-end="{esc(n.end)}">'
                 f'<div class="date"><span class="dow">{s.strftime("%a")}</span>'
                 f'<span class="dom">{s.day}</span><span class="mon">{s.strftime("%b")}</span></div>'
                 f'<a class="flyer" href="{esc(n.page_url)}" target="_blank" rel="noopener">{img}</a>'
@@ -273,7 +278,7 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime) -> str:
         gcal=esc(gcal),
         ics=esc(ics_url),
         data=data,
-        count=len(nights),
+        count=sum(1 for n in nights if datetime.fromisoformat(n.end) >= stamp),
         style=STYLE,
         script=SCRIPT,
     )
@@ -379,6 +384,7 @@ body.month .list { display:none; } body.month .grid { display:block; }
 .span.e { margin-right:0; border-radius:0 3px 3px 0; }
 .span.closed { background:#4a1512; }
 .daylist { display:none; }
+.list .night.gone, .list .month.gone { display:none; }
 .daylist h3.dayhead { font-size:15px; color:var(--dim); font-weight:400; margin:16px 0 0; }
 .foot { color:#777; font-size:12px; margin-top:20px; }
 
@@ -527,6 +533,13 @@ SCRIPT = r"""
   document.querySelectorAll(".views button").forEach(function (b) {
     b.addEventListener("click", function () { setView(b.dataset.view); });
   });
+  // The page may be days old, so nights that have already ended drop out of the list (the grid keeps them, dimmed).
+  var now = Date.now();
+  document.querySelectorAll(".list .night").forEach(function (li) {
+    if (Date.parse(li.dataset.end) < now) li.classList.add("gone"); });
+  document.querySelectorAll(".list .month").forEach(function (sec) {
+    if (!sec.querySelector(".night:not(.gone)")) sec.classList.add("gone"); });
+
   // ?view=month or ?view=list picks the opening view; otherwise month on wide screens, list on phones.
   var asked = (location.search.match(/[?&]view=(month|list)/) || [])[1];
   setView(asked || (phone.matches ? "list" : "month"));
