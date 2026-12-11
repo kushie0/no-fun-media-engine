@@ -553,17 +553,20 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
     now = now or datetime.now(tz=TZ)
     out.mkdir(parents=True, exist_ok=True)
     new = digest(nights)
+    # A change to the page's design also counts, so a new layout goes out even on a quiet day.
+    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
     if not force and old_file.exists():
         try:
-            if json.loads(old_file.read_text("utf-8")).get("digest") == new:
+            old = json.loads(old_file.read_text("utf-8"))
+            if old.get("digest") == new and old.get("look") == look:
                 return False
         except ValueError:
             pass
     (out / "index.html").write_text(build_html(nights, site_url, now), "utf-8")
     (out / "calendar.ics").write_bytes(build_ics(nights, now).encode("utf-8"))
     old_file.write_text(json.dumps({
-        "digest": new, "generated": now.isoformat(), "source": FEED_URL,
+        "digest": new, "look": look, "generated": now.isoformat(), "source": FEED_URL,
         "nights": [asdict(n) for n in nights]}, indent=1, ensure_ascii=False) + "\n", "utf-8")
     (out / ".nojekyll").write_text("")
     return True
