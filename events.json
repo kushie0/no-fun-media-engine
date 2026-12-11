@@ -1,0 +1,257 @@
+{
+ "digest": "27e52aea7536b388",
+ "generated": "2026-12-11T16:27:44.850990-05:00",
+ "source": "https://www.nofuntroy.com/events?format=json",
+ "nights": [
+  {
+   "uid": "6a7cf095daf6ae2771e50e03@nofuntroy.com",
+   "title": "VCR Vortex - VHS Night: The Fly (1986) / Dead Ringers (1988)",
+   "start": "2026-12-01T19:00:00-05:00",
+   "end": "2026-12-15T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/aj7bzz6ad9y8n5xbzzc7jgnl9ff3nn",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793382087427-3EWCEGWI6OKC3UAPT3L3/Screenshot+2026-10-30+at+1.41.03%E2%80%AFPM.png"
+  },
+  {
+   "uid": "6ac7d08a43f786635726a5c8@nofuntroy.com",
+   "title": "Deaf Club / Prize / 100 Psychic Dreams / Violent Streets",
+   "start": "2026-12-11T19:00:00-05:00",
+   "end": "2026-12-11T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/deaf-club-prize-100-psychic-dreams-violent-streets",
+   "ticket_url": "https://www.eventbrite.com/e/dive-presents-deaf-club-prize-100-psychic-dreams-violent-streets-tickets-2002431110355?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1791480147354-2KVPFB7CFEZHNUW4B2Y7/825310029_1081321631559799_1394541147440597265_n.jpg"
+  },
+  {
+   "uid": "6b0770dda039a80252ceaa3f@nofuntroy.com",
+   "title": "No Fun 5 Year Anniversary Show: Talking Heads Cover Show",
+   "start": "2026-12-12T19:00:00-05:00",
+   "end": "2026-12-12T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/no-fun-5-year-anniversary-show-talking-heads-cover-show",
+   "ticket_url": "https://www.eventbrite.com/e/no-fun-5-year-anniversary-show-talking-heads-cover-show-tickets-2005489065782?aff=oddtdtcreator",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1795649831018-M5DL39XZEZYII6EUOBH0/1.jpeg"
+  },
+  {
+   "uid": "6b05eed48056d77a972a3046@nofuntroy.com",
+   "title": "NY State Of Grind: A Fast, Loud and Obnoxious Benefit for CRSC",
+   "start": "2026-12-13T15:00:00-05:00",
+   "end": "2026-12-13T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/ny-state-of-grind-a-fast-loud-and-obnoxious-benefit-for-crsc",
+   "ticket_url": "https://www.eventbrite.com/e/ny-state-of-grind-a-fast-loud-and-obnoxious-benefit-for-crsc-tickets-2004672377044?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1795550988570-4P1874OZEPWZJ87556VO/https%253A%252F%252Fcdn-4.webp"
+  },
+  {
+   "uid": "6a7ceeab2fee3f2761829c73@nofuntroy.com",
+   "title": "BYO Vinyl Night + All Day Happy Hour",
+   "start": "2026-12-14T18:00:00-05:00",
+   "end": "2026-12-14T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/553krb3tm2tdacxyrrjgsyr998yk3w",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1786572496224-15WNPV96Y2UMLKL4J7WK/BYOVplus.png.webp"
+  },
+  {
+   "uid": "fixture05@nofuntroy.com",
+   "title": "VCR Vortex - VHS Night: Kill Bill (2003) / Kill Bill 2 (2004)",
+   "start": "2026-12-15T19:00:00-05:00",
+   "end": "2026-12-15T20:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/nyp7ja3rs72r3aj5ctgl7x57r7jw9j",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": null
+  },
+  {
+   "uid": "fixture06@nofuntroy.com",
+   "title": "Lydia Lunch : Murderous Again w/ Tim Dahl + Matt Nelson / Melting Regular",
+   "start": "2026-12-16T19:00:00-05:00",
+   "end": "2026-12-16T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/lydia-lunch-murderous-again-w-tim-dahl-matt-nelson-melting-regular",
+   "ticket_url": "https://www.eventbrite.com/e/lydia-lunch-murderous-again-tickets-2000033814980?aff=oddtdtcreator",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture07@nofuntroy.com",
+   "title": "Hellseeker Goth Nite presents: MODELE",
+   "start": "2026-12-18T20:00:00-05:00",
+   "end": "2026-12-18T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/hellseeker-goth-nite-presents-modele",
+   "ticket_url": "https://www.eventbrite.com/e/hellseeker-goth-night-w-modele-tickets-2004815908350?aff=oddtdtcreator",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture08@nofuntroy.com",
+   "title": "ETLY Fourth Annual Holiday Show: ETLY / Cali Cuzns / Fire, Escape! / Daisy Chain",
+   "start": "2026-12-19T19:00:00-05:00",
+   "end": "2026-12-19T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/etly-fourth-annual-holiday-show-etly-cali-cuzns-fire-escape-daisy-chain",
+   "ticket_url": "https://www.eventbrite.com/e/etly-fourth-annual-holiday-show-etlycali-cuzns-fire-escapedaisy-chain-tickets-2004843266178?aff=ebdsoporgprofile",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture09@nofuntroy.com",
+   "title": "EYEHATEGOD / Ice Queen / Carnwennan",
+   "start": "2026-12-20T18:30:00-05:00",
+   "end": "2026-12-20T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/eyehategod",
+   "ticket_url": "https://www.eventbrite.com/e/eyehategod-at-no-fun-tickets-2003933066747?aff=ebdsoporgprofile",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture10@nofuntroy.com",
+   "title": "BYO Vinyl Night + All Day Happy Hour",
+   "start": "2026-12-21T18:00:00-05:00",
+   "end": "2026-12-21T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/pc9ncahcla8ee63rjnwzbph7yrthxx",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": null
+  },
+  {
+   "uid": "fixture11@nofuntroy.com",
+   "title": "VCR Vortex - VHS Night: Silent Night, Deadly Night Part 2 (1987) / Christmas at Pee Wee’s Playhouse (1988)",
+   "start": "2026-12-22T19:00:00-05:00",
+   "end": "2026-12-22T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/d3swsezdkbyx5nnta3jywpcr7dtg9r",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": null
+  },
+  {
+   "uid": "fixture12@nofuntroy.com",
+   "title": "No Fun Holiday Karaoke Night",
+   "start": "2026-12-23T20:00:00-05:00",
+   "end": "2026-12-23T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/no-fun-holiday-karaoke-night",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": null
+  },
+  {
+   "uid": "fixture13@nofuntroy.com",
+   "title": "Pony in the Pancake Annual Holiday Show w/ The AM's / Huntress Wizard / Greetings / Cooper's hawk / Los Espejos",
+   "start": "2026-12-26T19:00:00-05:00",
+   "end": "2026-12-26T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/pony-in-the-pancake-annual-holiday-show-w-the-ams-huntress-wizard-greetings-coopers-hawk-los-espejos",
+   "ticket_url": null,
+   "label": "$10",
+   "image": null
+  },
+  {
+   "uid": "fixture14@nofuntroy.com",
+   "title": "BYO Vinyl Night + All Day Happy Hour",
+   "start": "2026-12-28T18:00:00-05:00",
+   "end": "2026-12-28T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/t728j5kjkt9cpxwdb8mekdda9dj9e3",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": null
+  },
+  {
+   "uid": "fixture15@nofuntroy.com",
+   "title": "VCR Vortex - VHS Night - SE7EN (1995) / Fallen (1998)",
+   "start": "2026-12-29T19:00:00-05:00",
+   "end": "2026-12-29T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/vcr-vortex-vhs-night-se7en-1995-fallen-1998",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": null
+  },
+  {
+   "uid": "fixture16@nofuntroy.com",
+   "title": "No Fun Open Mic & Talent Show",
+   "start": "2026-12-30T19:00:00-05:00",
+   "end": "2026-12-30T20:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/no-fun-open-mic-talent-show-4",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": null
+  },
+  {
+   "uid": "fixture17@nofuntroy.com",
+   "title": "CLOSED FOR WINTER BREAK",
+   "start": "2027-01-01T12:00:00-05:00",
+   "end": "2027-01-08T12:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/closed-for-winter-break",
+   "ticket_url": null,
+   "label": "CLOSED FOR WINTER BREAK",
+   "image": null
+  },
+  {
+   "uid": "fixture18@nofuntroy.com",
+   "title": "VCR Vortex - VHS Night - Wicked City (1987) / Demon City Shinjuku (1988)",
+   "start": "2027-01-12T19:00:00-05:00",
+   "end": "2027-01-12T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/vcr-vortex-vhs-night-wicked-city-1987-demon-city-shinjuku-1988",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": null
+  },
+  {
+   "uid": "fixture19@nofuntroy.com",
+   "title": "Rare DM + Architrave - presented by Hellseeker + Future Ruins",
+   "start": "2027-01-15T19:00:00-05:00",
+   "end": "2027-01-15T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/rare-dm-architrave-presented-by-hellseeker-future-ruins",
+   "ticket_url": "https://www.eventbrite.com/e/rare-dm-architrave-presented-by-hellseeker-future-ruins-tickets-2005995847580?aff=oddtdtcreator",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture20@nofuntroy.com",
+   "title": "Messer Chups / Nicky Diamonds",
+   "start": "2027-01-17T19:00:00-05:00",
+   "end": "2027-01-17T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/messer-chups-nicky-diamonds",
+   "ticket_url": "https://www.eventbrite.com/e/messer-chups-nicky-diamonds-at-no-fun-tickets-2004720697572?aff=ebdsoporgprofile",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture21@nofuntroy.com",
+   "title": "Temple of Bones / Intrusive / Skull Mason / Pawn of Shame",
+   "start": "2027-01-23T19:00:00-05:00",
+   "end": "2027-01-23T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/temple-of-bones-intrusive-skull-mason-pawn-of-shame",
+   "ticket_url": "https://www.eventbrite.com/e/temple-of-bones-intrusive-skull-mason-pawn-of-shame-tickets-2005213945891?aff=ebdsoporgprofile",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture22@nofuntroy.com",
+   "title": "Wicca Phase Springs Eternal / Trauma Ray",
+   "start": "2027-02-05T19:00:00-05:00",
+   "end": "2027-02-06T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/wicca-phase-springs-eternal-trauma-ray",
+   "ticket_url": "https://www.eventbrite.com/e/wicca-phase-springs-eternal-trauma-ray-tickets-2005779718131?aff=ebdsoporgprofile",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture23@nofuntroy.com",
+   "title": "Lydia Loveless / The Regal Selects",
+   "start": "2027-02-22T19:00:00-05:00",
+   "end": "2027-02-22T23:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/lydia-loveless",
+   "ticket_url": "https://www.eventbrite.com/e/lydia-loveless-wsg-the-regal-selects-tickets-2004122665843?aff=ebdsoporgprofile",
+   "label": null,
+   "image": null
+  },
+  {
+   "uid": "fixture24@nofuntroy.com",
+   "title": "Efrim Manuel Menuck and Tashi Dorji Present BLOOM AND RUIN / One Leg One Eye",
+   "start": "2027-03-27T19:00:00-04:00",
+   "end": "2027-03-27T23:00:00-04:00",
+   "page_url": "https://www.nofuntroy.com/events/efrim-manuel-menuck-and-tashi-dorji-present-bloom-and-ruin-one-leg-one-eye",
+   "ticket_url": "https://www.eventbrite.com/e/efrim-manuel-menuck-and-tashi-dorji-present-bloom-and-ruin-tickets-2005055558149?aff=ebdsoporgprofile",
+   "label": null,
+   "image": null
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+# Rebuilds the calendar from the public nofuntroy.com shows list and commits it
+# when the nights changed.
+#
+# Where it runs:
+#  - On the test home (gh-pages branch of no-fun-media-engine) only "push" fires,
+#    because GitHub runs schedules from a repo's default branch only.
+#  - In a calendar-only repo whose default branch holds this file, the daily
+#    schedule and the Run workflow button work too.
+name: Refresh calendar
+
+on:
+  push:
+    branches: [gh-pages, main]
+  schedule:
+    - cron: "15 10 * * *"   # 5:15 AM Eastern (10:15 UTC)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-calendar
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests
+        run: python -m unittest discover -s tests
+      - name: Build from the live shows list
+        # gh-pages serves the repo root; a calendar-only repo would use docs/
+        run: |
+          if [ "${GITHUB_REF_NAME}" = "gh-pages" ]; then OUT=.; else OUT=docs; fi
+          python build.py --out "$OUT"
+      - name: Commit if the nights changed
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then echo "no change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "calendar: refresh $(date -u +%Y-%m-%d)"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
