@@ -48,6 +48,17 @@ class Build(unittest.TestCase):
         self.assertNotIn("<script>alert", page)
         self.assertEqual(page.count('class="night"'), 25)
 
+    def test_month_view_is_wired(self):
+        from datetime import datetime
+        page = build.build_html(self.nights, build.SITE_URL, datetime.now(tz=build.TZ))
+        self.assertIn('data-view="month"', page)
+        self.assertIn('id="grid"', page)
+        self.assertEqual(page.count('class="night"'), len(self.nights))
+        for n in self.nights:
+            self.assertIn(f'data-uid="{n.uid}"', page)
+        self.assertNotIn("{style}", page)
+        self.assertNotIn("{script}", page)
+
     def test_titles_are_escaped(self):
         feed = {"upcoming": [{"id": "x", "title": "<script>alert(1)</script>", "fullUrl": "/events/x",
                               "startDate": 1797033600000, "endDate": 1797048000000, "body": ""}]}

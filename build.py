@@ -253,7 +253,7 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime) -> str:
             btn = "Tickets" if n.ticket_url else "Details"
             tag = f'<span class="tag">{esc(n.label)}</span>' if n.label else ""
             parts.append(
-                f'<li class="night" data-day="{s.strftime("%Y-%m-%d")}">'
+                f'<li class="night" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}">'
                 f'<div class="date"><span class="dow">{s.strftime("%a")}</span>'
                 f'<span class="dom">{s.day}</span><span class="mon">{s.strftime("%b")}</span></div>'
                 f'<a class="flyer" href="{esc(n.page_url)}" target="_blank" rel="noopener">{img}</a>'
@@ -274,6 +274,8 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime) -> str:
         ics=esc(ics_url),
         data=data,
         count=len(nights),
+        style=STYLE,
+        script=SCRIPT,
     )
 
 
@@ -285,61 +287,15 @@ TEMPLATE = """<!DOCTYPE html>
 <title>No Fun shows calendar</title>
 <link rel="alternate" type="text/calendar" title="No Fun shows" href="{ics}">
 <style>
-:root {{ --bg:#000; --fg:#fff; --dim:#b8b8b8; --line:#2a2a2a; --accent:#e0251b; }}
-* {{ box-sizing:border-box; }}
-html,body {{ margin:0; background:var(--bg); color:var(--fg);
-  font:16px/1.4 "Poppins","Helvetica Neue",Arial,sans-serif; }}
-a {{ color:inherit; }}
-.wrap {{ max-width:960px; margin:0 auto; padding:16px; }}
-.top {{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }}
-.views button, .sub a, .sub button {{ background:none; border:1px solid var(--fg); color:var(--fg);
-  font:inherit; font-size:14px; padding:6px 12px; cursor:pointer; text-decoration:none; display:inline-block; }}
-.views button[aria-pressed="true"] {{ background:var(--fg); color:var(--bg); }}
-.sub {{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:14px; }}
-.sub span {{ color:var(--dim); margin-right:2px; }}
-h2 {{ font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }}
-ol {{ list-style:none; margin:0; padding:0; }}
-.night {{ display:grid; grid-template-columns:54px 84px 1fr auto; gap:14px; align-items:center;
-  padding:12px 0; border-bottom:1px solid var(--line); }}
-.date {{ text-align:center; line-height:1.1; }}
-.dow,.mon {{ display:block; font-size:12px; text-transform:uppercase; color:var(--dim); letter-spacing:.05em; }}
-.dom {{ display:block; font-size:26px; }}
-.flyer img, .noimg {{ width:84px; height:84px; object-fit:cover; display:block; background:#111; }}
-.noimg {{ display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }}
-h3 {{ font-size:17px; font-weight:500; margin:0 0 2px; }}
-h3 a {{ text-decoration:none; }} h3 a:hover {{ text-decoration:underline; }}
-.when {{ margin:0; color:var(--dim); font-size:14px; }}
-.tag {{ display:inline-block; margin-top:4px; font-size:12px; font-weight:700; letter-spacing:.04em;
-  border:1px solid var(--dim); padding:1px 6px; }}
-.btn {{ border:1px solid var(--fg); padding:8px 14px; text-decoration:none; font-size:14px; white-space:nowrap; }}
-.btn:hover {{ background:var(--fg); color:var(--bg); }}
-.grid {{ display:none; }}
-.cal {{ width:100%; border-collapse:collapse; table-layout:fixed; margin-bottom:8px; }}
-.cal th {{ font-size:12px; color:var(--dim); font-weight:400; text-transform:uppercase; padding:4px; }}
-.cal td {{ border:1px solid var(--line); vertical-align:top; height:110px; padding:4px; font-size:12px; }}
-.cal td.out {{ background:#0a0a0a; color:#444; }}
-.cal .n {{ color:var(--dim); }}
-.cal a {{ display:block; margin-top:3px; text-decoration:none; line-height:1.2; overflow:hidden;
-  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; }}
-.cal a:hover {{ text-decoration:underline; }}
-.cal img {{ width:100%; height:48px; object-fit:cover; display:block; margin-top:3px; }}
-body.month .list {{ display:none; }} body.month .grid {{ display:block; }}
-.foot {{ color:#777; font-size:12px; margin-top:20px; }}
-@media (max-width:600px) {{
-  .night {{ grid-template-columns:44px 64px 1fr; gap:10px; }}
-  .flyer img, .noimg {{ width:64px; height:64px; }}
-  .btn {{ grid-column:2 / 4; justify-self:start; padding:6px 12px; }}
-  .dom {{ font-size:22px; }}
-  .views {{ display:none; }} body.month .list {{ display:block; }} body.month .grid {{ display:none; }}
-}}
+{style}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
     <div class="views" role="group" aria-label="View">
-      <button type="button" data-view="list" aria-pressed="true">List</button>
       <button type="button" data-view="month" aria-pressed="false">Month</button>
+      <button type="button" data-view="list" aria-pressed="true">List</button>
     </div>
     <div class="sub">
       <span>Add to your calendar:</span>
@@ -356,71 +312,235 @@ body.month .list {{ display:none; }} body.month .grid {{ display:block; }}
 </div>
 <script id="data" type="application/json">{data}</script>
 <script>
-(function () {{
-  var nights = JSON.parse(document.getElementById("data").textContent);
-  function tell() {{
-    parent.postMessage({{ type: "nofun-cal-height", height: document.documentElement.scrollHeight }}, "*");
-  }}
-  function el(tag, cls, text) {{ var e = document.createElement(tag); if (cls) e.className = cls;
-    if (text != null) e.textContent = text; return e; }}
-  function buildGrid() {{
-    var grid = document.getElementById("grid"); if (grid.childNodes.length) return;
-    var byDay = {{}};
-    nights.forEach(function (n) {{ var d = n.start.slice(0, 10); (byDay[d] = byDay[d] || []).push(n); }});
-    var months = [];
-    nights.forEach(function (n) {{ var m = n.start.slice(0, 7); if (months.indexOf(m) < 0) months.push(m); }});
-    var names = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-    months.forEach(function (m) {{
-      var y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1;
-      grid.appendChild(el("h2", null, names[mo] + " " + y));
-      var t = el("table", "cal"), head = el("tr");
-      ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function (d) {{ head.appendChild(el("th", null, d)); }});
-      t.appendChild(head);
-      var first = new Date(y, mo, 1), day = new Date(y, mo, 1 - first.getDay());
-      for (var w = 0; w < 6; w++) {{
-        var tr = el("tr");
-        for (var i = 0; i < 7; i++) {{
-          var td = el("td", day.getMonth() === mo ? "" : "out");
-          td.appendChild(el("span", "n", String(day.getDate())));
-          var key = day.getFullYear() + "-" + String(day.getMonth() + 1).padStart(2, "0") + "-" +
-                    String(day.getDate()).padStart(2, "0");
-          if (day.getMonth() === mo) (byDay[key] || []).forEach(function (n) {{
-            if (n.image) {{ var im = el("img"); im.src = n.image + "?format=300w"; im.alt = ""; im.loading = "lazy";
-              td.appendChild(im); }}
-            var a = el("a", null, n.title); a.href = n.ticket_url || n.page_url;
-            a.target = "_blank"; a.rel = "noopener"; td.appendChild(a);
-          }});
-          tr.appendChild(td); day.setDate(day.getDate() + 1);
-        }}
-        t.appendChild(tr);
-        if (day.getMonth() !== mo) break;
-      }}
-      grid.appendChild(t);
-    }});
-  }}
-  document.querySelectorAll(".views button").forEach(function (b) {{
-    b.addEventListener("click", function () {{
-      var month = b.dataset.view === "month";
-      if (month) buildGrid();
-      document.body.classList.toggle("month", month);
-      document.querySelectorAll(".views button").forEach(function (x) {{
-        x.setAttribute("aria-pressed", String(x === b)); }});
-      tell();
-    }});
-  }});
-  var copy = document.getElementById("copy");
-  copy.addEventListener("click", function () {{
-    var url = copy.dataset.url;
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-      .then(function () {{ copy.textContent = "Copied"; }},
-            function () {{ window.prompt("Calendar link:", url); }});
-  }});
-  if (window.ResizeObserver) new ResizeObserver(tell).observe(document.body);
-  addEventListener("load", tell); tell();
-}})();
+{script}
 </script>
 </body>
 </html>
+"""
+
+STYLE = r"""
+:root { --bg:#000; --fg:#fff; --dim:#b8b8b8; --line:#2a2a2a; --cell:#0b0b0b; --accent:#e0251b; }
+* { box-sizing:border-box; }
+html,body { margin:0; background:var(--bg); color:var(--fg);
+  font:16px/1.4 "Poppins","Helvetica Neue",Arial,sans-serif; }
+a { color:inherit; }
+.wrap { max-width:1100px; margin:0 auto; padding:16px; }
+.top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.views { display:flex; }
+.views button, .sub a, .sub button, .navbtn { background:none; border:1px solid var(--fg); color:var(--fg);
+  font:inherit; font-size:14px; padding:6px 12px; cursor:pointer; text-decoration:none; display:inline-block; }
+.views button + button { border-left:0; }
+.views button[aria-pressed="true"] { background:var(--fg); color:var(--bg); }
+.sub { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:14px; }
+.sub span { color:var(--dim); margin-right:2px; }
+h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
+ol { list-style:none; margin:0; padding:0; }
+.night { display:grid; grid-template-columns:54px 84px 1fr auto; gap:14px; align-items:center;
+  padding:12px 0; border-bottom:1px solid var(--line); }
+.date { text-align:center; line-height:1.1; }
+.dow,.mon { display:block; font-size:12px; text-transform:uppercase; color:var(--dim); letter-spacing:.05em; }
+.dom { display:block; font-size:26px; }
+.flyer img, .noimg { width:84px; height:84px; object-fit:cover; display:block; background:#111; }
+.noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
+h3 { font-size:17px; font-weight:500; margin:0 0 2px; }
+h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
+.when { margin:0; color:var(--dim); font-size:14px; }
+.tag { display:inline-block; margin-top:4px; font-size:12px; font-weight:700; letter-spacing:.04em;
+  border:1px solid var(--dim); padding:1px 6px; }
+.btn { border:1px solid var(--fg); padding:8px 14px; text-decoration:none; font-size:14px; white-space:nowrap; }
+.btn:hover { background:var(--fg); color:var(--bg); }
+
+/* month grid */
+.grid { display:none; }
+body.month .list { display:none; } body.month .grid { display:block; }
+.mnav { display:flex; align-items:center; justify-content:space-between; margin:20px 0 10px; }
+.mnav h2 { border:0; margin:0; padding:0; }
+.navbtn { font-size:20px; line-height:1; padding:6px 14px; }
+.navbtn:disabled { opacity:.25; cursor:default; }
+.cal { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); border-top:1px solid var(--line); border-left:1px solid var(--line); }
+.dh { font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; padding:6px;
+  border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+.cell { min-height:150px; padding:4px 4px 6px; border-right:1px solid var(--line); border-bottom:1px solid var(--line);
+  background:var(--cell); display:flex; flex-direction:column; gap:4px; min-width:0; }
+.cell.out { background:transparent; }
+.cell.out .n { color:#3a3a3a; }
+.cell.past { opacity:.45; }
+.cell .n { font-size:13px; color:var(--dim); padding:1px 3px; align-self:flex-start; }
+.cell.today .n { background:var(--accent); color:#fff; border-radius:3px; }
+.ev { display:block; text-decoration:none; font-size:12px; line-height:1.25; min-width:0; }
+.ev img { width:100%; aspect-ratio:4/5; max-height:150px; object-fit:cover; display:block; background:#111; margin-bottom:3px; }
+.ev .t { color:var(--dim); display:block; }
+.ev .tt { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; font-weight:500; }
+.ev .tag { font-size:10px; margin-top:2px; padding:0 4px; }
+.ev:hover .tt { text-decoration:underline; }
+.span { display:block; font-size:11px; line-height:1.3; text-decoration:none; padding:2px 5px; background:#3a3a3a;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin:0 -5px; min-height:18px; }
+.span.s { margin-left:0; border-radius:3px 0 0 3px; }
+.span.e { margin-right:0; border-radius:0 3px 3px 0; }
+.span.closed { background:#4a1512; }
+.daylist { display:none; }
+.daylist h3.dayhead { font-size:15px; color:var(--dim); font-weight:400; margin:16px 0 0; }
+.foot { color:#777; font-size:12px; margin-top:20px; }
+
+@media (max-width:640px) {
+  .night { grid-template-columns:44px 64px 1fr; gap:10px; }
+  .flyer img, .noimg { width:64px; height:64px; }
+  .btn { grid-column:2 / 4; justify-self:start; padding:6px 12px; }
+  .dom { font-size:22px; }
+  /* phone month: compact grid, tap a day to see its shows below */
+  .cell { min-height:52px; padding:3px; align-items:center; cursor:default; gap:2px; }
+  .cell.has { cursor:pointer; }
+  .cell .n { align-self:center; font-size:14px; }
+  .cell .ev { display:none; }
+  .cell.has:not(.only-span)::after { content:""; width:6px; height:6px; border-radius:50%; background:var(--fg); }
+  .span { font-size:0; min-height:4px; padding:0; width:calc(100% + 6px); margin:0 -3px; }
+  .span.s { margin-left:0; } .span.e { margin-right:0; }
+  .cell.sel { outline:2px solid var(--fg); outline-offset:-2px; }
+  .daylist { display:block; }
+}
+"""
+
+SCRIPT = r"""
+(function () {
+  var nights = JSON.parse(document.getElementById("data").textContent);
+  var NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  var phone = window.matchMedia("(max-width:640px)");
+  function tell() {
+    parent.postMessage({ type: "nofun-cal-height", height: document.documentElement.scrollHeight }, "*");
+  }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls;
+    if (text != null) e.textContent = text; return e; }
+  function pad(n) { return String(n).padStart(2, "0"); }
+  function key(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function day0(s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); }
+  function clock(s) { var h = +s.slice(11, 13), m = s.slice(14, 16), ap = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12; return h + (m === "00" ? "" : ":" + m) + " " + ap; }
+  function link(a, n) { a.href = n.ticket_url || n.page_url; a.target = "_blank"; a.rel = "noopener"; }
+
+  // Today at the venue, not wherever the reader is.
+  var today;
+  try { today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York",
+          year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
+  catch (e) { today = key(new Date()); }
+
+  // A listing that runs past the next day (a closure, a run of nights) shows as a bar across its days.
+  var byDay = {}, lastM = 0;
+  function put(k, n) { (byDay[k] = byDay[k] || []).push(n); }
+  nights.forEach(function (n) {
+    n.multi = (Date.parse(n.end) - Date.parse(n.start)) / 36e5 > 30;
+    n.closed = /closed/i.test(n.title);
+    var s = day0(n.start), e = n.multi ? day0(n.end) : s;
+    for (var d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) put(key(d), n);
+    lastM = Math.max(lastM, e.getFullYear() * 12 + e.getMonth());
+  });
+  var firstM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
+  if (lastM < firstM) lastM = firstM;
+  var cur = firstM, selected = null;
+
+  function render() {
+    var grid = document.getElementById("grid"); grid.textContent = "";
+    var y = Math.floor(cur / 12), mo = cur % 12;
+    var nav = el("div", "mnav");
+    var prev = el("button", "navbtn", "‹"), next = el("button", "navbtn", "›");
+    prev.type = next.type = "button";
+    prev.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month");
+    prev.disabled = cur <= firstM; next.disabled = cur >= lastM;
+    prev.onclick = function () { cur--; selected = null; render(); };
+    next.onclick = function () { cur++; selected = null; render(); };
+    nav.appendChild(prev); nav.appendChild(el("h2", null, NAMES[mo] + " " + y)); nav.appendChild(next);
+    grid.appendChild(nav);
+
+    var cal = el("div", "cal");
+    DOW.forEach(function (d) { cal.appendChild(el("div", "dh", d)); });
+    var first = new Date(y, mo, 1), lastDay = new Date(y, mo + 1, 0).getDate();
+    var cells = Math.ceil((first.getDay() + lastDay) / 7) * 7;
+    var day = new Date(y, mo, 1 - first.getDay()), firstShowDay = null;
+    for (var i = 0; i < cells; i++) {
+      var k = key(day), inMonth = day.getMonth() === mo;
+      var c = el("div", "cell" + (inMonth ? "" : " out") + (k < today ? " past" : "") + (k === today ? " today" : ""));
+      c.dataset.day = k;
+      c.appendChild(el("span", "n", String(day.getDate())));
+      var list = inMonth ? (byDay[k] || []) : [];
+      list.filter(function (n) { return n.multi; }).forEach(function (n) {
+        var sp = el("a", "span" + (n.closed ? " closed" : "")); link(sp, n); sp.title = n.title;
+        var sk = n.start.slice(0, 10), ek = n.end.slice(0, 10);
+        if (k === sk) sp.className += " s";
+        if (k === ek) sp.className += " e";
+        sp.textContent = (k === sk || day.getDay() === 0 || day.getDate() === 1) ? n.title : " ";
+        c.appendChild(sp);
+      });
+      list.filter(function (n) { return !n.multi; }).forEach(function (n) {
+        var a = el("a", "ev"); link(a, n);
+        if (n.image) { var im = el("img"); im.src = n.image + "?format=300w"; im.alt = ""; im.loading = "lazy";
+          a.appendChild(im); }
+        a.appendChild(el("span", "t", clock(n.start)));
+        a.appendChild(el("span", "tt", n.title));
+        if (n.label) a.appendChild(el("span", "tag", n.label));
+        c.appendChild(a);
+      });
+      if (list.length) {
+        c.className += " has";
+        if (list.every(function (n) { return n.multi; })) c.className += " only-span";
+        if (!firstShowDay && k >= today) firstShowDay = k;
+        c.addEventListener("click", function (ev) {
+          if (!phone.matches) return;
+          ev.preventDefault(); selected = this.dataset.day; showDay();
+        });
+      }
+      cal.appendChild(c); day.setDate(day.getDate() + 1);
+    }
+    grid.appendChild(cal);
+    grid.appendChild(el("div", "daylist"));
+    if (!selected) selected = firstShowDay;
+    showDay();
+  }
+
+  // Phones: the grid is too narrow for flyers, so the chosen day's shows appear under it.
+  function showDay() {
+    var grid = document.getElementById("grid"), box = grid.querySelector(".daylist");
+    grid.querySelectorAll(".cell.sel").forEach(function (c) { c.classList.remove("sel"); });
+    box.textContent = "";
+    if (selected) {
+      var c = grid.querySelector('.cell[data-day="' + selected + '"]');
+      if (c) c.classList.add("sel");
+      var d = day0(selected);
+      box.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
+      var ol = el("ol");
+      (byDay[selected] || []).forEach(function (n) {
+        var li = document.querySelector('.list .night[data-uid="' + CSS.escape(n.uid) + '"]');
+        if (li) ol.appendChild(li.cloneNode(true));
+      });
+      box.appendChild(ol);
+    }
+    tell();
+  }
+
+  function setView(v) {
+    var month = v === "month";
+    if (month && !document.getElementById("grid").childNodes.length) render();
+    document.body.classList.toggle("month", month);
+    document.querySelectorAll(".views button").forEach(function (x) {
+      x.setAttribute("aria-pressed", String(x.dataset.view === v)); });
+    tell();
+  }
+  document.querySelectorAll(".views button").forEach(function (b) {
+    b.addEventListener("click", function () { setView(b.dataset.view); });
+  });
+  // ?view=month or ?view=list picks the opening view; otherwise month on wide screens, list on phones.
+  var asked = (location.search.match(/[?&]view=(month|list)/) || [])[1];
+  setView(asked || (phone.matches ? "list" : "month"));
+
+  var copy = document.getElementById("copy");
+  copy.addEventListener("click", function () {
+    var url = copy.dataset.url;
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(function () { copy.textContent = "Copied"; },
+            function () { window.prompt("Calendar link:", url); });
+  });
+  if (window.ResizeObserver) new ResizeObserver(tell).observe(document.body);
+  addEventListener("load", tell); tell();
+})();
 """
 
 
