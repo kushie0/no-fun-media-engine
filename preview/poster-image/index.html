@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>No Fun calendar mockup: the real monthly poster, tappable</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/nights.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; color: #0b0b0b; font-family: "Archivo", system-ui, sans-serif; }
+  body { padding: 14px; }
+  .note { max-width: 900px; margin: 0 auto 10px; font-size: 13px; color: #555; border: 1px dashed #aaa; padding: 8px 10px; }
+  .poster { position: relative; max-width: 900px; margin: 0 auto; line-height: 0; }
+  .poster img { width: 100%; height: auto; display: block; }
+  .hit { position: absolute; display: block; padding: 0; margin: 0; border: 0; background: transparent; cursor: pointer; }
+  .hit:hover, .hit:focus-visible { background: rgba(255, 220, 0, .28); outline: 3px solid #000; outline-offset: -3px; }
+  .hit.has::after { content: ""; position: absolute; right: 6%; bottom: 7%; width: 7px; height: 7px; border-radius: 50%; background: #e0251b; box-shadow: 0 0 0 2px #fff; }
+  .hint { max-width: 900px; margin: 8px auto 0; font-size: 13px; color: #444; text-align: center; }
+  @media (max-width: 600px) { body { padding: 8px; } .hit.has::after { width: 5px; height: 5px; } }
+</style>
+</head>
+<body>
+<p class="note">Mockup: the real December poster is the page. Tap a day for that night's flyer, time and tickets from nofuntroy.com. A red dot marks days with a listing.</p>
+<div class="poster" id="poster">
+  <img src="../assets/poster-2026-12.jpg" width="1186" height="1524" alt="No Fun December 2026 calendar poster">
+</div>
+<p class="hint">Tap any day on the poster.</p>
+<script src="../assets/nights.js"></script>
+<script>
+// One entry per month's poster: the image, the first day shown in its top-left box,
+// and where its grid lines sit, in the image's own pixels.
+var POSTERS = {
+  "2026-12": { first: "2026-11-29", w: 1186, h: 1524,
+               xs: [31, 192, 347, 506, 670, 832, 998, 1156],
+               ys: [512, 666, 818, 970, 1118, 1290] }
+};
+(function () {
+  var P = POSTERS["2026-12"], box = document.getElementById("poster");
+  NF.load(function (nights) {
+    var by = NF.index(nights), d0 = NF.day0(P.first), n = 0;
+    for (var r = 0; r < P.ys.length - 1; r++) for (var c = 0; c < 7; c++, n++) {
+      var d = new Date(d0); d.setDate(d0.getDate() + n);
+      var k = NF.key(d), list = by[k] || [];
+      var b = NF.el("button", "hit" + (list.length ? " has" : "")); b.type = "button";
+      b.style.left = (P.xs[c] / P.w * 100) + "%"; b.style.width = ((P.xs[c + 1] - P.xs[c]) / P.w * 100) + "%";
+      b.style.top = (P.ys[r] / P.h * 100) + "%"; b.style.height = ((P.ys[r + 1] - P.ys[r]) / P.h * 100) + "%";
+      b.setAttribute("aria-label", NF.NAMES[d.getMonth()] + " " + d.getDate() + (list.length ? ": " + list.map(function (x) { return x.title; }).join("; ") : ""));
+      (function (k2, l2) { b.onclick = function () { NF.open(k2, l2); }; })(k, list);
+      box.appendChild(b);
+    }
+    NF.tell();
+  });
+  var im = box.querySelector("img"); im.addEventListener("load", NF.tell);
+})();
+</script>
+</body>
+</html>
