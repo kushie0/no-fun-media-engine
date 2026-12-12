@@ -36,7 +36,12 @@
     }
     box.style.fontSize = lo + "px";
   }
-  function fitAll() { Array.prototype.forEach.call(document.querySelectorAll(".txt"), fit); NF.tell(); }
+  function fitMonth() {
+    var h = document.getElementById("month"); h.style.fontSize = "";
+    var size = parseFloat(getComputedStyle(h).fontSize);
+    while (h.scrollWidth > h.clientWidth + 1 && size > 12) { size -= 1; h.style.fontSize = size + "px"; }
+  }
+  function fitAll() { fitMonth(); Array.prototype.forEach.call(document.querySelectorAll(".txt"), fit); NF.tell(); }
 
   function draw() {
     var y = months[cur][0], mo = months[cur][1];
