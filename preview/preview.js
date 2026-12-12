@@ -15,10 +15,13 @@
 
   // "Series: Band A / Band B" -> kicker "Series", headliner "Band A", rest "Band B"
   function billing(title) {
-    var kick = "", t = title, m = t.match(/^(.*?(?:presents?|night|vortex|show)\s*)[:\-]\s+(.+)$/i);
-    if (m && m[2].length > 3) { kick = m[1].replace(/[\s\-:]+$/, ""); t = m[2]; }
+    var kick = "", t = title, m = t.match(/^(.+?)\s*:\s+(.+)$/) || t.match(/^(.+)\s+-\s+(.+)$/);
+    if (m && /vortex|night|nite|show|presents?|anniversary|holiday/i.test(m[1]) && m[2].length > 3) {
+      kick = m[1].replace(/\s+-\s+/g, " \u00b7 "); t = m[2];
+      var m2 = t.match(/^(?:vhs night)\s*[-:]\s+(.+)$/i); if (m2) { kick += " \u00b7 VHS Night"; t = m2[1]; }
+    }
     var acts = t.split(/\s+\/\s+|\s+w\/\s+|\s+\+\s+/).map(function (s) { return s.trim(); }).filter(Boolean);
-    return { kick: kick, head: acts[0] || title, rest: acts.slice(1).join(" · ") };
+    return { kick: kick, head: acts[0] || title, rest: acts.slice(1).join(" \u00b7 ") };
   }
   function kind(n) {
     if (/closed/i.test(n.title)) return "closed";

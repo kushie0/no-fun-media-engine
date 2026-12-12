@@ -34,7 +34,6 @@ a { color:inherit; }
 .cell .n { position:absolute; top:5px; left:5px; z-index:2; font:700 12px/1 Arial,sans-serif; background:#000; color:#fff; padding:3px 5px; }
 .cell.out .n { background:none; color:#333; }
 .cell.today .n { background:var(--red); }
-.cell.sel { outline:3px solid var(--fg); outline-offset:1px; }
 
 /* poster-wall tiles */
 .tile { flex:1; min-height:0; display:block; text-decoration:none; position:relative; overflow:hidden; }
@@ -81,4 +80,5 @@ a { color:inherit; }
   .cal.plain .ev img { aspect-ratio:1; }
   .tile, .ev { pointer-events:none; } .cell.has { cursor:pointer; }
   .day { display:block; }
+  .cell.sel { outline:3px solid var(--fg); outline-offset:1px; }
 }
