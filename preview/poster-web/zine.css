@@ -61,7 +61,8 @@ body { padding: 14px; }
   .cell .when { width: 72px; flex: none; border-right: 3px solid var(--ink); display: flex; flex-direction: column;
     align-items: center; justify-content: center; padding: 6px 0; }
   .wday { display: block; font-weight: 900; text-transform: uppercase; font-size: 14px; }
-  .num, .out .num { font-size: 30px; }
+  .num, .out .num { font-size: 30px; text-align: center; }
+  .num small { display: block; font-size: 14px; }
   .txt { padding: 8px 10px; align-items: flex-start; text-align: left; font-size: 19px !important; }
   .txt span { text-wrap: wrap; }
   .block { grid-column: auto !important; padding: 12px; }
