@@ -11,11 +11,12 @@ body { padding: 14px; }
 .sheet { max-width: 980px; margin: 0 auto; padding: clamp(10px, 2.2vw, 22px); background: #000 url(../assets/grain.svg) 0 0 / 520px 520px; }
 .paper { background: var(--paper); padding: clamp(8px, 1.6vw, 16px); border: 3px solid var(--ink); }
 
+.phr { container-type: inline-size; min-width: 0; }
 .ph { display: grid; grid-template-columns: 22% 1fr; gap: clamp(8px, 1.6vw, 16px); align-items: start; margin-bottom: clamp(8px, 1.4vw, 14px); }
 .logo { width: 100%; height: auto; display: block; margin-top: -2%; }
 .month { margin: 0 0 .25em; background: var(--ink); color: #fff; text-align: center; text-transform: uppercase;
   font-weight: 900; font-stretch: 125%; line-height: 1; letter-spacing: .02em; padding: .1em .15em .08em;
-  font-size: clamp(34px, 8.4vw, 92px); }
+  font-size: 15.2cqw; }
 .house { margin: 0 0 .45em; text-align: center; font-style: italic; font-weight: 800; font-stretch: 92%;
   font-size: clamp(10px, 1.45vw, 14.5px); line-height: 1.2; }
 .house.small { text-transform: uppercase; font-size: clamp(9px, 1.25vw, 13px); }
