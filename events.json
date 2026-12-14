@@ -1,9 +1,309 @@
 {
- "digest": "739682f067619fad",
- "look": "015b22c3cdd4",
- "generated": "2026-12-14T10:05:04.077743-05:00",
+ "digest": "03f5f3ede1be26a6",
+ "look": "61a514e7b25e",
+ "generated": "2026-12-14T10:12:48.013048-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
+  {
+   "uid": "6a8f2369479cdb55de7d102c@nofuntroy.com",
+   "title": "Hellseeker presents: Automelodi (Canada) / Vick Vapors / Holy Water",
+   "start": "2026-11-14T19:00:00.036000-05:00",
+   "end": "2026-11-14T23:00:00.036000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/hellseeker-presents-automelodi-canada-vick-vapors-holy-water",
+   "ticket_url": "https://www.eventbrite.com/e/automelodi-canada-vick-vapors-holy-water-tickets-1998972895742?aff=oddtdtcreator",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1787765672773-T94QPWDKDD6XCIAIWG4S/Automelodi_002_bw_solo.jpg"
+  },
+  {
+   "uid": "6aecfaacacca675d286f084e@nofuntroy.com",
+   "title": "Last Ride: GTA Video Game Night + DJ Tex",
+   "start": "2026-11-15T18:00:00.036000-05:00",
+   "end": "2026-11-15T23:00:00.036000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/last-ride-gta-video-game-night-dj-tex",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793915688003-DXS0W0DR44FK3GC8AXS4/Screenshot+2026-11-05+at+4.53.05%E2%80%AFPM.png"
+  },
+  {
+   "uid": "6a7ced4273cd363459e1bc58@nofuntroy.com",
+   "title": "BYO Vinyl Night + All Day Happy Hour",
+   "start": "2026-11-16T18:00:00.482000-05:00",
+   "end": "2026-11-16T23:00:00.482000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/6cr6amp46fce5hbpclxxtha94thdty",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1786572144471-UY0UCQIH8GWW1XMR8WQY/BYOVplus.png.webp"
+  },
+  {
+   "uid": "6a7cefca2b5d4c6c59ab3ee7@nofuntroy.com",
+   "title": "VCR Vortex - VHS Night: Slacker (1990) / Waking Life (2001)",
+   "start": "2026-11-17T18:00:00.501000-05:00",
+   "end": "2026-11-17T23:00:00.501000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/eg97hr89dzdwzj8x7mcmxlnmr9wj3e",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793381851043-ZZ8IT07P5JR6VBUMDTTJ/p12990_p_v10_aa.jpg"
+  },
+  {
+   "uid": "6aecfb6f61ed190b8bb4ae0b@nofuntroy.com",
+   "title": "Satisfaction Guaranteed: Midcentury Potlock + All Vinyl 60's Dance Night",
+   "start": "2026-11-18T19:00:00.066000-05:00",
+   "end": "2026-11-18T23:00:00.066000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/satisfaction-guaranteed-midcentury-potlock-all-vinyl-60s-dance-night",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793915834332-NRG2IZDDDLKWALA18EGU/Screenshot+2026-11-05+at+4.55.27%E2%80%AFPM.png"
+  },
+  {
+   "uid": "6ad92e09aaafb875dce7fc10@nofuntroy.com",
+   "title": "Cotillion / TheLastMiller / Hunter / Apple Pie",
+   "start": "2026-11-19T19:00:00.799000-05:00",
+   "end": "2026-11-19T23:00:00.799000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/cotillion-thelastmiller-hunter-apple-pie",
+   "ticket_url": "https://www.eventbrite.com/e/cotillionthelastmillerhunterapple-pie-tickets-2003684262567?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1792618065885-D9RJGOZKS1KWWGP3IN61/image.webp"
+  },
+  {
+   "uid": "6aecfc239e8d3c659151028d@nofuntroy.com",
+   "title": "Anime Rave: Bitchin' Betty/ DJ 2ND CH!LD/ DJ Moonchylde",
+   "start": "2026-11-20T19:00:00.818000-05:00",
+   "end": "2026-11-20T23:00:00.818000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/anime-rave-bitchin-betty-dj-2nd-chld-dj-moonchylde",
+   "ticket_url": "https://www.eventbrite.com/e/anime-rave-bitchin-betty-dj-2nd-chld-dj-moonchylde-tickets-2003947886072?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793915984145-WV80KOK9O2PGQRQMYHMP/https%253A%252F%252Fcdn-2.webp"
+  },
+  {
+   "uid": "6acea1d4b2137275f2654bdc@nofuntroy.com",
+   "title": "Miracle Blood / Brick Windows / Daisy Chain / Mayfly",
+   "start": "2026-11-21T19:00:00.359000-05:00",
+   "end": "2026-11-21T23:00:00.359000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/miracle-blood-brick-windows-daisy-chain-mayfly",
+   "ticket_url": "https://www.eventbrite.com/e/miracle-blood-brick-windows-daisy-chain-mayfly-tickets-2003377513071?aff=oddtdtcreator",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1791926773267-49QAIIVP0O7X9TB899BN/No+Fun+11-21+LETTER.png"
+  },
+  {
+   "uid": "6acea28bf4fc8b1fdec176c3@nofuntroy.com",
+   "title": "No Division / Hundreds of AU / THIEV / Unfortune Teller",
+   "start": "2026-11-22T15:00:00.806000-05:00",
+   "end": "2026-11-22T23:00:00.806000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/no-division-hundreds-of-au-thiev-unfortune-teller",
+   "ticket_url": "https://www.eventbrite.com/e/unitedvulture-presents-no-division-hundreds-of-au-thiev-unfortuneteller-tickets-2003172610201?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1791926973865-QLSOU9MWY4ACOZRVKXZA/image-3.webp"
+  },
+  {
+   "uid": "6a7cedade2a4e15d89848fed@nofuntroy.com",
+   "title": "BYO Vinyl Night + All Day Happy Hour",
+   "start": "2026-11-23T18:00:00.532000-05:00",
+   "end": "2026-11-23T23:00:00.532000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/wgdb2ysnw96zmpgkacjswkemgle7f7",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1786572254310-U2T2GY4N6SS32BZC1ITQ/BYOVplus.png.webp"
+  },
+  {
+   "uid": "6a7cf003baed384113b1193f@nofuntroy.com",
+   "title": "VCR Vortex - VHS Night: The Cable Guy (1996) / One Hour Photo (2002)",
+   "start": "2026-11-24T19:00:00.153000-05:00",
+   "end": "2026-11-24T23:00:00.153000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/jts95ncnsegxdrgljh8dpkwpswylsw",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793381920543-EV6PD20OTBWR5GGML18L/41h6-ZDQ2DL._AC_UF894%2C1000_QL80_.jpg"
+  },
+  {
+   "uid": "6aecfd2aee14241a61def814@nofuntroy.com",
+   "title": "Kulture Klub: 80' Punk & New Wave Junk: All Vinyl Dance Night",
+   "start": "2026-11-25T20:00:00.432000-05:00",
+   "end": "2026-11-25T23:00:00.432000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/kulture-klub-80-punk-new-wave-junk-all-vinyl-dance-night",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793916305893-XI9ZK3TIFM06LYFZZ0ZT/KK_1125.png"
+  },
+  {
+   "uid": "6aecfded99ea162bd6be1601@nofuntroy.com",
+   "title": "Somerset Thrower / Take Steps / Spiritkiller / Sunbloc / Silver Necklace",
+   "start": "2026-11-27T18:30:00.371000-05:00",
+   "end": "2026-11-27T23:00:00.371000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/somerset-thrower-take-steps-spiritkiller-sunbloc-silver-necklace",
+   "ticket_url": "https://www.eventbrite.com/e/take-steps-somerset-thrower-no-fun-tickets-2000602644364?aff=oddtdtcreator&utm_source=ig&utm_medium=social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3NDMzOTI0NTkAAad9jwVl4t6DA2IqR-KakGqGjA-9uaB5FQEfADmTC2yR75NeP8D9GejD2QqINA_aem__olh7b-DUanH_YKezVO8bg",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793916482838-1MBPAPG8JL4J23C933RN/https%253A%252F%252Fcdn-3.webp"
+  },
+  {
+   "uid": "6a8760078c2ccd340222fa80@nofuntroy.com",
+   "title": "atlas.b presents: SBE (NYC) / Ellis Delta / Mike.gov / Visiter / Dito",
+   "start": "2026-11-28T19:00:00.413000-05:00",
+   "end": "2026-11-28T23:00:00.413000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/atlasb-presents-sbe-nyc-ellis-delta-mikegov-visitor-dito",
+   "ticket_url": "https://www.eventbrite.com/e/atlasb-presents-sbe-nyc-ellis-delta-mikegov-visitor-dito-tickets-1998506719396?aff=oddtdtcreator",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1787256893623-M2EI5QBSP6REFWBG8RFF/773785014_2367145813812823_3372741156040152891_n.png"
+  },
+  {
+   "uid": "6aecfecba660154f0f868c76@nofuntroy.com",
+   "title": "No Fun Karaoke Night",
+   "start": "2026-11-29T20:00:00.029000-05:00",
+   "end": "2026-11-29T21:00:00.029000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/b6zpb9npjggz95h75jsaessnfmrgn7",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793916696794-5A0SWCGDK0ALJSEWF12D/NoFunLogoWhite_%2BblackBG.png.webp"
+  },
+  {
+   "uid": "6a7cee08b0e768773f74d054@nofuntroy.com",
+   "title": "BYO Vinyl Night + All Day Happy Hour",
+   "start": "2026-11-30T18:00:00.805000-05:00",
+   "end": "2026-11-30T23:00:00.805000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/lfxndnbhblybz5ewg4s2jjjexbkdyn",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1786572327472-MQQNJJT33Y7FC3X53FZE/BYOVplus.png.webp"
+  },
+  {
+   "uid": "6a7cf095daf6ae2771e50e03@nofuntroy.com",
+   "title": "VCR Vortex - VHS Night: The Fly (1986) / Dead Ringers (1988)",
+   "start": "2026-12-01T19:00:00.246000-05:00",
+   "end": "2026-12-01T23:00:00.246000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/aj7bzz6ad9y8n5xbzzc7jgnl9ff3nn",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793382087427-3EWCEGWI6OKC3UAPT3L3/Screenshot+2026-10-30+at+1.41.03%E2%80%AFPM.png"
+  },
+  {
+   "uid": "6b0f1b18a027ef7b81b0c3e3@nofuntroy.com",
+   "title": "Gay Tastee Album Release / Proximity Crush / Ella Kasper",
+   "start": "2026-12-02T19:00:00.907000-05:00",
+   "end": "2026-12-02T23:00:00.907000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/gay-tastee-album-release-proximity-crush-ella-kasper",
+   "ticket_url": "https://www.eventbrite.com/e/gay-tastee-release-showproximity-crush-ella-kasper-mall-goth-tickets-2004921433980?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1796152178235-PUELMR84MRSSO0AX9G9C/https%253A%252F%252Fcdn-9.webp"
+  },
+  {
+   "uid": "6b05ed6ee6a4dc6b967d16ef@nofuntroy.com",
+   "title": "Sons Of Eden / Jupiter Queen / Black Tongue Reverend",
+   "start": "2026-12-03T19:00:00.112000-05:00",
+   "end": "2026-12-03T23:00:00.112000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/sons-of-eden-jupiter-queen-black-tongue-reverend",
+   "ticket_url": "https://www.eventbrite.com/e/sons-of-eden-jupiter-queen-black-tongue-reverend-tickets-2005210745318?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1795550641420-LFVLOOUUDOME3L7TF872/https%253A%252F%252Fcdn.webp"
+  },
+  {
+   "uid": "6b05edda24ed571dd610d333@nofuntroy.com",
+   "title": "Bimbo Nite Rave: Bratz vs Barbies (Ages 21+ w/Valid ID)",
+   "start": "2026-12-04T20:00:00.403000-05:00",
+   "end": "2026-12-04T23:00:00.403000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/bimbo-nite-rave-bratz-vs-barbies-ages-21-wvalid-id",
+   "ticket_url": "https://www.eventbrite.com/e/bimbo-nite-rave-bratz-vs-barbies-ages-21-wvalid-id-tickets-2004922153131?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1795550721859-NRZ0PX1JEPZV0KXKYRDD/https%253A%252F%252Fcdn-1.webp"
+  },
+  {
+   "uid": "6b05ee1d7cce4d03f91d3aae@nofuntroy.com",
+   "title": "New Vision / Soup Activists / Low Measure / TV Dinner",
+   "start": "2026-12-05T19:00:00.303000-05:00",
+   "end": "2026-12-05T23:00:00.303000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/new-vision-soup-activists-low-measure-tv-dinner",
+   "ticket_url": "https://www.eventbrite.com/e/new-visionsoup-activistslow-measuretv-dinner-tickets-2005093058313?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1795550815572-O4U7CKM8EDPKYUB8AG2V/https%253A%252F%252Fcdn-2.webp"
+  },
+  {
+   "uid": "6b0f1dc2f1303b6cfe35d9b6@nofuntroy.com",
+   "title": "Planet Vintage Victorian Stroll Holiday Market",
+   "start": "2026-12-06T11:00:00.426000-05:00",
+   "end": "2026-12-06T17:00:00.426000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/planet-vintage-victorian-stroll-holiday-market",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1796152801811-CDAWCR180CGPQF752BGC/Screenshot+2026-12-01+at+2.18.56%E2%80%AFPM.png"
+  },
+  {
+   "uid": "6aecfa03a660154f0f8621ef@nofuntroy.com",
+   "title": "Concrete / Incontinence / SCUMBAG / FUTILITY",
+   "start": "2026-12-06T18:30:00.819000-05:00",
+   "end": "2026-12-06T23:00:00.819000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/concrete-incontinence-scumbag-futility",
+   "ticket_url": "https://www.eventbrite.com/e/self-taught-sergeon-presents-concrete-incontinence-scumbag-futility-tickets-2004387198066?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793915433484-DXHWFB5J98D1QYW7XA28/https%253A%252F%252Fcdn-1.webp"
+  },
+  {
+   "uid": "6a7cee5ba70ffc53214a3c91@nofuntroy.com",
+   "title": "David Girard Presents: A Christmas Carol",
+   "start": "2026-12-07T18:30:00.034000-05:00",
+   "end": "2026-12-07T23:00:00.034000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/hfephvt7nb4qssktfm3cn2410br1zf",
+   "ticket_url": "https://www.eventbrite.com/e/david-girard-presents-a-christmas-carol-no-fun-tickets-2005205397322?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1795550906407-5RS0EU98H8XQQM3Y184Q/https%253A%252F%252Fcdn-3.webp"
+  },
+  {
+   "uid": "6ab19f0258a9343e16f8cbd8@nofuntroy.com",
+   "title": "War on Women / MakeWar / Zombie Giuliani",
+   "start": "2026-12-08T19:00:00.185000-05:00",
+   "end": "2026-12-08T23:00:00.185000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/war-on-women-makewar",
+   "ticket_url": "https://www.eventbrite.com/e/war-on-women-makewar-1-tba-tickets-2001014423005?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1790025498358-PE1UTA40CRPU2DSE7KUD/image-4.webp"
+  },
+  {
+   "uid": "6b0f1c88b1c358211cd6f313@nofuntroy.com",
+   "title": "Tranny Jackass Screening",
+   "start": "2026-12-09T19:00:00.250000-05:00",
+   "end": "2026-12-09T23:00:00.250000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/tranny-jackass-screening",
+   "ticket_url": null,
+   "label": "FREE",
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1796152500426-YJZ6CQA9PI7LTW0UTJ8E/https%253A%252F%252Fcdn-10.webp"
+  },
+  {
+   "uid": "6b0f1e0787d8de365fe4c7eb@nofuntroy.com",
+   "title": "Grief Group / Stroma / Anthill Annihilator / Angels on the Fourth",
+   "start": "2026-12-10T19:00:00.754000-05:00",
+   "end": "2026-12-10T23:00:00.754000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/stroma-angels-on-the-fourth",
+   "ticket_url": "https://www.eventbrite.com/e/grief-group-stroma-anthill-annihilator-angels-on-the-fourth-tickets-2006007390104?aff=oddtdtcreator",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1796496019655-822MCGVN6FD7LOGW7GH4/0-3.jpeg"
+  },
+  {
+   "uid": "6ac7d08a43f786635726a5c8@nofuntroy.com",
+   "title": "Deaf Club / Prize / 100 Psychic Dreams / Violent Streets",
+   "start": "2026-12-11T19:00:00.638000-05:00",
+   "end": "2026-12-11T23:00:00.638000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/deaf-club-prize-100-psychic-dreams-violent-streets",
+   "ticket_url": "https://www.eventbrite.com/e/dive-presents-deaf-club-prize-100-psychic-dreams-violent-streets-tickets-2002431110355?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1791480147354-2KVPFB7CFEZHNUW4B2Y7/825310029_1081321631559799_1394541147440597265_n.jpg"
+  },
+  {
+   "uid": "6b0770dda039a80252ceaa3f@nofuntroy.com",
+   "title": "No Fun 5 Year Anniversary Show: Talking Heads Cover Show",
+   "start": "2026-12-12T19:00:00.492000-05:00",
+   "end": "2026-12-12T23:00:00.492000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/no-fun-5-year-anniversary-show-talking-heads-cover-show",
+   "ticket_url": "https://www.eventbrite.com/e/no-fun-5-year-anniversary-show-talking-heads-cover-show-tickets-2005489065782?aff=oddtdtcreator",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1795649831018-M5DL39XZEZYII6EUOBH0/1.jpeg"
+  },
+  {
+   "uid": "6b05eed48056d77a972a3046@nofuntroy.com",
+   "title": "NY State Of Grind: A Fast, Loud and Obnoxious Benefit for CRSC",
+   "start": "2026-12-13T15:00:00.365000-05:00",
+   "end": "2026-12-13T23:00:00.365000-05:00",
+   "page_url": "https://www.nofuntroy.com/events/ny-state-of-grind-a-fast-loud-and-obnoxious-benefit-for-crsc",
+   "ticket_url": "https://www.eventbrite.com/e/ny-state-of-grind-a-fast-loud-and-obnoxious-benefit-for-crsc-tickets-2004672377044?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1795550988570-4P1874OZEPWZJ87556VO/https%253A%252F%252Fcdn-4.webp"
+  },
   {
    "uid": "6a7ceeab2fee3f2761829c73@nofuntroy.com",
    "title": "BYO Vinyl Night + All Day Happy Hour",
