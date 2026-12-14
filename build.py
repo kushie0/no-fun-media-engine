@@ -38,6 +38,8 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 FEED_URL = "https://www.nofuntroy.com/events?format=json"
+# Past nights older than this are left out, even if the feed still lists them.
+PAST_DAYS = 120
 SHOWS_BASE = "https://www.nofuntroy.com"
 # Test home: the gh-pages branch of the public no-fun-media-engine repo.
 # When the calendar moves to its own repo, change this (or pass --site-url).
@@ -115,9 +117,13 @@ def to_local(millis: object) -> datetime | None:
         return None
 
 
-def nights_from_feed(feed: dict) -> list[Night]:
-    out = []
-    for ev in feed.get("upcoming") or []:
+def nights_from_feed(feed: dict, now: datetime | None = None) -> list[Night]:
+    """Upcoming nights plus the recent past ones the feed still lists (about a month),
+    so last week's shows stay tappable on the month view."""
+    now = now or datetime.now(tz=TZ)
+    oldest = now - timedelta(days=PAST_DAYS)
+    out, seen = [], set()
+    for ev in (feed.get("upcoming") or []) + (feed.get("past") or []):
         if not isinstance(ev, dict):
             continue
         start, end = to_local(ev.get("startDate")), to_local(ev.get("endDate"))
@@ -126,6 +132,8 @@ def nights_from_feed(feed: dict) -> list[Night]:
             continue
         if not end or end < start:
             end = start
+        if end < oldest:
+            continue
         # No Fun's listings are single nights. Only a closure (like a winter break) really spans days,
         # so any other listing that runs past the next day is drawn as one night on its start date.
         if end - start > timedelta(hours=30) and not re.search(r"\bclosed\b", title, re.I):
@@ -136,8 +144,12 @@ def nights_from_feed(feed: dict) -> list[Night]:
         image = ev.get("assetUrl")
         if not (isinstance(image, str) and image.startswith("https://images.squarespace-cdn.com/")):
             image = None
+        uid = f"{ev.get('id') or hashlib.sha1(full.encode()).hexdigest()[:24]}@nofuntroy.com"
+        if uid in seen:
+            continue
+        seen.add(uid)
         out.append(Night(
-            uid=f"{ev.get('id') or hashlib.sha1(full.encode()).hexdigest()[:24]}@nofuntroy.com",
+            uid=uid,
             title=title,
             start=start.isoformat(),
             end=end.isoformat(),
@@ -438,6 +450,7 @@ body.month .list { display:none; } body.month .grid { display:block; }
   background:var(--accent); box-shadow:0 0 0 2px #fff; }
 .grid.poster .daylist { display:block; max-width:900px; margin:0 auto; }
 .grid.poster .mnav { max-width:900px; margin-left:auto; margin-right:auto; }
+.daylist .night.was { opacity:.75; }
 .daylist .none { color:var(--dim); font-size:14px; margin:8px 0 0; }
 .list .night.gone, .list .month.gone { display:none; }
 .daylist h3.dayhead { font-size:15px; color:var(--dim); font-weight:400; margin:16px 0 0; }
@@ -479,7 +492,9 @@ SCRIPT = r"""
   function day0(s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); }
   function clock(s) { var h = +s.slice(11, 13), m = s.slice(14, 16), ap = h >= 12 ? "PM" : "AM";
     h = h % 12 || 12; return h + (m === "00" ? "" : ":" + m) + " " + ap; }
-  function link(a, n) { a.href = n.ticket_url || n.page_url; a.target = "_blank"; a.rel = "noopener"; }
+  // A past show links to its page on nofuntroy.com, not to tickets.
+  function link(a, n) { a.href = (Date.parse(n.end) < Date.now() ? null : n.ticket_url) || n.page_url;
+    a.target = "_blank"; a.rel = "noopener"; }
 
   // Today at the venue, not wherever the reader is.
   var today;
@@ -488,7 +503,7 @@ SCRIPT = r"""
   catch (e) { today = key(new Date()); }
 
   // A listing that runs past the next day (a closure, a run of nights) shows as a bar across its days.
-  var byDay = {}, lastM = 0;
+  var byDay = {}, lastM = 0, earliestM = Infinity;
   function put(k, n) { (byDay[k] = byDay[k] || []).push(n); }
   nights.forEach(function (n) {
     n.multi = (Date.parse(n.end) - Date.parse(n.start)) / 36e5 > 30;
@@ -496,10 +511,13 @@ SCRIPT = r"""
     var s = day0(n.start), e = n.multi ? day0(n.end) : s;
     for (var d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) put(key(d), n);
     lastM = Math.max(lastM, e.getFullYear() * 12 + e.getMonth());
+    earliestM = Math.min(earliestM, s.getFullYear() * 12 + s.getMonth());
   });
   var firstM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
   if (lastM < firstM) lastM = firstM;
   var cur = firstM, selected = null;
+  // Months that only hold past shows can be paged back to as well.
+  if (earliestM < firstM) firstM = earliestM;
 
   function render() {
     var grid = document.getElementById("grid"); grid.textContent = "";
@@ -604,7 +622,15 @@ SCRIPT = r"""
       var ol = el("ol");
       (byDay[selected] || []).forEach(function (n) {
         var li = document.querySelector('.list .night[data-uid="' + CSS.escape(n.uid) + '"]');
-        if (li) ol.appendChild(li.cloneNode(true));
+        if (!li) return;
+        li = li.cloneNode(true);
+        if (Date.parse(n.end) < Date.now()) {
+          li.classList.remove("gone"); li.classList.add("was");
+          var b = li.querySelector(".btn");
+          if (b) { b.href = n.page_url; b.textContent = "Details"; }
+          var w = li.querySelector(".when"); if (w) w.textContent = "Past show · " + w.textContent;
+        }
+        ol.appendChild(li);
       });
       box.appendChild(ol);
       if (!ol.childNodes.length) box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
@@ -690,8 +716,16 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as exc:  # keep the last good site; fail loudly
         print(f"could not read the shows list: {exc}", file=sys.stderr)
         return 2
+    if not a.feed and not feed.get("past"):
+        # The plain feed may list upcoming nights only; Squarespace's past view lists the recent ones.
+        try:
+            past = fetch_feed(FEED_URL + "&view=past")
+            feed["past"] = past.get("past") or past.get("items") or []
+        except Exception as exc:  # past shows are a nice-to-have; never fail the build
+            print(f"could not read past shows: {exc}", file=sys.stderr)
+    print(f"feed: {len(feed.get('upcoming') or [])} upcoming, {len(feed.get('past') or [])} past listed")
     nights = nights_from_feed(feed)
-    if not nights and not a.force:
+    if not (feed.get("upcoming") or []) and not a.force:
         print("the shows list had no upcoming nights; keeping the last build", file=sys.stderr)
         return 3
     changed = write_site(nights, a.out, a.site_url, a.force)

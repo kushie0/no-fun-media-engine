@@ -112,6 +112,30 @@ class Build(unittest.TestCase):
             page = build.build_html(self.nights, build.SITE_URL, NOW)
             self.assertIn('<script id="posters" type="application/json">{}</script>', page)
 
+    def test_recent_past_nights_are_kept_and_old_ones_dropped(self):
+        ms = lambda y, m, d, h: int(datetime(y, m, d, h, tzinfo=build.TZ).timestamp() * 1000)
+        up = next(e for e in FEED["upcoming"] if e["startDate"] > NOW.timestamp() * 1000)
+        feed = {"upcoming": [up, {"id": "x", "title": "Old", "fullUrl": "/events/old",
+                                  "startDate": ms(2026, 1, 2, 19), "endDate": ms(2026, 1, 2, 23)}][:1],
+                "past": [{"id": "p1", "title": "Last week", "fullUrl": "/events/p1",
+                          "startDate": ms(2026, 12, 4, 19), "endDate": ms(2026, 12, 4, 23)},
+                         {"id": "p2", "title": "Long ago", "fullUrl": "/events/p2",
+                          "startDate": ms(2026, 6, 1, 19), "endDate": ms(2026, 6, 1, 23)},
+                         dict(up)]}
+        nights = build.nights_from_feed(feed, now=NOW)
+        self.assertIn("Last week", [n.title for n in nights])
+        self.assertNotIn("Long ago", [n.title for n in nights])
+        self.assertEqual(len(nights), 2)  # the upcoming night listed twice counts once
+        page = build.build_html(nights, build.SITE_URL, NOW)
+        self.assertIn('data-day="2026-12-04"', page)
+        self.assertIn("1 upcoming nights", page)
+
+    def test_feed_with_only_past_nights_keeps_old_site(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "feed.json"
+            f.write_text(json.dumps({"upcoming": [], "past": FEED["upcoming"][:2]}))
+            self.assertEqual(build.main(["--feed", str(f), "--out", str(Path(d) / "site")]), 3)
+
     def test_bad_feed_keeps_old_site(self):
         with tempfile.TemporaryDirectory() as d:
             bad = Path(d) / "bad.json"
