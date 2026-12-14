@@ -235,7 +235,8 @@ def _thumb(url: str | None) -> str | None:
     return f"{url}?format=500w" if url else None
 
 
-def build_html(nights: list[Night], site_url: str, stamp: datetime) -> str:
+def build_html(nights: list[Night], site_url: str, stamp: datetime,
+               posters: dict | None = None) -> str:
     esc = html.escape
     ics_url = site_url.rstrip("/") + "/calendar.ics"
     webcal = "webcal://" + ics_url.split("://", 1)[1]
@@ -269,7 +270,7 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime) -> str:
         parts.append("</ol></section>")
     listing = "\n".join(parts) or '<p class="empty">No upcoming shows listed right now.</p>'
     updated = stamp.astimezone(TZ).strftime("%b %-d, %Y at %-I:%M %p")
-    data = json.dumps([asdict(n) for n in nights]).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+    data = _json_for_script([asdict(n) for n in nights])
 
     return TEMPLATE.format(
         listing=listing,
@@ -278,10 +279,53 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime) -> str:
         gcal=esc(gcal),
         ics=esc(ics_url),
         data=data,
+        posters=_json_for_script(posters or {}),
         count=sum(1 for n in nights if datetime.fromisoformat(n.end) >= stamp),
         style=STYLE,
         script=SCRIPT,
     )
+
+
+def _json_for_script(obj: object) -> str:
+    return json.dumps(obj).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
+
+
+POSTER_SRC_RE = re.compile(r"^posters/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp)$")
+MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
+
+
+def load_posters(out: Path) -> dict:
+    """Read posters/posters.json next to the site: one entry per month that has its poster.
+
+    Each entry: {"src": "posters/2026-12.jpg", "first": "2026-11-29", "w": 1186, "h": 1524,
+    "xs": [8 grid-line x positions], "ys": [row-line y positions]}, in the image's own pixels.
+    A bad entry is skipped, so the page falls back to the plain grid for that month.
+    """
+    f = out / "posters" / "posters.json"
+    if not f.exists():
+        return {}
+    try:
+        raw = json.loads(f.read_text("utf-8"))
+    except ValueError:
+        print("posters.json could not be read; using the plain grid", file=sys.stderr)
+        return {}
+    good = {}
+    for month, e in (raw.items() if isinstance(raw, dict) else []):
+        try:
+            ok = (MONTH_RE.match(month) and POSTER_SRC_RE.match(e["src"])
+                  and (out / e["src"]).exists()
+                  and datetime.strptime(e["first"], "%Y-%m-%d")
+                  and len(e["xs"]) == 8 and len(e["ys"]) >= 5
+                  and all(isinstance(v, (int, float)) for v in e["xs"] + e["ys"] + [e["w"], e["h"]]))
+        except (KeyError, TypeError, ValueError):
+            ok = False
+        if not ok:
+            print(f"posters.json: skipping {month!r}", file=sys.stderr)
+            continue
+        ver = hashlib.sha256((out / e["src"]).read_bytes()).hexdigest()[:8]
+        good[month] = {"src": e["src"] + "?v=" + ver, "first": e["first"], "w": e["w"], "h": e["h"],
+                       "xs": e["xs"], "ys": e["ys"]}
+    return good
 
 
 TEMPLATE = """<!DOCTYPE html>
@@ -316,6 +360,7 @@ TEMPLATE = """<!DOCTYPE html>
   <p class="foot">{count} upcoming nights from the No Fun shows page. Updated {updated}.</p>
 </div>
 <script id="data" type="application/json">{data}</script>
+<script id="posters" type="application/json">{posters}</script>
 <script>
 {script}
 </script>
@@ -384,6 +429,16 @@ body.month .list { display:none; } body.month .grid { display:block; }
 .span.e { margin-right:0; border-radius:0 3px 3px 0; }
 .span.closed { background:#4a1512; }
 .daylist { display:none; }
+/* a month with its poster: the poster is the calendar; tap a day to see its shows below */
+.pwrap { position:relative; max-width:900px; margin:0 auto; line-height:0; }
+.pwrap img { width:100%; height:auto; display:block; }
+.hit { position:absolute; padding:0; margin:0; border:0; background:transparent; cursor:pointer; }
+.hit:hover, .hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12); }
+.hit.has::after { content:""; position:absolute; right:6%; bottom:7%; width:7px; height:7px; border-radius:50%;
+  background:var(--accent); box-shadow:0 0 0 2px #fff; }
+.grid.poster .daylist { display:block; max-width:900px; margin:0 auto; }
+.grid.poster .mnav { max-width:900px; margin-left:auto; margin-right:auto; }
+.daylist .none { color:var(--dim); font-size:14px; margin:8px 0 0; }
 .list .night.gone, .list .month.gone { display:none; }
 .daylist h3.dayhead { font-size:15px; color:var(--dim); font-weight:400; margin:16px 0 0; }
 .foot { color:#777; font-size:12px; margin-top:20px; }
@@ -403,12 +458,14 @@ body.month .list { display:none; } body.month .grid { display:block; }
   .span.s { margin-left:0; } .span.e { margin-right:0; }
   .cell.sel { outline:2px solid var(--fg); outline-offset:-2px; }
   .daylist { display:block; }
+  .hit.has::after { width:5px; height:5px; }
 }
 """
 
 SCRIPT = r"""
 (function () {
   var nights = JSON.parse(document.getElementById("data").textContent);
+  var posters = JSON.parse(document.getElementById("posters").textContent || "{}");
   var NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var phone = window.matchMedia("(max-width:640px)");
@@ -456,6 +513,9 @@ SCRIPT = r"""
     next.onclick = function () { cur++; selected = null; render(); };
     nav.appendChild(prev); nav.appendChild(el("h2", null, NAMES[mo] + " " + y)); nav.appendChild(next);
     grid.appendChild(nav);
+    var P = posters[y + "-" + pad(mo + 1)];
+    grid.classList.toggle("poster", !!P);
+    if (P) { renderPoster(grid, P, y, mo); return; }
 
     var cal = el("div", "cal");
     DOW.forEach(function (d) { cal.appendChild(el("div", "dh", d)); });
@@ -502,13 +562,42 @@ SCRIPT = r"""
     showDay();
   }
 
+  // The month's own poster, with a tap area over each day box.
+  function renderPoster(grid, P, y, mo) {
+    var wrap = el("div", "pwrap"), im = el("img");
+    im.src = P.src; im.width = P.w; im.height = P.h;
+    im.alt = "No Fun " + NAMES[mo] + " " + y + " calendar poster";
+    im.addEventListener("load", tell); wrap.appendChild(im);
+    var d0 = day0(P.first), n = 0, firstShow = null;
+    for (var r = 0; r < P.ys.length - 1; r++) for (var c = 0; c < 7; c++, n++) {
+      var d = new Date(d0); d.setDate(d0.getDate() + n);
+      var k = key(d), list = byDay[k] || [];
+      var b = el("button", "hit" + (list.length ? " has" : "")); b.type = "button"; b.dataset.day = k;
+      b.style.left = (P.xs[c] / P.w * 100) + "%"; b.style.width = ((P.xs[c + 1] - P.xs[c]) / P.w * 100) + "%";
+      b.style.top = (P.ys[r] / P.h * 100) + "%"; b.style.height = ((P.ys[r + 1] - P.ys[r]) / P.h * 100) + "%";
+      b.setAttribute("aria-label", NAMES[d.getMonth()] + " " + d.getDate() +
+        (list.length ? ": " + list.map(function (x) { return x.title; }).join("; ") : ""));
+      b.addEventListener("click", function () {
+        selected = this.dataset.day; showDay();
+        var box = document.querySelector(".daylist");
+        if (box && box.scrollIntoView && phone.matches) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      if (!firstShow && list.length && k >= today && d.getMonth() === mo) firstShow = k;
+      wrap.appendChild(b);
+    }
+    grid.appendChild(wrap);
+    grid.appendChild(el("div", "daylist"));
+    if (!selected) selected = firstShow;
+    showDay();
+  }
+
   // Phones: the grid is too narrow for flyers, so the chosen day's shows appear under it.
   function showDay() {
     var grid = document.getElementById("grid"), box = grid.querySelector(".daylist");
-    grid.querySelectorAll(".cell.sel").forEach(function (c) { c.classList.remove("sel"); });
+    grid.querySelectorAll(".sel").forEach(function (c) { c.classList.remove("sel"); });
     box.textContent = "";
     if (selected) {
-      var c = grid.querySelector('.cell[data-day="' + selected + '"]');
+      var c = grid.querySelector('[data-day="' + selected + '"]');
       if (c) c.classList.add("sel");
       var d = day0(selected);
       box.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
@@ -518,6 +607,7 @@ SCRIPT = r"""
         if (li) ol.appendChild(li.cloneNode(true));
       });
       box.appendChild(ol);
+      if (!ol.childNodes.length) box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
     }
     tell();
   }
@@ -542,7 +632,9 @@ SCRIPT = r"""
 
   // ?view=month or ?view=list picks the opening view; otherwise month on wide screens, list on phones.
   var asked = (location.search.match(/[?&]view=(month|list)/) || [])[1];
-  setView(asked || (phone.matches ? "list" : "month"));
+  // A month with its poster opens on the poster everywhere, phones included.
+  var hasPoster = !!posters[today.slice(0, 7)];
+  setView(asked || (hasPoster || !phone.matches ? "month" : "list"));
 
   var copy = document.getElementById("copy");
   copy.addEventListener("click", function () {
@@ -567,7 +659,8 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
     out.mkdir(parents=True, exist_ok=True)
     new = digest(nights)
     # A change to the page's design also counts, so a new layout goes out even on a quiet day.
-    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT).encode("utf-8")).hexdigest()[:12]
+    posters = load_posters(out)
+    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
     if not force and old_file.exists():
         try:
@@ -576,7 +669,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
                 return False
         except ValueError:
             pass
-    (out / "index.html").write_text(build_html(nights, site_url, now), "utf-8")
+    (out / "index.html").write_text(build_html(nights, site_url, now, posters), "utf-8")
     (out / "calendar.ics").write_bytes(build_ics(nights, now).encode("utf-8"))
     old_file.write_text(json.dumps({
         "digest": new, "look": look, "generated": now.isoformat(), "source": FEED_URL,

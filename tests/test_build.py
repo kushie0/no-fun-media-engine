@@ -83,6 +83,35 @@ class Build(unittest.TestCase):
             self.assertFalse(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
             self.assertTrue((out / "calendar.ics").exists())
 
+    def test_poster_month_is_embedded_and_bad_entries_skipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "posters").mkdir()
+            (out / "posters" / "2026-12.jpg").write_bytes(b"jpg")
+            good = {"src": "posters/2026-12.jpg", "first": "2026-11-29", "w": 1186, "h": 1524,
+                    "xs": [31, 192, 347, 506, 670, 832, 998, 1156], "ys": [512, 666, 818, 970, 1118, 1290]}
+            bad = dict(good, src="https://example.com/x.jpg")
+            missing = dict(good, src="posters/2027-01.jpg")
+            (out / "posters" / "posters.json").write_text(
+                json.dumps({"2026-12": good, "2027-01": missing, "2027-02": bad}), "utf-8")
+            posters = build.load_posters(out)
+            self.assertEqual(list(posters), ["2026-12"])
+            self.assertTrue(posters["2026-12"]["src"].startswith("posters/2026-12.jpg?v="))
+            self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
+            page = (out / "index.html").read_text("utf-8")
+            self.assertIn('id="posters"', page)
+            self.assertIn("posters/2026-12.jpg?v=", page)
+            self.assertIn("renderPoster", page)
+            # a new poster changes the look, so the page is rebuilt even when the nights are the same
+            (out / "posters" / "2026-12.jpg").write_bytes(b"jpg2")
+            self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
+
+    def test_no_posters_means_plain_grid(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(build.load_posters(Path(d)), {})
+            page = build.build_html(self.nights, build.SITE_URL, NOW)
+            self.assertIn('<script id="posters" type="application/json">{}</script>', page)
+
     def test_bad_feed_keeps_old_site(self):
         with tempfile.TemporaryDirectory() as d:
             bad = Path(d) / "bad.json"

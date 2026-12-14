@@ -48,3 +48,16 @@ workflow runs on each push, not daily. In a calendar-only repo (default branch h
 **Run workflow** button.
 
 Build locally from a saved feed: `python build.py --feed tests/fixtures/feed_2026-12-11.json --out /tmp/site`.
+
+## Monthly poster
+
+When a month has its poster, the calendar shows that poster with a tap area over each day.
+Tapping a day shows that night's shows (flyer, time, tickets) from nofuntroy.com under it.
+Months without a poster use the regular grid.
+
+To add a month:
+
+1. Save the poster as `posters/YYYY-MM.jpg` (a full-size export, not a screenshot, looks best).
+2. Add an entry to `posters/posters.json`: `first` is the date in the poster's top-left day box,
+   `w`/`h` the image size, `xs` the 8 vertical grid lines and `ys` the row lines, in image pixels.
+3. Push. The refresh workflow rebuilds the page.
