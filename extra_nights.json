@@ -1,0 +1,18 @@
+{
+ "_note": "Events confirmed outside the Squarespace events feed; build.py merges them into nights. 2026-12-20 Trace Mountains / Bruiser and Bicycle / Mallory Hawk / Good Baby at Hangar on the Hudson: @nofunshows weekly post 2026-12-14 (Instagram Dg79t12EZmy) lists it alongside EYEHATEGOD; @byrdhouserecords 2026-11-16 (DfzomWtPI_O) confirms line-up, doors 7 PM / music 8 PM, $18 adv / $23 door, 675 River St.",
+ "nights": [
+  {
+   "uid": "instagram-Dg79t12EZmy-trace-mountains@nofun",
+   "title": "No Fun Presents at Hangar on the Hudson: Trace Mountains / Bruiser and Bicycle / Mallory Hawk / Good Baby",
+   "start": "2026-12-20T20:00:00-05:00",
+   "end": "2026-12-20T23:00:00-05:00",
+   "page_url": "https://www.instagram.com/p/Dg79t12EZmy/",
+   "ticket_url": null,
+   "label": "$18 adv / $23 door",
+   "image": null,
+   "poster": "posters/2026-12-20_trace-mountains.jpg",
+   "big": false,
+   "price": 23
+  }
+ ]
+}

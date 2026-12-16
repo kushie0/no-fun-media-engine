@@ -102,6 +102,39 @@ class Build(unittest.TestCase):
         assert 'priceText' in page and '.daylist.pop .price' in page
         assert 'monthprice' not in page
 
+    def test_past_month_posters_and_extra_dec20_night(self):
+        # Oct/Nov/Dec poster images are present in the branch posters.json with valid grids.
+        posters = build.load_posters(build.ROOT)
+        assert {'2026-10', '2026-11', '2026-12'} <= set(posters)
+        assert posters['2026-10']['first'] == '2026-09-27'
+        assert posters['2026-11']['first'] == '2026-11-01'
+        assert posters['2026-12']['first'] == '2026-11-29'
+        # The second Dec 20 night comes from extra_nights.json (Instagram), not the feed.
+        extra = build.load_extra_nights()
+        assert len(extra) == 1
+        assert extra[0].start[:10] == '2026-12-20'
+        assert 'Trace Mountains' in extra[0].title
+        with tempfile.TemporaryDirectory() as d:
+            feed = Path(d) / 'feed.json'
+            feed.write_text(json.dumps({'upcoming': [dict(
+                id='eye', title='EYEHATEGOD / Ice Queen / Carnwennan', fullUrl='/events/eyehategod',
+                startDate=1797797400000, endDate=1797813600000, body='')], 'past': []}))
+            assert build.main(['--feed', str(feed), '--out', str(Path(d) / 'site'), '--force']) == 0
+            events = json.loads((Path(d) / 'site' / 'events.json').read_text('utf-8'))
+            dec20 = [n for n in events['nights'] if n['start'][:10] == '2026-12-20']
+            assert len(dec20) == 2 and any('Trace Mountains' in n['title'] for n in dec20)
+
+    def test_pulse_borders_match_existing_edges(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        sel = '.hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px;'
+        today = '.hit.today { outline:3px solid var(--accent); outline-offset:-3px;'
+        assert sel in page and today in page
+        # pulse only fades opacity; edges keep their own existing colour/width
+        key = page[page.index('@keyframes vcr-pulse'):]
+        key = key[:key.index('}') + 1]
+        assert 'opacity' in key and 'border-color' not in key and 'outline-color' not in key and 'box-shadow' not in key
+        assert 'border:2px solid rgba(224,37,27,.55); border-radius:4px' in page  # month text edges unchanged
+
     def test_only_closures_span_days(self):
         for n in self.nights:
             hours = (datetime.fromisoformat(n.end) - datetime.fromisoformat(n.start)).total_seconds() / 3600

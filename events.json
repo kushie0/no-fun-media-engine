@@ -1,7 +1,7 @@
 {
- "digest": "29198204c9cfede1",
- "look": "9001ca60cc33",
- "generated": "2026-12-16T01:20:04.200040-05:00",
+ "digest": "d547598e439935d4",
+ "look": "206adf248a2e",
+ "generated": "2026-12-16T10:49:50.755249-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -456,6 +456,19 @@
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1793200579212-3LFNBT3FMNJB2AXGOFFX/image.webp",
    "poster": "posters/2026-12-20_eyehategod.jpg?v=6019ab10",
+   "big": true,
+   "price": 23
+  },
+  {
+   "uid": "instagram-Dg79t12EZmy-trace-mountains@nofun",
+   "title": "No Fun Presents at Hangar on the Hudson: Trace Mountains / Bruiser and Bicycle / Mallory Hawk / Good Baby",
+   "start": "2026-12-20T20:00:00-05:00",
+   "end": "2026-12-20T23:00:00-05:00",
+   "page_url": "https://www.instagram.com/p/Dg79t12EZmy/",
+   "ticket_url": null,
+   "label": "$18 adv / $23 door",
+   "image": null,
+   "poster": "posters/2026-12-20_trace-mountains.jpg",
    "big": true,
    "price": 23
   },

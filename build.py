@@ -304,6 +304,34 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
     )
 
 
+# ---------------------------------------------------------------- extra nights
+
+EXTRA_NIGHTS = ROOT / "extra_nights.json"
+
+
+def load_extra_nights(path: Path | None = None) -> list[Night]:
+    """Nights confirmed outside the Squarespace feed (extra_nights.json), in the feed's shape."""
+    path = Path(path) if path else EXTRA_NIGHTS
+    try:
+        raw = json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError):
+        return []
+    out: list[Night] = []
+    for item in raw.get("nights") or []:
+        try:
+            out.append(Night(
+                uid=str(item["uid"]), title=str(item["title"]), start=str(item["start"]),
+                end=str(item["end"]), page_url=str(item["page_url"]),
+                ticket_url=item.get("ticket_url"), label=item.get("label"),
+                image=item.get("image"), poster=item.get("poster"),
+                big=bool(item.get("big", False)),
+                price=item.get("price") if isinstance(item.get("price"), int) else None,
+            ))
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
 # ---------------------------------------------------------------- picked posters
 
 BIG_PRICE = 20   # dollars: a ticket at or above this is a pricier show
@@ -456,8 +484,8 @@ a { color:inherit; }
 .ico:hover { background:var(--fg); color:var(--bg); }
 .acts .share.done { background:var(--fg); color:var(--bg); }
 @keyframes vcr-pulse {
-  0%, 45%, 55%, 100% { border-color:rgba(224,37,27,.30); outline-color:rgba(224,37,27,.30); box-shadow:0 0 0 0 rgba(224,37,27,0); }
-  50% { border-color:rgba(224,37,27,.95); outline-color:rgba(224,37,27,.95); box-shadow:0 0 7px 1px rgba(224,37,27,.32); }
+  0%, 45%, 55%, 100% { opacity:.55; }
+  50% { opacity:1; }
 }
 h2.listhead { margin-top:36px; }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
@@ -521,7 +549,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12);
   box-shadow:0 0 10px 4px rgba(66,49,6,.6); }
 @media (hover:hover) { .hit:hover { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12); } }
-.hit.today { outline:2px solid rgba(224,37,27,.75); outline-offset:-2px; animation:vcr-pulse 2.8s ease-in-out infinite; pointer-events:auto; }
+.hit.today { outline:3px solid var(--accent); outline-offset:-3px; animation:vcr-pulse 2.8s ease-in-out infinite; pointer-events:auto; }
 .monthpick { position:absolute; left:35%; top:2.4%; width:56%; height:8.2%; z-index:4; padding:0; margin:0;
   background:transparent; border:2px solid rgba(224,37,27,.55); border-radius:4px; cursor:pointer;
   animation:vcr-pulse 2.8s ease-in-out infinite; }
@@ -581,7 +609,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   .dom { font-size:22px; }
   /* phone month: compact grid, tap a day to see its shows below */
   .cell { min-height:52px; padding:3px; align-items:center; cursor:default; gap:2px; }
-  .cell.today { outline:2px solid rgba(224,37,27,.75); outline-offset:-2px; animation:vcr-pulse 2.8s ease-in-out infinite; }
+  .cell.today { outline:2px solid var(--fg); outline-offset:-2px; animation:vcr-pulse 2.8s ease-in-out infinite; }
   .cell.has { cursor:pointer; }
   .cell .n { align-self:center; font-size:14px; }
   .cell .ev { display:none; }
@@ -647,8 +675,14 @@ SCRIPT = r"""
     earliestM = Math.min(earliestM, s.getFullYear() * 12 + s.getMonth());
   });
   var thisM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
-  if (lastM < thisM) lastM = thisM;
-  var firstM = Math.min(earliestM, thisM);
+  var earliestP = Infinity, lastP = -Infinity;
+  Object.keys(posters).forEach(function (k) {
+    if (!/^\d{4}-\d{2}$/.test(k)) return;
+    var m = +k.slice(0, 4) * 12 + (+k.slice(5, 7) - 1);
+    earliestP = Math.min(earliestP, m); lastP = Math.max(lastP, m);
+  });
+  lastM = Math.max(lastM, thisM, lastP);
+  var firstM = Math.min(earliestM, thisM, earliestP);
   var cur = thisM, selected = null, trace = null;
 
   function openMonthPicker() {
@@ -1094,6 +1128,12 @@ def main(argv: list[str] | None = None) -> int:
             print(f"could not read past shows: {exc}", file=sys.stderr)
     print(f"feed: {len(feed.get('upcoming') or [])} upcoming, {len(feed.get('past') or [])} past listed")
     nights = nights_from_feed(feed)
+    extra = load_extra_nights()
+    if extra:
+        seen = {n.uid for n in nights}
+        nights += [n for n in extra if n.uid not in seen]
+        nights.sort(key=lambda n: (n.start, n.title))
+        print(f"extra nights: {len(extra)} from {EXTRA_NIGHTS.name}")
     if not (feed.get("upcoming") or []) and not a.force:
         print("the shows list had no upcoming nights; keeping the last build", file=sys.stderr)
         return 3
