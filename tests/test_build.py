@@ -95,9 +95,9 @@ class Build(unittest.TestCase):
         assert 'var thisM =' in page and 'Last month' in page
         # popup stays inside the frame (opens below when full height does not fit above)
         assert 'h <= above' in page and 'vTop = Math.max(vTop, 0);' in page
-        # red day/month outlines pulse, no enlargement of the selected printed event box
+        # red day/month outlines pulse; the selected printed event box draws at 110% (owner, 12-16)
         assert '@keyframes vcr-pulse' in page and '.hit.today' in page
-        assert 'pct = 100' in page and 'pct = 110' not in page
+        assert 'pct = 110' in page and 'pct = 100' not in page
         # price in the popup when known
         assert 'priceText' in page and '.daylist.pop .price' in page
         assert 'monthprice' not in page

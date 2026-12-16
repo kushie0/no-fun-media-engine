@@ -474,7 +474,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   // Redraw the chosen day's own printed lines in red: find each edge's ink near the grid line and recolor it.
   function posterLines(stage, wrap, im, P) {
     var cv = el("canvas", "lines"), cvToday = el("canvas", "lines today"), cvTitle = el("canvas", "lines title");
-    var dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 100;
+    var dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 110;
     [cv, cvToday, cvTitle].forEach(function (c) { c.width = P.w; c.height = P.h; stage.appendChild(c); });
     function read(src) {
       var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
@@ -583,18 +583,35 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
       if (arguments.length) want = k;
       paint(cv, dayBox(want));
       paint(cvToday, dayBox(today));
-      frame(cvTitle, [P.w * 0.26, P.h * 0.024, P.w * 0.965, P.h * 0.106]);
+      frame(cvTitle, barBox() || [P.w * 0.26, P.h * 0.024, P.w * 0.965, P.h * 0.106]);
     }
-    // the month's black title bar: a plain red frame with the poster's glow (its edges are too solid to trace)
+    // the month's black title bar, found from its own ink: rows and columns that are mostly dark
+    function barBox() {
+      if (!dark) return null;
+      var y0 = Math.round(P.h * 0.01), y1 = Math.round(P.h * 0.14), xs = Math.round(P.w * 0.25), xe = Math.round(P.w * 0.975), f = [], y, x, s;
+      for (y = y0; y < y1; y++) { s = 0; for (x = xs; x < xe; x++) s += dark[y * P.w + x]; f.push(s / (xe - xs) >= 0.85); }
+      var top = -1, bot = -1;
+      for (y = 0; y < f.length; y++) if (f[y]) { if (top < 0) top = y; bot = y; }
+      if (top < 0 || bot - top < P.h * 0.05) return null;
+      top += y0; bot += y0;
+      var cs = Math.round(P.w * 0.2), ce = Math.round(P.w * 0.975), c = [], a = top + 4, b = bot - 4;
+      for (x = cs; x < ce; x++) { s = 0; for (y = a; y <= b; y++) s += dark[y * P.w + x]; c.push(s / (b - a + 1) >= 0.85); }
+      var left = -1, right = -1;
+      for (x = 0; x < c.length; x++) if (c[x]) { if (left < 0) left = x; right = x; }
+      if (left < 0 || right - left < P.w * 0.3) return null;
+      return [cs + left, top, cs + right, bot];
+    }
+    // a red frame drawn on the ink edge of the box, with the poster's glow
     function frame(target, box) {
       var g = target.getContext("2d");
       g.clearRect(0, 0, P.w, P.h);
+      if (!box) return;
       g.shadowColor = "rgba(66,49,6,.95)"; g.shadowBlur = 12;
-      g.strokeStyle = "#e0251b"; g.lineWidth = 6;
-      g.strokeRect(box[0] + 4, box[1] + 4, box[2] - box[0] - 8, box[3] - box[1] - 8);
+      g.strokeStyle = "#e0251b"; g.lineWidth = 5;
+      g.strokeRect(box[0] - 2, box[1] - 2, box[2] - box[0] + 4, box[3] - box[1] + 4);
     }
     // the preview's size slider sends this (100 to 150); the page itself draws at pct
-    document.addEventListener("borderpct", function (e) { pct = +e.detail || 100; redraw(); });
+    document.addEventListener("borderpct", function (e) { pct = +e.detail || 110; redraw(); });
     if (im.complete && im.naturalWidth) load(); else im.addEventListener("load", load);
     return redraw;
   }
