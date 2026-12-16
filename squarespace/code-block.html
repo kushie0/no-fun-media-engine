@@ -1,7 +1,7 @@
 <!-- No Fun shows calendar. Paste into a Squarespace Code Block (Core plan or higher).
      The calendar itself lives on GitHub Pages; nothing here needs changing when shows change.
-     Width: the calendar always fills its block and is never wider. For edge to edge on phones,
-     drag the block's side handles out to the section's edges in Squarespace's phone view. -->
+     Width: the calendar runs the full width of the screen, past the page's side margins.
+     To keep it inside its block instead, change FULL_WIDTH below to false. -->
 <iframe id="nofun-cal" title="No Fun shows calendar" allow="web-share; clipboard-write"
   style="display:block;width:100%;max-width:100%;height:1400px;border:0;margin:0;background:#000;"></iframe>
 <p id="nofun-cal-fallback" style="display:none;"><a href="https://kushie0.github.io/no-fun-media-engine/">Open the shows calendar</a></p>
@@ -9,17 +9,31 @@
 (function () {
   var ORIGIN = "https://kushie0.github.io";
   var PAGE = "https://kushie0.github.io/no-fun-media-engine/";
+  var FULL_WIDTH = true;
   var frame = document.getElementById("nofun-cal");
   // the calendar's Share button shares this Squarespace page, not the calendar's own address
   frame.src = PAGE + "?v=" + Date.now() + "&page=" + encodeURIComponent(location.origin + location.pathname);
 
-  // Height only: the calendar reports how tall it is, and the frame grows to match, so nothing is cut off.
+  // The calendar reports how tall it is, and the frame grows to match, so nothing is cut off.
+  // It also asks where the screen is when a day is tapped, so its popup opens on the side with room,
+  // and asks the page to scroll just enough to show the popup.
   // Only this frame's own messages count. Squarespace's editor preview can hide the frame's origin
   // (it then reads "null"), so the frame itself is what is checked.
   window.addEventListener("message", function (e) {
     if (e.source !== frame.contentWindow || (e.origin !== ORIGIN && e.origin !== "null")) return;
-    if (!e.data || e.data.type !== "nofun-cal-height") return;
-    frame.style.height = Math.max(400, Math.ceil(e.data.height)) + "px";
+    var d = e.data;
+    if (!d) return;
+    if (d.type === "nofun-cal-height" && typeof d.height === "number") {
+      frame.style.height = Math.max(400, Math.ceil(d.height)) + "px";
+    } else if (d.type === "nofun-cal-where") {
+      var r = frame.getBoundingClientRect();
+      frame.contentWindow.postMessage({ type: "nofun-cal-view", top: r.top, vh: window.innerHeight }, "*");
+    } else if (d.type === "nofun-cal-reveal" && typeof d.top === "number" && typeof d.bottom === "number") {
+      var t = frame.getBoundingClientRect().top, top = t + d.top, bot = t + d.bottom, m = 16;
+      var dy = bot + m > window.innerHeight ? bot + m - window.innerHeight : 0;
+      if (top - dy < m) dy = top - m;
+      if (dy) window.scrollBy({ top: dy, behavior: "smooth" });
+    }
   });
 
   // When the calendar is the only block in its Fluid Engine section, drop the section's empty grid rows
@@ -35,6 +49,25 @@
     if (cw) { cw.style.paddingTop = "0px"; cw.style.paddingBottom = "0px"; }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trim); else trim();
+
+  // Full screen width: widen the frame to the window's width and shift it left to the screen's edge.
+  // If anything around the block would cut it off, it stays the width of its block.
+  function bleed() {
+    frame.style.width = "100%"; frame.style.maxWidth = "100%"; frame.style.marginLeft = "0px";
+    if (!FULL_WIDTH) return;
+    var host = frame.parentElement, vw = document.documentElement.clientWidth;
+    for (var a = host; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
+      if (/hidden|clip|auto|scroll/.test(getComputedStyle(a).overflowX)) return;
+    }
+    var r = host.getBoundingClientRect();
+    if (!r.width || r.width >= vw - 1) return;
+    frame.style.maxWidth = "none"; frame.style.width = vw + "px"; frame.style.marginLeft = -r.left + "px";
+  }
+  var queued = false;
+  function soon() { if (!queued) { queued = true; requestAnimationFrame(function () { queued = false; bleed(); }); } }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bleed); else bleed();
+  window.addEventListener("load", bleed);
+  window.addEventListener("resize", soon);
 
   frame.addEventListener("error", function () { document.getElementById("nofun-cal-fallback").style.display = "block"; });
 })();

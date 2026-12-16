@@ -53,6 +53,10 @@ class Build(unittest.TestCase):
         page = build.build_html(self.nights, build.SITE_URL, datetime.now(tz=build.TZ))
         self.assertNotIn('data-view=', page)          # no Month/List switch: the list sits under the month
         self.assertIn('id="share"', page)
+        self.assertIn('"TICKETS"', page)                 # Eventbrite links show as TICKETS in the popup
+        self.assertNotIn('.hit.has::after', page)         # no red dots on the poster
+        self.assertIn('nofun-cal-where', page)            # the popup asks where the screen is
+        self.assertNotIn('documentElement.scrollHeight }', page)
         self.assertLess(page.index('id="grid"'), page.index('class="list"'))
         self.assertIn('id="grid"', page)
         self.assertEqual(page.count('class="night"'), len(self.nights))

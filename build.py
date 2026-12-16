@@ -70,6 +70,7 @@ class Night:
     image: str | None
     poster: str | None = None  # the poster picked on the review page, served from posters/
     big: bool = False  # pricier, sold out or much liked: its flyer is drawn a little bigger
+    price: int | None = None  # highest ticket price known, in dollars: the listing's own label or popular.json
 
 
 # ---------------------------------------------------------------- reading
@@ -351,6 +352,7 @@ def apply_picks(nights: list[Night], out: Path) -> None:
             prices.append(pop["price"])
         likes = pop.get("likes") if isinstance(pop.get("likes"), int) else 0
         sold_out = bool(pop.get("sold_out")) or bool(SOLD_OUT_RE.search(f"{n.title} {n.label or ''}"))
+        n.price = max(prices) if prices else None
         n.big = sold_out or max(prices, default=0) >= BIG_PRICE or likes >= BIG_LIKES
 
 
@@ -513,12 +515,19 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .pwrap canvas.lines { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 /* the page draws a soft #423106 glow round the red lines itself, so it can keep it off the show text */
 .pwrap.drawn .hit.sel, .pwrap.drawn .hit:hover { outline:none; background:transparent; box-shadow:none; }
-.hit.has::after { content:""; position:absolute; right:6%; bottom:7%; width:7px; height:7px; border-radius:50%;
-  background:var(--accent); box-shadow:0 0 0 2px #fff; }
 .grid.poster .daylist { display:block; }
-/* the chosen day's shows sit on the poster's foot, just under its grid, in a box only as big as its text */
-.pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:2; padding:10px 12px 12px;
-  border:2px solid var(--accent); position:relative; width:fit-content; max-width:100%; }
+/* the chosen day's shows float right above or below the day you tapped, in a box only as big as its text */
+.pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:10px 12px 12px;
+  border:2px solid var(--accent); position:absolute; left:0; top:0; width:max-content;
+  max-width:min(640px, calc(100% - 16px)); box-shadow:0 6px 24px rgba(0,0,0,.6); }
+/* in the popup the show's poster sits on top, whole (never cropped), wider for a pricier ticket */
+.daylist.pop .night { grid-template-columns:54px 1fr auto; row-gap:10px; }
+.daylist.pop .night .flyer { grid-column:1 / -1; grid-row:1; justify-self:start; }
+.daylist.pop .night .flyer img { width:var(--fw, 170px); max-width:100%;
+  height:auto; max-height:70vh; object-fit:contain; background:none; }
+/* an Eventbrite link shows as a bold TICKETS button in the popup */
+.daylist .btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
+.daylist .btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
 .pwrap .daylist.pop.empty { display:none; }
 .pwrap .daylist.pop .night:last-child { border-bottom:0; padding-bottom:0; }
 .daylist.pop h3.dayhead { margin:0 36px 6px 0; }
@@ -535,12 +544,14 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   /* the poster runs edge to edge on phones; text keeps its margin */
   .wrap { padding-top:8px; }
   .pwrap { width:calc(100% + 2 * var(--pad)); margin:0 calc(-1 * var(--pad)); }
-  .pwrap .daylist.pop { margin:0 var(--pad); max-width:calc(100% - 2 * var(--pad)); }
+  .pwrap .daylist.pop { max-width:calc(100% - 2 * var(--pad)); }
   .night { grid-template-columns:44px 64px 1fr; gap:10px; }
   .flyer img, .noimg { width:64px; height:64px; }
   .night.big { grid-template-columns:44px 84px 1fr; }
   .night.big .flyer img, .night.big .noimg { width:84px; height:84px; }
   .btn { grid-column:2 / 4; justify-self:start; padding:6px 12px; }
+  .daylist.pop .night { grid-template-columns:44px 1fr; }
+  .daylist.pop .btn { grid-column:2; }
   .dom { font-size:22px; }
   /* phone month: compact grid, tap a day to see its shows below */
   .cell { min-height:52px; padding:3px; align-items:center; cursor:default; gap:2px; }
@@ -552,7 +563,6 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   .span.s { margin-left:0; } .span.e { margin-right:0; }
   .cell.sel { outline:2px solid var(--fg); outline-offset:-2px; }
   .daylist { display:block; }
-  .hit.has::after { width:5px; height:5px; }
 }
 """
 
@@ -563,9 +573,24 @@ SCRIPT = r"""
   var NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   var DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   var phone = window.matchMedia("(max-width:640px)");
+  // The height of the page's own content. documentElement.scrollHeight is never less than the frame,
+  // so a frame that was once too tall (while the page loaded at a narrower width) never shrank back.
   function tell() {
-    parent.postMessage({ type: "nofun-cal-height", height: document.documentElement.scrollHeight }, "*");
+    var w = document.querySelector(".wrap"), y = window.scrollY || 0;
+    var h = w ? w.getBoundingClientRect().bottom + y : document.documentElement.scrollHeight;
+    var p = document.querySelector(".daylist.pop:not(.empty)");
+    if (p) h = Math.max(h, p.getBoundingClientRect().bottom + y + 8);
+    parent.postMessage({ type: "nofun-cal-height", height: Math.ceil(h) }, "*");
   }
+  // Inside the Squarespace code block the frame is as tall as the page, so where the reader's screen is
+  // comes from the code block: it answers "nofun-cal-where" with the frame's top on screen and the screen height.
+  var framed = window.parent !== window, view = null, reveal = false;
+  addEventListener("message", function (e) {
+    var d = e.data;
+    if (e.source !== window.parent || !d || d.type !== "nofun-cal-view") return;
+    if (typeof d.top !== "number" || typeof d.vh !== "number") return;
+    view = { top: d.top, vh: d.vh }; place();
+  });
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls;
     if (text != null) e.textContent = text; return e; }
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -682,19 +707,17 @@ SCRIPT = r"""
         (list.length ? ": " + list.map(function (x) { return x.title; }).join("; ") : ""));
       b.addEventListener("click", function () {
         // tapping the chosen day again puts the poster back with no day chosen
-        selected = selected === this.dataset.day ? null : this.dataset.day; showDay();
-        var box = document.querySelector(".daylist");
-        if (selected && box && box.scrollIntoView && phone.matches) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        selected = selected === this.dataset.day ? null : this.dataset.day;
+        reveal = !!selected; showDay();
+        if (selected && framed) parent.postMessage({ type: "nofun-cal-where" }, "*");
       });
       if (!firstShow && list.length && k >= today && d.getMonth() === mo) firstShow = k;
       stage.appendChild(b);
     }
     grid.appendChild(wrap);
-    // The day's shows cover the poster's foot, starting at the bottom of its grid.
-    var box = el("div", "daylist pop"), bot = P.ys[P.ys.length - 1];
-    // a negative top margin in % of the poster's width lifts the box over the poster's foot; it grows downward as needed
-    box.style.marginTop = (-(P.h - bot) / P.w * 100) + "%";
-    wrap.appendChild(box);
+    // The day's shows sit right above or below the tapped day (place() picks the side).
+    stage.appendChild(el("div", "daylist pop"));
+    if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(stage);
     showDay();
   }
 
@@ -834,12 +857,68 @@ SCRIPT = r"""
           if (b) { b.href = n.page_url; b.textContent = "Details"; }
           var w = li.querySelector(".when"); if (w) w.textContent = "Past show · " + w.textContent;
         }
+        // the popup's poster: the one picked on the review page, else the show page's own image, else the No Fun logo
+        var fl = li.querySelector(".flyer");
+        if (fl) {
+          var pic = el("img"); pic.alt = ""; pic.className = "pic";
+          pic.src = n.poster || (n.image ? n.image + "?format=750w" : LOGO);
+          pic.onerror = function () { if (this.src.indexOf(LOGO) < 0) this.src = LOGO; };
+          pic.addEventListener("load", function () { place(); tell(); });
+          fl.textContent = ""; fl.appendChild(pic);
+          fl.style.setProperty("--fw", posterWidth(n) + "px");
+        }
+        if (Date.parse(n.end) >= Date.now() && n.ticket_url && /^https:\/\/www\.eventbrite\.com\/e\//.test(n.ticket_url)) {
+          var t = li.querySelector(".btn");
+          if (t) { t.href = n.ticket_url; t.textContent = "TICKETS"; t.classList.add("tix"); }
+        }
         ol.appendChild(li);
       });
       box.appendChild(ol);
       if (!ol.childNodes.length) box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
     }
+    place();
     tell();
+  }
+
+  // The No Fun logo, for a show with no poster of its own.
+  var LOGO = "preview/assets/nofun-logo.png";
+  // A pricier ticket gets a wider poster in the popup: $0 to $9 170px, then 25px more per $5, up to 300px.
+  function posterWidth(n) {
+    var p = typeof n.price === "number" ? n.price : 0;
+    return Math.min(300, 170 + Math.max(0, Math.floor((p - 5) / 5)) * 25);
+  }
+
+  // Put the popup right under the tapped day, or right over it when there's more room there on screen.
+  function place() {
+    var box = document.querySelector(".pstage .daylist.pop");
+    if (!box || !selected || box.classList.contains("empty")) return;
+    var cell = document.querySelector('.hit[data-day="' + selected + '"]');
+    if (!cell) return;
+    var stage = box.parentNode, sr = stage.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+    var w = box.offsetWidth, h = box.offsetHeight, gap = 6;
+    var side = phone.matches ? (sr.width - Math.min(w, sr.width)) / 2 : 8;
+    var left = cr.left + cr.width / 2 - sr.left - w / 2;
+    left = Math.max(side, Math.min(left, sr.width - w - side));
+    // the part of this page the reader can see
+    var vTop, vBot;
+    if (!framed) { vTop = 0; vBot = window.innerHeight; }
+    else if (view) { vTop = -view.top; vBot = vTop + view.vh; }
+    else { vTop = sr.top; vBot = sr.bottom; }               // no word from the page: keep it on the poster
+    var above = cr.top - Math.max(vTop, sr.top) - gap, below = vBot - cr.bottom - gap;
+    var up = h > below && (h <= above || above > below);
+    var top = up ? cr.top - sr.top - gap - h : cr.bottom - sr.top + gap;
+    box.style.left = Math.round(left) + "px"; box.style.top = Math.round(top) + "px";
+    box.classList.toggle("up", up);
+    if (reveal && (!framed || view)) {
+      reveal = false;
+      var bt = box.getBoundingClientRect().top, bb = bt + h;
+      var lo = Math.min(bt, up ? bt : cr.top), hi = Math.max(bb, up ? cr.bottom : bb);
+      if (!framed) {
+        var dy = hi + 12 > window.innerHeight ? hi + 12 - window.innerHeight : 0;
+        if (lo - dy < 12) dy = lo - 12;
+        if (dy && window.scrollBy) window.scrollBy({ top: dy, behavior: "smooth" });
+      } else parent.postMessage({ type: "nofun-cal-reveal", top: lo + (window.scrollY || 0), bottom: hi + (window.scrollY || 0) }, "*");
+    }
   }
 
   // The page may be days old, so nights that have already ended drop out of the list (the grid keeps them, dimmed).
