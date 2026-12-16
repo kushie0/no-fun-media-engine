@@ -702,14 +702,23 @@ SCRIPT = r"""
   function posterLines(stage, wrap, im, P) {
     var cv = el("canvas", "lines"), dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 110;
     cv.width = P.w; cv.height = P.h; stage.appendChild(cv);
+    function read(src) {
+      var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
+      var g = t.getContext("2d"); g.drawImage(src, 0, 0, P.w, P.h);
+      var px = g.getImageData(0, 0, P.w, P.h).data, d = new Uint8Array(P.w * P.h);
+      for (var i = 0, j = 0; j < d.length; i += 4, j++) d[j] = (px[i] + px[i + 1] + px[i + 2]) < 330 ? 1 : 0;
+      dark = d; wrap.classList.add("drawn"); draw(want);
+    }
     function load() {
-      try {
-        var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
-        var g = t.getContext("2d"); g.drawImage(im, 0, 0, P.w, P.h);
-        var px = g.getImageData(0, 0, P.w, P.h).data; dark = new Uint8Array(P.w * P.h);
-        for (var i = 0, j = 0; j < dark.length; i += 4, j++) dark[j] = (px[i] + px[i + 1] + px[i + 2]) < 330 ? 1 : 0;
-        wrap.classList.add("drawn"); draw(want);
-      } catch (e) { dark = null; wrap.classList.remove("drawn"); }   // fall back to the box
+      try { read(im); }
+      catch (e) {
+        // A page inside a sandboxed frame (Squarespace's editor preview) can't read its own poster's
+        // pixels. Asking for a CORS copy fixes that, since GitHub Pages allows any site to read it.
+        dark = null; wrap.classList.remove("drawn");                   // the box shows meanwhile
+        var c = new Image(); c.crossOrigin = "anonymous";
+        c.onload = function () { try { read(c); } catch (e2) { dark = null; wrap.classList.remove("drawn"); } };
+        c.src = im.src;
+      }
     }
     // One edge of the box, within B of the saved line. Lines are runs of rows (or columns) that are mostly
     // ink. Where the poster doubles a line, the inner one bounds this box and the outer one sits just past
