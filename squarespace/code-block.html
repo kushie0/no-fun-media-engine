@@ -12,7 +12,11 @@
   var FULL_WIDTH = true;
   var frame = document.getElementById("nofun-cal");
   // the calendar's Share button shares this Squarespace page, not the calendar's own address
-  frame.src = PAGE + "?v=" + Date.now() + "&page=" + encodeURIComponent(location.origin + location.pathname);
+  // A day in the page's address (nofuntroy.com/store#26-12-20) opens the calendar on that day.
+  frame.src = PAGE + "?v=" + Date.now() + "&page=" + encodeURIComponent(location.origin + location.pathname) + location.hash;
+  window.addEventListener("hashchange", function () {
+    if (frame.contentWindow) frame.contentWindow.postMessage({ type: "nofun-cal-goto", hash: location.hash }, "*");
+  });
 
   // The calendar reports how tall it is, and the frame grows to match, so nothing is cut off.
   // It also asks where the screen is when a day is tapped, so its popup opens on the side with room,

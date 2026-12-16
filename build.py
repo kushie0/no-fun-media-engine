@@ -1162,8 +1162,29 @@ SCRIPT = r"""
   document.querySelectorAll(".list .month").forEach(function (sec) {
     if (!sec.querySelector(".night:not(.gone)")) sec.classList.add("gone"); });
 
+  // A link to a day opens the calendar on it: #26-12-20 or #2026-12-20. The Squarespace block passes its
+  // page's hash in, and sends a new one when the page's hash changes, so nofuntroy.com/store#26-12-20 works.
+  function gotoHash(h) {
+    var m = /^#?(\d{4}|\d{2})-(\d{1,2})-(\d{1,2})$/.exec(h || "");
+    if (!m) return false;
+    var y = m[1].length === 2 ? 2000 + +m[1] : +m[1], mo = +m[2] - 1, d = +m[3], mi = y * 12 + mo;
+    if (mo < 0 || mo > 11 || d < 1 || d > 31 || mi < firstM || mi > lastM) return false;
+    cur = mi; selected = y + "-" + pad(mo + 1) + "-" + pad(d); reveal = true;
+    render();
+    var c = document.querySelector('#grid .cell[data-day="' + selected + '"], #grid .hit[data-day="' + selected + '"]');
+    if (c) {
+      if (framed) { var r = c.getBoundingClientRect(); parent.postMessage({ type: "nofun-cal-reveal", top: r.top, bottom: r.bottom }, "*"); }
+      else c.scrollIntoView({ block: "center" });
+    }
+    return true;
+  }
+  window.addEventListener("hashchange", function () { gotoHash(location.hash); });
+  window.addEventListener("message", function (e) {
+    if (framed && e.source === window.parent && e.data && e.data.type === "nofun-cal-goto") gotoHash(e.data.hash);
+  });
+
   // The month (poster) is always shown, with the full list under it.
-  render();
+  if (!gotoHash(location.hash)) render();
 
   // Share: the phone's own share sheet where there is one, else copy the link.
   // The Squarespace code block passes its page's address as ?page=, so the share is the events page itself.

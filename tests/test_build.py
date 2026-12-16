@@ -165,6 +165,14 @@ class Build(unittest.TestCase):
         self.assertIn("SOLD OUT", card)
         self.assertNotIn('class="btn', card)          # no Eventbrite link, so no button
 
+    def test_day_links_open_the_calendar_on_that_day(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        assert 'function gotoHash(h)' in page and 'nofun-cal-goto' in page
+        assert 'if (!gotoHash(location.hash)) render();' in page
+        # the Squarespace block passes its own hash in, and forwards later hash changes
+        block = (ROOT / "squarespace" / "code-block.html").read_text("utf-8")
+        assert '+ location.hash;' in block and '"nofun-cal-goto"' in block
+
     def test_only_closures_span_days(self):
         for n in self.nights:
             hours = (datetime.fromisoformat(n.end) - datetime.fromisoformat(n.start)).total_seconds() / 3600
