@@ -558,6 +558,11 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .pwrap canvas.lines { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 /* the page draws a soft #423106 glow round the red lines itself, so it can keep it off the show text */
 .pwrap.drawn .hit.sel, .pwrap.drawn .hit:hover { outline:none; background:transparent; box-shadow:none; }
+/* with the poster drawn, today's cell and the month title get the poster's own traced red, pulsing */
+.pwrap canvas.lines.today, .pwrap canvas.lines.title { animation:vcr-pulse 2.8s ease-in-out infinite; }
+.pwrap.drawn .hit.today { outline:none; box-shadow:none; background:transparent; animation:none; }
+.pwrap.drawn .monthpick, .pwrap.drawn .monthpick:hover, .pwrap.drawn .monthpick:focus-visible {
+  border-color:transparent; background:transparent; animation:none; }
 .grid.poster .daylist { display:block; }
 /* the chosen day's shows float right above or below the day you tapped, in a box only as big as its text */
 .pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:10px 12px 12px;
@@ -822,14 +827,15 @@ SCRIPT = r"""
 
   // Redraw the chosen day's own printed lines in red: find each edge's ink near the grid line and recolor it.
   function posterLines(stage, wrap, im, P) {
-    var cv = el("canvas", "lines"), dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 100;
-    cv.width = P.w; cv.height = P.h; stage.appendChild(cv);
+    var cv = el("canvas", "lines"), cvToday = el("canvas", "lines today"), cvTitle = el("canvas", "lines title");
+    var dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 100;
+    [cv, cvToday, cvTitle].forEach(function (c) { c.width = P.w; c.height = P.h; stage.appendChild(c); });
     function read(src) {
       var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
       var g = t.getContext("2d"); g.drawImage(src, 0, 0, P.w, P.h);
       var px = g.getImageData(0, 0, P.w, P.h).data, d = new Uint8Array(P.w * P.h);
       for (var i = 0, j = 0; j < d.length; i += 4, j++) d[j] = (px[i] + px[i + 1] + px[i + 2]) < 330 ? 1 : 0;
-      dark = d; wrap.classList.add("drawn"); draw(want);
+      dark = d; wrap.classList.add("drawn"); redraw();
     }
     function load() {
       try { read(im); }
@@ -869,14 +875,20 @@ SCRIPT = r"""
       lo2 = a + lo2 - 2; hi2 = a + hi2 + 2;
       return { band: [lo2, hi2], inn: inward > 0 ? hi2 : lo2 };
     }
-    function draw(k) {
-      want = k; var g = cv.getContext("2d");
+    // a box [x0, y0, x1, y1] on the poster: one day's cell (null when not in this grid)
+    function dayBox(k) {
+      if (!k) return null;
+      var n = Math.round((day0(k) - day0(P.first)) / 864e5), r = Math.floor(n / 7), c = n % 7;
+      if (n < 0 || r >= P.ys.length - 1) return null;
+      return [P.xs[c], P.ys[r], P.xs[c + 1], P.ys[r + 1]];
+    }
+    // trace the poster's own edges round a box and paint them on target (a canvas)
+    function paint(target, box) {
+      var g = target.getContext("2d");
       if (!g) return;
       g.clearRect(0, 0, P.w, P.h);
-      if (!dark || !k) return;
-      var n = Math.round((day0(k) - day0(P.first)) / 864e5), r = Math.floor(n / 7), c = n % 7;
-      if (n < 0 || r >= P.ys.length - 1) return;
-      var x0 = P.xs[c], x1 = P.xs[c + 1], y0 = P.ys[r], y1 = P.ys[r + 1];
+      if (!dark || !box) return;
+      var x0 = box[0], y0 = box[1], x1 = box[2], y1 = box[3];
       var T = edge(y0, x0 + M, x1 - M, false, 1), D = edge(y1, x0 + M, x1 - M, false, -1),
           L = edge(x0, y0 + M, y1 - M, true, 1), R = edge(x1, y0 + M, y1 - M, true, -1);
       var G = GROW;
@@ -920,10 +932,25 @@ SCRIPT = r"""
       var sc = pct / 100, mx = (L.inn + R.inn) / 2, my = (T.inn + D.inn) / 2;
       g.drawImage(full, mx - (mx - fx) * sc, my - (my - fy) * sc, full.width * sc, full.height * sc);
     }
+    // the chosen day in red; today's cell and the month's title pulse in the same red (CSS)
+    function redraw(k) {
+      if (arguments.length) want = k;
+      paint(cv, dayBox(want));
+      paint(cvToday, dayBox(today));
+      frame(cvTitle, [P.w * 0.26, P.h * 0.024, P.w * 0.965, P.h * 0.106]);
+    }
+    // the month's black title bar: a plain red frame with the poster's glow (its edges are too solid to trace)
+    function frame(target, box) {
+      var g = target.getContext("2d");
+      g.clearRect(0, 0, P.w, P.h);
+      g.shadowColor = "rgba(66,49,6,.95)"; g.shadowBlur = 12;
+      g.strokeStyle = "#e0251b"; g.lineWidth = 6;
+      g.strokeRect(box[0] + 4, box[1] + 4, box[2] - box[0] - 8, box[3] - box[1] - 8);
+    }
     // the preview's size slider sends this (100 to 150); the page itself draws at pct
-    document.addEventListener("borderpct", function (e) { pct = +e.detail || 100; draw(want); });
+    document.addEventListener("borderpct", function (e) { pct = +e.detail || 100; redraw(); });
     if (im.complete && im.naturalWidth) load(); else im.addEventListener("load", load);
-    return draw;
+    return redraw;
   }
 
   // Phones: the grid is too narrow for flyers, so the chosen day's shows appear under it.
