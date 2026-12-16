@@ -51,16 +51,25 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trim); else trim();
 
   // Full screen width: widen the frame to the window's width and shift it left to the screen's edge.
-  // If anything around the block would cut it off, it stays the width of its block.
+  // Squarespace's Fluid Engine grid clips its children; when the calendar is the only block in its
+  // section, release that one clip so the frame can reach the screen edge. Any other clipping
+  // ancestor still keeps the frame inside its block instead of overflowing the page.
   function bleed() {
     frame.style.width = "100%"; frame.style.maxWidth = "100%"; frame.style.marginLeft = "0px";
     if (!FULL_WIDTH) return;
     var host = frame.parentElement, vw = document.documentElement.clientWidth;
+    var cell = frame.closest(".fe-block"), grid = cell && cell.closest(".fluid-engine");
+    var sole = !!(grid && grid.querySelectorAll(".fe-block").length === 1);
+    var clips = [];
     for (var a = host; a && a !== document.body && a !== document.documentElement; a = a.parentElement) {
-      if (/hidden|clip|auto|scroll/.test(getComputedStyle(a).overflowX)) return;
+      if (/hidden|clip|auto|scroll/.test(getComputedStyle(a).overflowX)) clips.push(a);
+    }
+    for (var i = 0; i < clips.length; i++) {
+      if (!sole || !grid.contains(clips[i])) return;
     }
     var r = host.getBoundingClientRect();
     if (!r.width || r.width >= vw - 1) return;
+    for (var j = 0; j < clips.length; j++) clips[j].style.overflowX = "visible";
     frame.style.maxWidth = "none"; frame.style.width = vw + "px"; frame.style.marginLeft = -r.left + "px";
   }
   var queued = false;
