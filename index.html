@@ -56,7 +56,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .navbtn:disabled { opacity:.25; cursor:default; }
 .grid.poster .mnav { position:absolute; top:6px; left:8px; right:8px; z-index:6; margin:0; pointer-events:none; }
 .grid.poster .mnav .navbtn { pointer-events:auto; background:rgba(0,0,0,.5); border-color:rgba(255,255,255,.5); padding:3px 9px; font-size:16px; }
-.monthname { background:none; border:1px solid transparent; outline:1px solid rgba(224,37,27,.35); outline-offset:2px;
+.monthname { background:none; border:1px solid transparent; outline:3px solid rgba(224,37,27,.55); outline-offset:2px;
   color:var(--fg); font:inherit; font-size:20px; line-height:1.1; padding:4px 10px; cursor:pointer; border-radius:3px;
   animation:vcr-pulse 2.8s ease-in-out infinite; }
 .monthname:hover { border-color:rgba(255,255,255,.35); }
@@ -92,7 +92,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 @media (hover:hover) { .hit:hover { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12); } }
 .hit.today { outline:3px solid var(--accent); outline-offset:-3px; animation:vcr-pulse 2.8s ease-in-out infinite; pointer-events:auto; }
 .monthpick { position:absolute; left:35%; top:2.4%; width:56%; height:8.2%; z-index:4; padding:0; margin:0;
-  background:transparent; border:2px solid rgba(224,37,27,.55); border-radius:4px; cursor:pointer;
+  background:transparent; border:4px solid rgba(224,37,27,.55); border-radius:4px; cursor:pointer;
   animation:vcr-pulse 2.8s ease-in-out infinite; }
 .monthpick:hover, .monthpick:focus-visible { background:rgba(224,37,27,.10); border-color:var(--accent); }
 /* where the poster can be read, the chosen day's own printed lines turn red in place of the box */
@@ -130,13 +130,14 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .daylist h3.dayhead { font-size:15px; color:var(--dim); font-weight:400; margin:16px 0 0; }
 .foot { color:#777; font-size:12px; margin-top:20px; }
 .mpicker { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:20;
-  width:min(360px, calc(100% - 24px)); max-height:70vh; overflow:auto; background:#0b0b0b; color:var(--fg);
+  width:min(440px, calc(100% - 24px)); max-height:70vh; overflow:auto; background:#0b0b0b; color:var(--fg);
   border:2px solid var(--fg); border-radius:4px; padding:12px; box-shadow:0 8px 28px rgba(0,0,0,.75); }
 .mpicker-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
 .mpicker-title { color:var(--dim); font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
 .mpicker .x { width:28px; height:28px; border:1px solid var(--fg); background:none; color:var(--fg); font-size:18px; line-height:1; cursor:pointer; padding:0; }
-.mpicker-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
-.mpbtn { background:none; border:1px solid var(--line); color:var(--fg); padding:9px 4px; font:inherit; font-size:13px; cursor:pointer; }
+.mpicker-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(64px, 1fr)); grid-auto-rows:34px; gap:5px; }
+.mpbtn { background:none; border:1px solid var(--line); color:var(--fg); height:34px; padding:0 4px; margin:0; font:inherit; font-size:12px; line-height:1;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; box-sizing:border-box; }
 .mpbtn:hover { border-color:var(--fg); }
 .mpbtn.on { border-color:var(--accent); color:var(--accent); }
 
@@ -349,7 +350,8 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
     head.appendChild(close); panel.appendChild(head);
     var list = el("div", "mpicker-grid");
     for (var m = firstM; m <= lastM; m++) {
-      var mb = el("button", "mpbtn" + (m === cur ? " on" : ""), NAMES[((m % 12) + 12) % 12] + " " + Math.floor(m / 12));
+      var mb = el("button", "mpbtn" + (m === cur ? " on" : ""), NAMES[((m % 12) + 12) % 12].slice(0, 3) + " " + Math.floor(m / 12));
+      mb.title = NAMES[((m % 12) + 12) % 12] + " " + Math.floor(m / 12);
       mb.type = "button";
       (function (mm, button) {
         button.onclick = function () { cur = mm; selected = null; shut(); render(); };
@@ -607,7 +609,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
       g.clearRect(0, 0, P.w, P.h);
       if (!box) return;
       g.shadowColor = "rgba(66,49,6,.95)"; g.shadowBlur = 12;
-      g.strokeStyle = "#e0251b"; g.lineWidth = 5;
+      g.strokeStyle = "#e0251b"; g.lineWidth = 9;
       g.strokeRect(box[0] - 2, box[1] - 2, box[2] - box[0] + 4, box[3] - box[1] + 4);
     }
     // the preview's size slider sends this (100 to 150); the page itself draws at pct

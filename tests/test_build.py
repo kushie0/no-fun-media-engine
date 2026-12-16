@@ -133,7 +133,7 @@ class Build(unittest.TestCase):
         key = page[page.index('@keyframes vcr-pulse'):]
         key = key[:key.index('}') + 1]
         assert 'opacity' in key and 'border-color' not in key and 'outline-color' not in key and 'box-shadow' not in key
-        assert 'border:2px solid rgba(224,37,27,.55); border-radius:4px' in page  # month text edges unchanged
+        assert 'border:4px solid rgba(224,37,27,.55); border-radius:4px' in page  # month text edges (thicker, 12-16)
 
     def test_only_closures_span_days(self):
         for n in self.nights:
