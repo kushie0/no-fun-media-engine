@@ -37,6 +37,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import calendar_picks  # noqa: E402  (the review page's picks file; a copy of the engine's reader)
+
 FEED_URL = "https://www.nofuntroy.com/events?format=json"
 # Past nights older than this are left out, even if the feed still lists them.
 PAST_DAYS = 120
@@ -65,6 +68,8 @@ class Night:
     ticket_url: str | None
     label: str | None  # "FREE", "$10", "CLOSED FOR WINTER BREAK" ...
     image: str | None
+    poster: str | None = None  # the poster picked on the review page, served from posters/
+    big: bool = False  # pricier, sold out or much liked: its flyer is drawn a little bigger
 
 
 # ---------------------------------------------------------------- reading
@@ -264,14 +269,14 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
         parts.append(f'<section class="month" id="m{key}"><h2>{esc(label)}</h2><ol>')
         for n in items:
             s = datetime.fromisoformat(n.start)
-            thumb = _thumb(n.image)
+            thumb = n.poster or _thumb(n.image)
             img = (f'<img src="{esc(thumb)}" alt="" loading="lazy">' if thumb
                    else f'<span class="noimg">{esc(n.title[:1])}</span>')
             link = n.ticket_url or n.page_url
             btn = "Tickets" if n.ticket_url else "Details"
             tag = f'<span class="tag">{esc(n.label)}</span>' if n.label else ""
             parts.append(
-                f'<li class="night" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}" data-end="{esc(n.end)}">'
+                f'<li class="night{" big" if n.big else ""}" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}" data-end="{esc(n.end)}">'
                 f'<div class="date"><span class="dow">{s.strftime("%a")}</span>'
                 f'<span class="dom">{s.day}</span><span class="mon">{s.strftime("%b")}</span></div>'
                 f'<a class="flyer" href="{esc(n.page_url)}" target="_blank" rel="noopener">{img}</a>'
@@ -298,6 +303,57 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
     )
 
 
+# ---------------------------------------------------------------- picked posters
+
+BIG_PRICE = 20   # dollars: a ticket at or above this is a pricier show
+BIG_LIKES = 200  # likes on the show's Instagram post
+SOLD_OUT_RE = re.compile(r"sold[\s-]*out", re.I)
+PRICE_RE = re.compile(r"\$\s?(\d+)")
+
+
+def listing_id(page_url: str) -> str:
+    """The last part of a show's nofuntroy.com page address, which the picks file keys on."""
+    tail = page_url.rstrip("/").rsplit("/", 1)[-1]
+    return "" if tail == "events" else tail
+
+
+def apply_picks(nights: list[Night], out: Path) -> None:
+    """Use the poster picked on the review page (posters/picks.json) for each listing, and mark the
+    bigger shows from posters/popular.json and the listing itself.
+
+    A listing picked as "no poster" shows none. A listing nobody has picked keeps the flyer from
+    nofuntroy.com, so the calendar never loses a picture it showed before picks existed.
+    """
+    picks = calendar_picks.load(out / "posters" / "picks.json")
+    try:
+        popular = json.loads((out / "posters" / "popular.json").read_text("utf-8"))
+        popular = popular if isinstance(popular, dict) else {}
+    except (OSError, ValueError):
+        popular = {}
+    per_night: dict[str, int] = {}
+    for n in nights:
+        per_night[n.start[:10]] = per_night.get(n.start[:10], 0) + 1
+    for n in nights:
+        night, lid = n.start[:10], listing_id(n.page_url)
+        keys = [calendar_picks.key(night, lid)] + ([calendar_picks.key(night)] if per_night[night] == 1 else [])
+        entry = next((picks["listings"][k] for k in keys if k in picks["listings"]), None)
+        if entry is not None:
+            src = entry.get("src")
+            if src is None:
+                n.image = None
+            elif (out / src).exists():
+                n.poster = src + "?v=" + hashlib.sha256((out / src).read_bytes()).hexdigest()[:8]
+            else:
+                print(f"picks.json: {src} is missing; keeping the site's flyer", file=sys.stderr)
+        pop = next((popular[k] for k in keys if isinstance(popular.get(k), dict)), {})
+        prices = [int(v) for v in PRICE_RE.findall(n.label or "")]
+        if isinstance(pop.get("price"), int):
+            prices.append(pop["price"])
+        likes = pop.get("likes") if isinstance(pop.get("likes"), int) else 0
+        sold_out = bool(pop.get("sold_out")) or bool(SOLD_OUT_RE.search(f"{n.title} {n.label or ''}"))
+        n.big = sold_out or max(prices, default=0) >= BIG_PRICE or likes >= BIG_LIKES
+
+
 def _json_for_script(obj: object) -> str:
     return json.dumps(obj).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
 
@@ -311,16 +367,20 @@ def load_posters(out: Path) -> dict:
 
     Each entry: {"src": "posters/2026-12.jpg", "first": "2026-11-29", "w": 1186, "h": 1524,
     "xs": [8 grid-line x positions], "ys": [row-line y positions]}, in the image's own pixels.
+    A month picked on the review page (posters/picks.json) takes the place of posters.json's entry.
     A bad entry is skipped, so the page falls back to the plain grid for that month.
     """
+    raw: dict = {}
     f = out / "posters" / "posters.json"
-    if not f.exists():
-        return {}
-    try:
-        raw = json.loads(f.read_text("utf-8"))
-    except ValueError:
-        print("posters.json could not be read; using the plain grid", file=sys.stderr)
-        return {}
+    if f.exists():
+        try:
+            raw = json.loads(f.read_text("utf-8"))
+        except ValueError:
+            print("posters.json could not be read; using the plain grid", file=sys.stderr)
+        if not isinstance(raw, dict):
+            raw = {}
+    picks = calendar_picks.load(out / "posters" / "picks.json")
+    raw = {**raw, **calendar_picks.month_posters(picks)}
     good = {}
     for month, e in (raw.items() if isinstance(raw, dict) else []):
         try:
@@ -332,7 +392,7 @@ def load_posters(out: Path) -> dict:
         except (KeyError, TypeError, ValueError):
             ok = False
         if not ok:
-            print(f"posters.json: skipping {month!r}", file=sys.stderr)
+            print(f"month posters: skipping {month!r}", file=sys.stderr)
             continue
         ver = hashlib.sha256((out / e["src"]).read_bytes()).hexdigest()[:8]
         good[month] = {"src": e["src"] + "?v=" + ver, "first": e["first"], "w": e["w"], "h": e["h"],
@@ -353,22 +413,17 @@ TEMPLATE = """<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <div class="views" role="group" aria-label="View">
-      <button type="button" data-view="month" aria-pressed="false">Month</button>
-      <button type="button" data-view="list" aria-pressed="true">List</button>
-    </div>
-    <div class="sub">
-      <span>Add to your calendar:</span>
-      <a href="{webcal}" target="_top">iPhone / Mac / Outlook</a>
-      <a href="{gcal}" target="_blank" rel="noopener">Google</a>
-      <button type="button" id="copy" data-url="{ics}">Copy link</button>
-    </div>
+  <div class="grid" id="grid"></div>
+  <div class="acts">
+    <span class="lbl">Add to your calendar</span>
+    <a class="ico" href="{webcal}" target="_top" aria-label="Add to Apple Calendar (iCal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>iCal</span></a>
+    <a class="ico" href="{gcal}" target="_blank" rel="noopener" aria-label="Add to Google Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg><span>Google</span></a>
+    <button type="button" class="ico share" id="share" aria-label="Share this page"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></g></svg><span>Share</span></button>
   </div>
+  <h2 class="listhead">All upcoming shows</h2>
   <div class="list">
 {listing}
   </div>
-  <div class="grid" id="grid"></div>
   <p class="foot">{count} upcoming nights from the No Fun shows page. Updated {updated}.</p>
 </div>
 <script id="data" type="application/json">{data}</script>
@@ -386,15 +441,19 @@ STYLE = r"""
 html,body { margin:0; background:var(--bg); color:var(--fg);
   font:16px/1.4 "Poppins","Helvetica Neue",Arial,sans-serif; }
 a { color:inherit; }
-.wrap { max-width:1100px; margin:0 auto; padding:16px; }
-.top { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:8px; }
-.views { display:flex; }
-.views button, .sub a, .sub button, .navbtn { background:none; border:1px solid var(--fg); color:var(--fg);
+.wrap { --pad:clamp(8px, 2vw, 24px); max-width:none; margin:0; padding:16px var(--pad); }   /* fills whatever width it is given, phone to wide screen */
+.navbtn { background:none; border:1px solid var(--fg); color:var(--fg);
   font:inherit; font-size:14px; padding:6px 12px; cursor:pointer; text-decoration:none; display:inline-block; }
-.views button + button { border-left:0; }
-.views button[aria-pressed="true"] { background:var(--fg); color:var(--bg); }
-.sub { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:14px; }
-.sub span { color:var(--dim); margin-right:2px; }
+/* add to calendar and share: white one-colour logos under the month */
+.acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:16px 0 4px; }
+.acts .lbl { color:var(--dim); font-size:14px; flex-basis:100%; }
+.ico { display:inline-flex; align-items:center; gap:8px; background:none; border:1px solid var(--fg); color:var(--fg);
+  font:inherit; font-size:14px; line-height:1; padding:8px 14px; cursor:pointer; text-decoration:none; }
+.ico svg { width:18px; height:18px; display:block; }
+.ico:hover { background:var(--fg); color:var(--bg); }
+.acts .share { margin-left:auto; }
+.acts .share.done span::after { content:" \2713"; }
+h2.listhead { margin-top:36px; }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
 .night { display:grid; grid-template-columns:54px 84px 1fr auto; gap:14px; align-items:center;
@@ -403,6 +462,9 @@ ol { list-style:none; margin:0; padding:0; }
 .dow,.mon { display:block; font-size:12px; text-transform:uppercase; color:var(--dim); letter-spacing:.05em; }
 .dom { display:block; font-size:26px; }
 .flyer img, .noimg { width:84px; height:84px; object-fit:cover; display:block; background:#111; }
+/* pricier, sold-out or much-liked shows get a slightly bigger flyer */
+.night.big { grid-template-columns:54px 112px 1fr auto; }
+.night.big .flyer img, .night.big .noimg { width:112px; height:112px; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 h3 { font-size:17px; font-weight:500; margin:0 0 2px; }
 h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
@@ -413,9 +475,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .btn:hover { background:var(--fg); color:var(--bg); }
 
 /* month grid */
-.grid { display:none; }
-body.month .list { display:none; } body.month .grid { display:block; }
-.mnav { display:flex; align-items:center; justify-content:space-between; margin:20px 0 10px; }
+.mnav { display:flex; align-items:center; justify-content:space-between; margin:4px 0 10px; }
 .mnav h2 { border:0; margin:0; padding:0; }
 .navbtn { font-size:20px; line-height:1; padding:6px 14px; }
 .navbtn:disabled { opacity:.25; cursor:default; }
@@ -442,14 +502,29 @@ body.month .list { display:none; } body.month .grid { display:block; }
 .span.closed { background:#4a1512; }
 .daylist { display:none; }
 /* a month with its poster: the poster is the calendar; tap a day to see its shows below */
-.pwrap { position:relative; max-width:900px; margin:0 auto; line-height:0; }
+.pwrap { position:relative; width:100%; margin:0; line-height:0; }
 .pwrap img { width:100%; height:auto; display:block; }
+.pstage { position:relative; }
 .hit { position:absolute; padding:0; margin:0; border:0; background:transparent; cursor:pointer; }
-.hit:hover, .hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12); }
+.hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12);
+  box-shadow:0 0 10px 4px rgba(66,49,6,.6); }
+@media (hover:hover) { .hit:hover { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12); } }
+/* where the poster can be read, the chosen day's own printed lines turn red in place of the box */
+.pwrap canvas.lines { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:1; }
+/* the page draws a soft #423106 glow round the red lines itself, so it can keep it off the show text */
+.pwrap.drawn .hit.sel, .pwrap.drawn .hit:hover { outline:none; background:transparent; box-shadow:none; }
 .hit.has::after { content:""; position:absolute; right:6%; bottom:7%; width:7px; height:7px; border-radius:50%;
   background:var(--accent); box-shadow:0 0 0 2px #fff; }
-.grid.poster .daylist { display:block; max-width:900px; margin:0 auto; }
-.grid.poster .mnav { max-width:900px; margin-left:auto; margin-right:auto; }
+.grid.poster .daylist { display:block; }
+/* the chosen day's shows sit on the poster's foot, just under its grid, in a box only as big as its text */
+.pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:2; padding:10px 12px 12px;
+  border:2px solid var(--accent); position:relative; width:fit-content; max-width:100%; }
+.pwrap .daylist.pop.empty { display:none; }
+.pwrap .daylist.pop .night:last-child { border-bottom:0; padding-bottom:0; }
+.daylist.pop h3.dayhead { margin:0 36px 6px 0; }
+.daylist.pop .x { position:absolute; top:6px; right:6px; width:32px; height:32px; border:1px solid var(--fg);
+  background:var(--bg); color:var(--fg); font-size:20px; line-height:1; cursor:pointer; padding:0; }
+
 .daylist .night.was { opacity:.75; }
 .daylist .none { color:var(--dim); font-size:14px; margin:8px 0 0; }
 .list .night.gone, .list .month.gone { display:none; }
@@ -457,8 +532,14 @@ body.month .list { display:none; } body.month .grid { display:block; }
 .foot { color:#777; font-size:12px; margin-top:20px; }
 
 @media (max-width:640px) {
+  /* the poster runs edge to edge on phones; text keeps its margin */
+  .wrap { padding-top:8px; }
+  .pwrap { width:calc(100% + 2 * var(--pad)); margin:0 calc(-1 * var(--pad)); }
+  .pwrap .daylist.pop { margin:0 var(--pad); max-width:calc(100% - 2 * var(--pad)); }
   .night { grid-template-columns:44px 64px 1fr; gap:10px; }
   .flyer img, .noimg { width:64px; height:64px; }
+  .night.big { grid-template-columns:44px 84px 1fr; }
+  .night.big .flyer img, .night.big .noimg { width:84px; height:84px; }
   .btn { grid-column:2 / 4; justify-self:start; padding:6px 12px; }
   .dom { font-size:22px; }
   /* phone month: compact grid, tap a day to see its shows below */
@@ -515,7 +596,7 @@ SCRIPT = r"""
   });
   var firstM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
   if (lastM < firstM) lastM = firstM;
-  var cur = firstM, selected = null;
+  var cur = firstM, selected = null, trace = null;
   // Months that only hold past shows can be paged back to as well.
   if (earliestM < firstM) firstM = earliestM;
 
@@ -533,6 +614,7 @@ SCRIPT = r"""
     grid.appendChild(nav);
     var P = posters[y + "-" + pad(mo + 1)];
     grid.classList.toggle("poster", !!P);
+    trace = null;
     if (P) { renderPoster(grid, P, y, mo); return; }
 
     var cal = el("div", "cal");
@@ -556,7 +638,7 @@ SCRIPT = r"""
       });
       list.filter(function (n) { return !n.multi; }).forEach(function (n) {
         var a = el("a", "ev"); link(a, n);
-        if (n.image) { var im = el("img"); im.src = n.image + "?format=300w"; im.alt = ""; im.loading = "lazy";
+        if (n.poster || n.image) { var im = el("img"); im.src = n.poster || n.image + "?format=300w"; im.alt = ""; im.loading = "lazy";
           a.appendChild(im); }
         a.appendChild(el("span", "t", clock(n.start)));
         a.appendChild(el("span", "tt", n.title));
@@ -582,10 +664,13 @@ SCRIPT = r"""
 
   // The month's own poster, with a tap area over each day box.
   function renderPoster(grid, P, y, mo) {
-    var wrap = el("div", "pwrap"), im = el("img");
+    // The tap areas and the red lines sit on a layer exactly the picture's size, so the shows box
+    // under the grid can never stretch or squash them.
+    var wrap = el("div", "pwrap"), stage = el("div", "pstage"), im = el("img");
     im.src = P.src; im.width = P.w; im.height = P.h;
     im.alt = "No Fun " + NAMES[mo] + " " + y + " calendar poster";
-    im.addEventListener("load", tell); wrap.appendChild(im);
+    im.addEventListener("load", tell); stage.appendChild(im); wrap.appendChild(stage);
+    trace = posterLines(stage, wrap, im, P);
     var d0 = day0(P.first), n = 0, firstShow = null;
     for (var r = 0; r < P.ys.length - 1; r++) for (var c = 0; c < 7; c++, n++) {
       var d = new Date(d0); d.setDate(d0.getDate() + n);
@@ -596,17 +681,118 @@ SCRIPT = r"""
       b.setAttribute("aria-label", NAMES[d.getMonth()] + " " + d.getDate() +
         (list.length ? ": " + list.map(function (x) { return x.title; }).join("; ") : ""));
       b.addEventListener("click", function () {
-        selected = this.dataset.day; showDay();
+        // tapping the chosen day again puts the poster back with no day chosen
+        selected = selected === this.dataset.day ? null : this.dataset.day; showDay();
         var box = document.querySelector(".daylist");
-        if (box && box.scrollIntoView && phone.matches) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        if (selected && box && box.scrollIntoView && phone.matches) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
       if (!firstShow && list.length && k >= today && d.getMonth() === mo) firstShow = k;
-      wrap.appendChild(b);
+      stage.appendChild(b);
     }
     grid.appendChild(wrap);
-    grid.appendChild(el("div", "daylist"));
-    if (!selected) selected = firstShow;
+    // The day's shows cover the poster's foot, starting at the bottom of its grid.
+    var box = el("div", "daylist pop"), bot = P.ys[P.ys.length - 1];
+    // a negative top margin in % of the poster's width lifts the box over the poster's foot; it grows downward as needed
+    box.style.marginTop = (-(P.h - bot) / P.w * 100) + "%";
+    wrap.appendChild(box);
     showDay();
+  }
+
+  // Redraw the chosen day's own printed lines in red: find each edge's ink near the grid line and recolor it.
+  function posterLines(stage, wrap, im, P) {
+    var cv = el("canvas", "lines"), dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 110;
+    cv.width = P.w; cv.height = P.h; stage.appendChild(cv);
+    function load() {
+      try {
+        var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
+        var g = t.getContext("2d"); g.drawImage(im, 0, 0, P.w, P.h);
+        var px = g.getImageData(0, 0, P.w, P.h).data; dark = new Uint8Array(P.w * P.h);
+        for (var i = 0, j = 0; j < dark.length; i += 4, j++) dark[j] = (px[i] + px[i + 1] + px[i + 2]) < 330 ? 1 : 0;
+        wrap.classList.add("drawn"); draw(want);
+      } catch (e) { dark = null; wrap.classList.remove("drawn"); }   // fall back to the box
+    }
+    // One edge of the box, within B of the saved line. Lines are runs of rows (or columns) that are mostly
+    // ink. Where the poster doubles a line, the inner one bounds this box and the outer one sits just past
+    // it: the band covers both, and "in" is the band's inner side, past which nothing is drawn. A thick
+    // border keeps only its inner 7px; a solid black area or no line at all gets a plain 10px bar.
+    function edge(nom, lo, hi, across, inward) {
+      var a = Math.max(0, nom - B), b = Math.min(across ? P.w : P.h, nom + B), f = [], ls = [];
+      for (var p = a; p < b; p++) {
+        var s = 0;
+        for (var q = lo; q < hi; q++) s += across ? dark[q * P.w + p] : dark[p * P.w + q];
+        f.push(s / (hi - lo));
+      }
+      for (var i = 0; i < f.length; i++) {
+        if (f[i] <= 0.35) continue;
+        var j = i, top = f[i];
+        while (j + 1 < f.length && f[j + 1] > 0.35) { j++; if (f[j] > top) top = f[j]; }
+        if (top >= 0.8 && j - i <= 18) ls.push([i, j]);
+        i = j;
+      }
+      if (!ls.length) return { band: [nom - 5, nom + 5], inn: inward > 0 ? nom + 5 : nom - 5 };
+      if (inward < 0) ls = ls.map(function (r) { return [-r[1], -r[0]]; }).reverse();   // work as if inward > 0
+      var k = ls.length - 1, lo2 = ls[k][0], hi2 = ls[k][1];
+      if (hi2 - lo2 > 8) lo2 = hi2 - 6;
+      while (k > 0 && lo2 - ls[k - 1][1] <= 10) { k--; lo2 = ls[k][0]; }   // the doubled outer line
+      if (inward < 0) { var t = lo2; lo2 = -hi2; hi2 = -t; }
+      lo2 = a + lo2 - 2; hi2 = a + hi2 + 2;
+      return { band: [lo2, hi2], inn: inward > 0 ? hi2 : lo2 };
+    }
+    function draw(k) {
+      want = k; var g = cv.getContext("2d");
+      if (!g) return;
+      g.clearRect(0, 0, P.w, P.h);
+      if (!dark || !k) return;
+      var n = Math.round((day0(k) - day0(P.first)) / 864e5), r = Math.floor(n / 7), c = n % 7;
+      if (n < 0 || r >= P.ys.length - 1) return;
+      var x0 = P.xs[c], x1 = P.xs[c + 1], y0 = P.ys[r], y1 = P.ys[r + 1];
+      var T = edge(y0, x0 + M, x1 - M, false, 1), D = edge(y1, x0 + M, x1 - M, false, -1),
+          L = edge(x0, y0 + M, y1 - M, true, 1), R = edge(x1, y0 + M, y1 - M, true, -1);
+      var G = GROW;
+      // the area to paint: the four edges' bands plus room for thickening
+      var xa = Math.max(0, L.band[0] - G), xb = Math.min(P.w - 1, R.band[1] + G),
+          ya = Math.max(0, T.band[0] - G), yb = Math.min(P.h - 1, D.band[1] + G);
+      var w = xb - xa + 1, h = yb - ya + 1, m = new Uint8Array(w * h), t = new Uint8Array(w * h);
+      var inT = function (y) { return y >= T.band[0] && y <= T.band[1]; }, inD = function (y) { return y >= D.band[0] && y <= D.band[1]; },
+          inL = function (x) { return x >= L.band[0] && x <= L.band[1]; }, inR = function (x) { return x >= R.band[0] && x <= R.band[1]; };
+      // 1. the trace: the poster's own ink inside the four edge bands
+      for (var y = Math.max(0, T.band[0]); y <= Math.min(P.h - 1, D.band[1]); y++) for (var x = Math.max(0, L.band[0]); x <= Math.min(P.w - 1, R.band[1]); x++) {
+        if ((inT(y) || inD(y) || inL(x) || inR(x)) && dark[y * P.w + x]) m[(y - ya) * w + (x - xa)] = 1;
+      }
+      // 2. thicken it by G px on every side (sideways pass, then up-and-down pass), keeping its shape
+      for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+        if (!m[y * w + x]) continue;
+        for (var q = Math.max(0, x - G); q <= Math.min(w - 1, x + G); q++) t[y * w + q] = 1;
+      }
+      var off = document.createElement("canvas"); off.width = w; off.height = h;
+      var og = off.getContext("2d"), out = og.createImageData(w, h), o = out.data;
+      for (var x = 0; x < w; x++) for (var y = 0; y < h; y++) {
+        if (!t[y * w + x]) continue;
+        for (var q = Math.max(0, y - G); q <= Math.min(h - 1, y + G); q++) {
+          var i = (q * w + x) * 4; o[i] = 224; o[i + 1] = 37; o[i + 2] = 27; o[i + 3] = 255;
+        }
+      }
+      for (var i = 0; i < m.length; i++) if (m[i]) { o[i * 4] = 140; o[i * 4 + 1] = 10; o[i * 4 + 2] = 5; }
+      og.putImageData(out, 0, 0);
+      // 3. give it a soft #423106 glow on a sheet with room round it, then clear the inside of the box
+      //    so neither the red nor the glow ever covers the show text
+      var PAD = 24, full = document.createElement("canvas"); full.width = w + 2 * PAD; full.height = h + 2 * PAD;
+      var fg = full.getContext("2d");
+      fg.shadowColor = "rgba(66,49,6,.95)"; fg.shadowBlur = 4; fg.drawImage(off, PAD, PAD);
+      fg.shadowColor = "rgba(66,49,6,.7)"; fg.shadowBlur = 14; fg.drawImage(off, PAD, PAD);
+      var fx = xa - PAD, fy = ya - PAD,                                   // where the sheet sits on the poster
+          ix0 = L.inn + 1 - fx, ix1 = R.inn - fx, iy0 = T.inn + 1 - fy, iy1 = D.inn - fy;   // the box's inside, on the sheet
+      fg.clearRect(ix0, iy0, ix1 - ix0, iy1 - iy0);
+      // 4. draw the whole border as one picture at the chosen size, scaled about the box's middle like
+      //    resizing a selection in a paint program: the line, its thickness, the glow and the inner edge
+      //    all grow by pct together, so the show text stays inside it
+      var sc = pct / 100, mx = (L.inn + R.inn) / 2, my = (T.inn + D.inn) / 2;
+      g.drawImage(full, mx - (mx - fx) * sc, my - (my - fy) * sc, full.width * sc, full.height * sc);
+    }
+    // the preview's size slider sends this (100 to 150); the page itself draws at pct
+    document.addEventListener("borderpct", function (e) { pct = +e.detail || 100; draw(want); });
+    if (im.complete && im.naturalWidth) load(); else im.addEventListener("load", load);
+    return draw;
   }
 
   // Phones: the grid is too narrow for flyers, so the chosen day's shows appear under it.
@@ -614,9 +800,18 @@ SCRIPT = r"""
     var grid = document.getElementById("grid"), box = grid.querySelector(".daylist");
     grid.querySelectorAll(".sel").forEach(function (c) { c.classList.remove("sel"); });
     box.textContent = "";
+    box.classList.toggle("empty", !selected);
+    if (selected && box.classList.contains("pop")) {
+      var x = el("button", "x", "×"); x.type = "button"; x.setAttribute("aria-label", "Close");
+      x.addEventListener("click", function () { selected = null; showDay(); });
+      box.appendChild(x);
+    }
     if (selected) {
       var c = grid.querySelector('[data-day="' + selected + '"]');
       if (c) c.classList.add("sel");
+    }
+    if (trace) trace(selected);
+    if (selected) {
       var d = day0(selected);
       box.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
       var ol = el("ol");
@@ -638,17 +833,6 @@ SCRIPT = r"""
     tell();
   }
 
-  function setView(v) {
-    var month = v === "month";
-    if (month && !document.getElementById("grid").childNodes.length) render();
-    document.body.classList.toggle("month", month);
-    document.querySelectorAll(".views button").forEach(function (x) {
-      x.setAttribute("aria-pressed", String(x.dataset.view === v)); });
-    tell();
-  }
-  document.querySelectorAll(".views button").forEach(function (b) {
-    b.addEventListener("click", function () { setView(b.dataset.view); });
-  });
   // The page may be days old, so nights that have already ended drop out of the list (the grid keeps them, dimmed).
   var now = Date.now();
   document.querySelectorAll(".list .night").forEach(function (li) {
@@ -656,19 +840,37 @@ SCRIPT = r"""
   document.querySelectorAll(".list .month").forEach(function (sec) {
     if (!sec.querySelector(".night:not(.gone)")) sec.classList.add("gone"); });
 
-  // ?view=month or ?view=list picks the opening view; otherwise month on wide screens, list on phones.
-  var asked = (location.search.match(/[?&]view=(month|list)/) || [])[1];
-  // A month with its poster opens on the poster everywhere, phones included.
-  var hasPoster = !!posters[today.slice(0, 7)];
-  setView(asked || (hasPoster || !phone.matches ? "month" : "list"));
+  // The month (poster) is always shown, with the full list under it.
+  render();
 
-  var copy = document.getElementById("copy");
-  copy.addEventListener("click", function () {
-    var url = copy.dataset.url;
-    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-      .then(function () { copy.textContent = "Copied"; },
-            function () { window.prompt("Calendar link:", url); });
+  // Share: the phone's own share sheet where there is one, else copy the link.
+  // The Squarespace code block passes its page's address as ?page=, so the share is the events page itself.
+  var shareBtn = document.getElementById("share");
+  function shareUrl() {
+    var p = (location.search.match(/[?&]page=([^&]+)/) || [])[1];
+    try { p = p && decodeURIComponent(p); } catch (e) { p = null; }
+    if (p && /^https:\/\/[^\s"<>]+$/.test(p)) return p;
+    if (/^https:\/\//.test(document.referrer || "") && window.parent !== window) return document.referrer;
+    return location.href.split(/[?#]/)[0];
+  }
+  function copied(ok, url) {
+    if (!ok) { window.prompt("Link to this page:", url); return; }
+    var t = shareBtn.querySelector("span"); t.textContent = "Link copied"; shareBtn.classList.add("done");
+    setTimeout(function () { t.textContent = "Share"; shareBtn.classList.remove("done"); }, 2500);
+  }
+  shareBtn.addEventListener("click", function () {
+    var url = shareUrl();
+    if (navigator.share) {
+      navigator.share({ title: "No Fun shows", url: url }).catch(function (e) {
+        if (e && e.name === "AbortError") return;   // they closed the share sheet
+        copy(url);
+      });
+    } else copy(url);
   });
+  function copy(url) {
+    (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+      .then(function () { copied(true, url); }, function () { copied(false, url); });
+  }
   if (window.ResizeObserver) new ResizeObserver(tell).observe(document.body);
   addEventListener("load", tell); tell();
 })();
@@ -683,9 +885,10 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
     """Write the three files; return False when the nights are unchanged."""
     now = now or datetime.now(tz=TZ)
     out.mkdir(parents=True, exist_ok=True)
-    new = digest(nights)
     # A change to the page's design also counts, so a new layout goes out even on a quiet day.
     posters = load_posters(out)
+    apply_picks(nights, out)
+    new = digest(nights)
     look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
     if not force and old_file.exists():

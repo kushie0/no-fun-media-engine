@@ -51,7 +51,9 @@ class Build(unittest.TestCase):
     def test_month_view_is_wired(self):
         from datetime import datetime
         page = build.build_html(self.nights, build.SITE_URL, datetime.now(tz=build.TZ))
-        self.assertIn('data-view="month"', page)
+        self.assertNotIn('data-view=', page)          # no Month/List switch: the list sits under the month
+        self.assertIn('id="share"', page)
+        self.assertLess(page.index('id="grid"'), page.index('class="list"'))
         self.assertIn('id="grid"', page)
         self.assertEqual(page.count('class="night"'), len(self.nights))
         for n in self.nights:
@@ -105,6 +107,40 @@ class Build(unittest.TestCase):
             # a new poster changes the look, so the page is rebuilt even when the nights are the same
             (out / "posters" / "2026-12.jpg").write_bytes(b"jpg2")
             self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
+
+    def test_picked_posters_and_bigger_shows(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "posters").mkdir()
+            a, b, c = self.nights[0], self.nights[1], self.nights[2]
+            ka = f"{a.start[:10]}/{build.listing_id(a.page_url)}"
+            kb = f"{b.start[:10]}/{build.listing_id(b.page_url)}"
+            (out / "posters" / "picked.jpg").write_bytes(b"jpg")
+            (out / "posters" / "picks.json").write_text(json.dumps({"version": 1, "months": {}, "listings": {
+                ka: {"src": "posters/picked.jpg", "file": "x.jpg", "picked_at": ""},
+                kb: {"src": None, "file": None, "picked_at": ""}}}), "utf-8")
+            (out / "posters" / "popular.json").write_text(json.dumps({ka: {"likes": 500}, kb: {"price": 12}}), "utf-8")
+            c_image = c.image
+            self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
+            self.assertTrue(a.poster.startswith("posters/picked.jpg?v="))
+            self.assertTrue(a.big)
+            self.assertIsNone(b.image)       # picked "no poster"
+            self.assertFalse(b.big)          # $12 is under the line
+            self.assertEqual(c.image, c_image)  # nobody picked: keeps the site's flyer
+            page = (out / "index.html").read_text("utf-8")
+            self.assertIn('src="posters/picked.jpg?v=', page)
+            self.assertIn('class="night big"', page)
+
+    def test_month_poster_from_picks(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "posters").mkdir()
+            (out / "posters" / "2027-01.jpg").write_bytes(b"jpg")
+            taps = {"first": "2026-12-27", "w": 100, "h": 130, "xs": [0, 14, 28, 42, 56, 70, 84, 98],
+                    "ys": [40, 55, 70, 85, 100, 115], "placed": "auto"}
+            (out / "posters" / "picks.json").write_text(json.dumps({"version": 1, "listings": {}, "months": {
+                "2027-01": {"src": "posters/2027-01.jpg", "file": None, "picked_at": "", "taps": taps}}}), "utf-8")
+            self.assertEqual(list(build.load_posters(out)), ["2027-01"])
 
     def test_no_posters_means_plain_grid(self):
         with tempfile.TemporaryDirectory() as d:

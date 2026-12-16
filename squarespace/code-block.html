@@ -1,22 +1,58 @@
 <!-- No Fun shows calendar. Paste into a Squarespace Code Block (Core plan or higher).
      The calendar itself lives on GitHub Pages; nothing here needs changing when shows change. -->
-<iframe id="nofun-cal" title="No Fun shows calendar"
-  style="width:100%;height:1400px;border:0;display:block;background:#000;"></iframe>
-<p id="nofun-cal-fallback" style="display:none;">
-  <a href="https://kushie0.github.io/no-fun-media-engine/">Open the shows calendar</a>
-</p>
+<div id="nofun-cal-box" style="display:block;width:100%;">
+<iframe id="nofun-cal" title="No Fun shows calendar" allow="web-share; clipboard-write"
+  style="width:100vw;height:1400px;border:0;display:block;background:#000;"></iframe>
+</div>
+<p id="nofun-cal-fallback" style="display:none;"><a href="https://kushie0.github.io/no-fun-media-engine/">Open the shows calendar</a></p>
 <script>
 (function () {
   var ORIGIN = "https://kushie0.github.io";
   var PAGE = "https://kushie0.github.io/no-fun-media-engine/";
   var frame = document.getElementById("nofun-cal");
-  frame.src = PAGE + "?v=" + Date.now();            // skip yesterday's cached copy
+  var box = document.getElementById("nofun-cal-box");
+  // the calendar's Share button shares this Squarespace page, not the calendar's own address
+  frame.src = PAGE + "?v=" + Date.now() + "&page=" + encodeURIComponent(location.origin + location.pathname);
+
+  // The whole Squarespace section (the outermost one), so the calendar runs edge to edge past its padding.
+  function section() {
+    var s = null, n = box.parentElement;
+    for (; n && n !== document.body; n = n.parentElement)
+      if (n.matches("section, .page-section")) s = n;
+    return s || document.body;
+  }
+  var sec = section();
+  // Let the calendar reach past the block's own margins (Squarespace can clip them).
+  for (var n = box.parentElement; n && n !== sec; n = n.parentElement) n.style.overflow = "visible";
+
+  // When the calendar is the only block in its Fluid Engine section, the section's empty grid rows
+  // are dropped, so the section ends where the calendar ends (no blank space under it).
+  var cell = box.closest(".fe-block"), grid = cell && cell.closest(".fluid-engine");
+  if (grid && grid.querySelectorAll(".fe-block").length === 1) {
+    grid.style.gridTemplateRows = "auto";
+    grid.style.gridAutoRows = "0px";
+    grid.style.rowGap = "0px";
+    cell.style.gridRow = "1 / 2";
+  }
+
+  function fit() {
+    var w = Math.min(sec.clientWidth || sec.offsetWidth, document.documentElement.clientWidth || 1e9);
+    if (!w) return;
+    frame.style.marginLeft = "0px";
+    frame.style.width = w + "px";
+    var fr = frame.getBoundingClientRect(), sr = sec.getBoundingClientRect();
+    var scale = frame.offsetWidth ? fr.width / frame.offsetWidth : 1;
+    frame.style.marginLeft = Math.round((sr.left - fr.left) / (scale || 1)) + "px";
+  }
+  fit();
+  window.addEventListener("resize", fit);
+  window.addEventListener("load", fit);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(box); ro.observe(sec); }
   window.addEventListener("message", function (e) {
     if (e.origin !== ORIGIN || !e.data || e.data.type !== "nofun-cal-height") return;
     frame.style.height = Math.max(400, Math.ceil(e.data.height)) + "px";
+    fit();
   });
-  frame.addEventListener("error", function () {
-    document.getElementById("nofun-cal-fallback").style.display = "block";
-  });
+  frame.addEventListener("error", function () { document.getElementById("nofun-cal-fallback").style.display = "block"; });
 })();
 </script>
