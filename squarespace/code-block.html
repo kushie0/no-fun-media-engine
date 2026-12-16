@@ -1,76 +1,41 @@
 <!-- No Fun shows calendar. Paste into a Squarespace Code Block (Core plan or higher).
-     The calendar itself lives on GitHub Pages; nothing here needs changing when shows change. -->
-<div id="nofun-cal-box" style="display:block;width:100%;">
+     The calendar itself lives on GitHub Pages; nothing here needs changing when shows change.
+     Width: the calendar always fills its block and is never wider. For edge to edge on phones,
+     drag the block's side handles out to the section's edges in Squarespace's phone view. -->
 <iframe id="nofun-cal" title="No Fun shows calendar" allow="web-share; clipboard-write"
-  style="width:100%;height:1400px;border:0;display:block;background:#000;"></iframe>
-</div>
+  style="display:block;width:100%;max-width:100%;height:1400px;border:0;margin:0;background:#000;"></iframe>
 <p id="nofun-cal-fallback" style="display:none;"><a href="https://kushie0.github.io/no-fun-media-engine/">Open the shows calendar</a></p>
 <script>
 (function () {
   var ORIGIN = "https://kushie0.github.io";
   var PAGE = "https://kushie0.github.io/no-fun-media-engine/";
   var frame = document.getElementById("nofun-cal");
-  var box = document.getElementById("nofun-cal-box");
   // the calendar's Share button shares this Squarespace page, not the calendar's own address
   frame.src = PAGE + "?v=" + Date.now() + "&page=" + encodeURIComponent(location.origin + location.pathname);
 
-  // Fit: the calendar takes the width of its Squarespace section, so it runs past the section's side padding.
-  // The section is used only when it plainly holds this block and is no wider than the visible page
-  // (the editor's phone preview sits in a much wider window); otherwise the block's own width is used.
-  var cell = box.closest(".fe-block") || box.parentElement;
-  var sec = box.closest(".page-section") || box.closest("section");
-  function visible() {
-    var w = document.documentElement.clientWidth || 1e9;
-    if (window.visualViewport && window.visualViewport.width) w = Math.min(w, window.visualViewport.width);
-    return w;
-  }
-  // The section, when it is safe to stretch to it; otherwise null, and the calendar just fills its block.
-  function target() {
-    if (!sec) return null;
-    var br = cell.getBoundingClientRect(), sr = sec.getBoundingClientRect();
-    if (sr.width >= br.width && sr.width <= br.width * 1.35 + 80 && sr.left <= br.left + 1 &&
-        sr.right >= br.right - 1 && sr.width <= visible() + 1) return sr;
-    return null;
-  }
-  // Let the calendar reach past the block's own margins (Squarespace can clip them).
-  if (sec) for (var n = box.parentElement; n && n !== sec; n = n.parentElement) n.style.overflow = "visible";
+  // Height only: the calendar reports how tall it is, and the frame grows to match, so nothing is cut off.
+  // Only this frame's own messages count. Squarespace's editor preview can hide the frame's origin
+  // (it then reads "null"), so the frame itself is what is checked.
+  window.addEventListener("message", function (e) {
+    if (e.source !== frame.contentWindow || (e.origin !== ORIGIN && e.origin !== "null")) return;
+    if (!e.data || e.data.type !== "nofun-cal-height") return;
+    frame.style.height = Math.max(400, Math.ceil(e.data.height)) + "px";
+  });
 
   // When the calendar is the only block in its Fluid Engine section, drop the section's empty grid rows
-  // and its top and bottom padding, so the section is exactly as tall as the calendar.
-  function trim() {   // run once the whole page is in, so blocks after this one are counted too
-    var grid = cell.classList.contains("fe-block") && cell.closest(".fluid-engine");
+  // and its top and bottom padding, so the section ends where the calendar ends. Heights only, never widths.
+  function trim() {
+    var cell = frame.closest(".fe-block"), grid = cell && cell.closest(".fluid-engine");
     if (!grid || grid.querySelectorAll(".fe-block").length !== 1) return;
     grid.style.gridTemplateRows = "auto";
     grid.style.gridAutoRows = "0px";
     grid.style.rowGap = "0px";
     cell.style.gridRow = "1 / 2";
-    var cw = sec && sec.querySelector(".content-wrapper");
+    var sec = grid.closest(".page-section"), cw = sec && sec.querySelector(".content-wrapper");
     if (cw) { cw.style.paddingTop = "0px"; cw.style.paddingBottom = "0px"; }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trim); else trim();
 
-  function fit() {
-    frame.style.width = "100%"; frame.style.marginLeft = "0px";
-    var t = target();
-    if (!t) return;                    // no section to reach (or not a safe one): the block's width it is
-    var fr = frame.getBoundingClientRect();
-    var scale = frame.offsetWidth && fr.width ? fr.width / frame.offsetWidth : 1;   // the editor may scale the page
-    if (!t.width || !scale) return;
-    frame.style.width = Math.floor(t.width / scale) + "px";
-    frame.style.marginLeft = Math.round((t.left - fr.left) / scale) + "px";
-  }
-  fit();
-  window.addEventListener("resize", fit);
-  window.addEventListener("load", fit);
-  if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(cell); if (sec) ro.observe(sec); }
-  window.addEventListener("message", function (e) {
-    // Only this calendar frame's own messages. Squarespace's editor preview can hide the frame's origin
-    // (it then reads "null"), so the frame itself is what is checked.
-    if (e.source !== frame.contentWindow || (e.origin !== ORIGIN && e.origin !== "null")) return;
-    if (!e.data || e.data.type !== "nofun-cal-height") return;
-    frame.style.height = Math.max(400, Math.ceil(e.data.height)) + "px";
-    fit();
-  });
   frame.addEventListener("error", function () { document.getElementById("nofun-cal-fallback").style.display = "block"; });
 })();
 </script>
