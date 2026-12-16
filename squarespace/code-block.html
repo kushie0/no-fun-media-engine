@@ -24,14 +24,13 @@
     if (window.visualViewport && window.visualViewport.width) w = Math.min(w, window.visualViewport.width);
     return w;
   }
+  // The section, when it is safe to stretch to it; otherwise null, and the calendar just fills its block.
   function target() {
-    var br = cell.getBoundingClientRect();
-    if (sec) {
-      var sr = sec.getBoundingClientRect();
-      if (sr.width >= br.width && sr.width <= br.width * 1.35 + 80 && sr.left <= br.left + 1 &&
-          sr.right >= br.right - 1 && sr.width <= visible() + 1) return sr;
-    }
-    return br;
+    if (!sec) return null;
+    var br = cell.getBoundingClientRect(), sr = sec.getBoundingClientRect();
+    if (sr.width >= br.width && sr.width <= br.width * 1.35 + 80 && sr.left <= br.left + 1 &&
+        sr.right >= br.right - 1 && sr.width <= visible() + 1) return sr;
+    return null;
   }
   // Let the calendar reach past the block's own margins (Squarespace can clip them).
   if (sec) for (var n = box.parentElement; n && n !== sec; n = n.parentElement) n.style.overflow = "visible";
@@ -51,8 +50,10 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", trim); else trim();
 
   function fit() {
-    frame.style.marginLeft = "0px";
-    var t = target(), fr = frame.getBoundingClientRect();
+    frame.style.width = "100%"; frame.style.marginLeft = "0px";
+    var t = target();
+    if (!t) return;                    // no section to reach (or not a safe one): the block's width it is
+    var fr = frame.getBoundingClientRect();
     var scale = frame.offsetWidth && fr.width ? fr.width / frame.offsetWidth : 1;   // the editor may scale the page
     if (!t.width || !scale) return;
     frame.style.width = Math.floor(t.width / scale) + "px";
@@ -63,7 +64,10 @@
   window.addEventListener("load", fit);
   if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(cell); if (sec) ro.observe(sec); }
   window.addEventListener("message", function (e) {
-    if (e.origin !== ORIGIN || !e.data || e.data.type !== "nofun-cal-height") return;
+    // Only this calendar frame's own messages. Squarespace's editor preview can hide the frame's origin
+    // (it then reads "null"), so the frame itself is what is checked.
+    if (e.source !== frame.contentWindow || (e.origin !== ORIGIN && e.origin !== "null")) return;
+    if (!e.data || e.data.type !== "nofun-cal-height") return;
     frame.style.height = Math.max(400, Math.ceil(e.data.height)) + "px";
     fit();
   });
