@@ -253,6 +253,43 @@ def _thumb(url: str | None) -> str | None:
     return f"{url}?format=500w" if url else None
 
 
+def lineup(title: str) -> list[str]:
+    """The acts in a listing title ("A / B / C"); empty when the title names no lineup."""
+    acts = [" ".join(a.split()) for a in title.split(" / ")]
+    return [a for a in acts if a] if len(acts) > 1 else []
+
+
+def price_text(n: "Night") -> str | None:
+    """One price line for every card and the day popup: the shows page's own label, else the highest known price."""
+    if n.label:
+        return n.label
+    return f"${n.price}" if n.price else None
+
+
+def night_card(n: "Night", s: datetime, img: str) -> str:
+    """The one card markup for an upcoming night: the list row and the day popup use it as-is."""
+    esc = html.escape
+    acts = lineup(n.title)
+    tag = price_text(n)
+    more = ""
+    if acts:
+        items = "".join(f"<li>{esc(a)}</li>" for a in acts)
+        more = f'<details class="more"><summary>Lineup ({len(acts)})</summary><ol class="lineup">{items}</ol></details>'
+    tix = (f'<a class="btn tix" href="{esc(n.ticket_url)}" target="_blank" rel="noopener">TICKETS</a>'
+           if n.ticket_url else "")
+    return (
+        f'<li class="night{" big" if n.big else ""}" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}" data-end="{esc(n.end)}">'
+        f'<div class="date"><span class="dow">{s.strftime("%a")}</span>'
+        f'<span class="dom">{s.day}</span><span class="mon">{s.strftime("%b")}</span></div>'
+        f'<span class="flyer">{img}</span>'
+        f'<div class="info"><h3>{esc(n.title)}</h3>'
+        f'<p class="when">{esc(_when(n))}</p>'
+        + (f'<span class="tag">{esc(tag)}</span>' if tag else "")
+        + more
+        + f'</div><div class="act">{tix}</div></li>'
+    )
+
+
 def build_html(nights: list[Night], site_url: str, stamp: datetime,
                posters: dict | None = None) -> str:
     esc = html.escape
@@ -273,18 +310,7 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
             thumb = n.poster or _thumb(n.image)
             img = (f'<img src="{esc(thumb)}" alt="" loading="lazy">' if thumb
                    else f'<span class="noimg">{esc(n.title[:1])}</span>')
-            link = n.ticket_url or n.page_url
-            btn = "Tickets" if n.ticket_url else "Details"
-            tag = f'<span class="tag">{esc(n.label)}</span>' if n.label else ""
-            parts.append(
-                f'<li class="night{" big" if n.big else ""}" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}" data-end="{esc(n.end)}">'
-                f'<div class="date"><span class="dow">{s.strftime("%a")}</span>'
-                f'<span class="dom">{s.day}</span><span class="mon">{s.strftime("%b")}</span></div>'
-                f'<a class="flyer" href="{esc(n.page_url)}" target="_blank" rel="noopener">{img}</a>'
-                f'<div class="info"><h3><a href="{esc(n.page_url)}" target="_blank" rel="noopener">{esc(n.title)}</a></h3>'
-                f'<p class="when">{esc(_when(n))}</p>{tag}</div>'
-                f'<a class="btn" href="{esc(link)}" target="_blank" rel="noopener">{btn}</a></li>'
-            )
+            parts.append(night_card(n, s, img))
         parts.append("</ol></section>")
     listing = "\n".join(parts) or '<p class="empty">No upcoming shows listed right now.</p>'
     updated = stamp.astimezone(TZ).strftime("%b %-d, %Y at %-I:%M %p")
@@ -574,9 +600,16 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .daylist.pop .night .flyer img { width:var(--fw, 170px); max-width:100%;
   height:auto; max-height:70vh; object-fit:contain; background:none; }
 /* an Eventbrite link shows as a bold TICKETS button in the popup */
-.daylist .btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
-.daylist.pop .price { display:inline-block; margin-top:3px; font-size:13px; font-weight:700; letter-spacing:.02em; color:var(--fg); }
-.daylist .btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
+.btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
+.btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
+/* the lineup opens inside the row (and in the day popup, which is the same row) */
+.more { margin-top:4px; font-size:13px; color:var(--dim); }
+.more summary { cursor:pointer; list-style:none; display:inline-block; border-bottom:1px dotted var(--dim); }
+.more summary::-webkit-details-marker { display:none; }
+.more[open] summary { color:var(--fg); border-bottom-color:var(--fg); }
+.lineup { margin:6px 0 0; padding:0; list-style:none; font-size:14px; color:var(--fg); line-height:1.4; }
+.lineup li { padding:1px 0; }
+.night .act:empty { display:none; }
 .pwrap .daylist.pop.empty { display:none; }
 .pwrap .daylist.pop .night:last-child { border-bottom:0; padding-bottom:0; }
 .daylist.pop h3.dayhead { margin:0 36px 6px 0; }
@@ -609,9 +642,10 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   .flyer img, .noimg { width:64px; height:64px; }
   .night.big { grid-template-columns:44px 84px 1fr; }
   .night.big .flyer img, .night.big .noimg { width:84px; height:84px; }
-  .btn { grid-column:2 / 4; justify-self:start; padding:6px 12px; }
+  .act { grid-column:2 / 4; justify-self:start; }
+  .btn { padding:6px 12px; }
   .daylist.pop .night { grid-template-columns:44px 1fr; }
-  .daylist.pop .btn { grid-column:2; }
+  .daylist.pop .act { grid-column:2; }
   .dom { font-size:22px; }
   /* phone month: compact grid, tap a day to see its shows below */
   .cell { min-height:52px; padding:3px; align-items:center; cursor:default; gap:2px; }
@@ -659,9 +693,10 @@ SCRIPT = r"""
   function day0(s) { return new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)); }
   function clock(s) { var h = +s.slice(11, 13), m = s.slice(14, 16), ap = h >= 12 ? "PM" : "AM";
     h = h % 12 || 12; return h + (m === "00" ? "" : ":" + m) + " " + ap; }
-  // A past show links to its page on nofuntroy.com, not to tickets.
-  function link(a, n) { a.href = (Date.parse(n.end) < Date.now() ? null : n.ticket_url) || n.page_url;
-    a.target = "_blank"; a.rel = "noopener"; }
+  // Only an upcoming show with an Eventbrite listing links out (to its tickets); every other show has no link.
+  function link(a, n) {
+    if (Date.parse(n.end) < Date.now() || !n.ticket_url) return;
+    a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener"; }
 
   // Today at the venue, not wherever the reader is.
   var today;
@@ -998,8 +1033,7 @@ SCRIPT = r"""
         li = li.cloneNode(true);
         if (Date.parse(n.end) < Date.now()) {
           li.classList.remove("gone"); li.classList.add("was");
-          var b = li.querySelector(".btn");
-          if (b) { b.href = n.page_url; b.textContent = "Details"; }
+          var a = li.querySelector(".act"); if (a) a.textContent = "";
           var w = li.querySelector(".when"); if (w) w.textContent = "Past show · " + w.textContent;
         }
         // the popup's poster order: the GTV-selected poster first, then the event-details-page image, then the No Fun logo
@@ -1016,16 +1050,6 @@ SCRIPT = r"""
           pic.addEventListener("load", function () { place(); tell(); });
           fl.textContent = ""; fl.appendChild(pic);
           fl.style.setProperty("--fw", posterWidth(n) + "px");
-        }
-        if (Date.parse(n.end) >= Date.now() && n.ticket_url && /^https:\/\/www\.eventbrite\.com\/e\//.test(n.ticket_url)) {
-          var t = li.querySelector(".btn");
-          if (t) { t.href = n.ticket_url; t.textContent = "TICKETS"; t.classList.add("tix"); }
-        }
-        var priceText = (typeof n.price === "number" && n.price > 0) ? "$" + n.price
-          : (n.label && /^\s*free\b/i.test(n.label) ? "FREE" : null);
-        if (priceText) {
-          var inf = li.querySelector(".info");
-          if (inf) inf.appendChild(el("p", "price", priceText));
         }
         ol.appendChild(li);
       });

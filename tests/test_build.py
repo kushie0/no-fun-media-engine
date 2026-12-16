@@ -53,7 +53,7 @@ class Build(unittest.TestCase):
         page = build.build_html(self.nights, build.SITE_URL, datetime.now(tz=build.TZ))
         self.assertNotIn('data-view=', page)          # no Month/List switch: the list sits under the month
         self.assertIn('id="share"', page)
-        self.assertIn('"TICKETS"', page)                 # Eventbrite links show as TICKETS in the popup
+        self.assertIn('>TICKETS</a>', page)              # Eventbrite links show as TICKETS, in the card and the popup
         self.assertNotIn('.hit.has::after', page)         # no red dots on the poster
         self.assertIn('nofun-cal-where', page)            # the popup asks where the screen is
         self.assertNotIn('documentElement.scrollHeight }', page)
@@ -76,8 +76,10 @@ class Build(unittest.TestCase):
         assert 'pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };' in script
         # tickets button uses the event's Eventbrite URL and is styled in the popup
         page = build.build_html(self.nights, build.SITE_URL, NOW)
-        assert 't.href = n.ticket_url; t.textContent = "TICKETS"; t.classList.add("tix");' in page
-        assert '.daylist .btn.tix' in page
+        # 12-16: the card is built once in Python; the popup clones it, so TICKETS lives in the card
+        assert 'class="btn tix" href="' in page and '>TICKETS</a>' in page
+        assert '.btn.tix' in page
+        assert 'b.textContent = "Details"' not in build.SCRIPT and 'priceText' not in build.SCRIPT
         # whole poster (contain, no crop), wider for pricier tickets
         assert 'object-fit:contain' in page
         assert 'function posterWidth(n)' in page and 'Math.floor((p - 5) / 5)) * 25' in page
@@ -99,7 +101,8 @@ class Build(unittest.TestCase):
         assert '@keyframes vcr-pulse' in page and '.hit.today' in page
         assert 'pct = 110' in page and 'pct = 100' not in page
         # price in the popup when known
-        assert 'priceText' in page and '.daylist.pop .price' in page
+        # one price line for list and popup: the card's own .tag (label, else the known price)
+        assert 'priceText' not in page and '.daylist.pop .price' not in page and '.tag' in page
         assert 'monthprice' not in page
 
     def test_past_month_posters_and_extra_dec20_night(self):
