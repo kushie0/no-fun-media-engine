@@ -146,7 +146,7 @@ class Build(unittest.TestCase):
             "basicInfo": {"summary": "Vibe -  a  b"},
             "goodToKnow": {"highlights": {"ageRestriction": "age_21_plus", "doorTime": None}},
             "salesStatus": {"salesStatus": "sold_out"}}}}})
-        self.assertEqual(got, {"doors": None, "age": "21+", "about": "Vibe - a b", "sold_out": True, "prices": []})
+        self.assertEqual(got, {"doors": None, "age": "21+", "about": "Vibe - a b", "sold_out": True, "prices": [], "start": None})
         # every other age limit is dropped from the card
         got = build.eventbrite_fields({"props": {"pageProps": {"context": {
             "goodToKnow": {"highlights": {"ageRestriction": "under_18_with_guardian"}}}}}})
@@ -205,6 +205,20 @@ class Build(unittest.TestCase):
         self.assertFalse(build.same_words("Super Dark presents Efrim", "Efrim Manuel Menuck live"))
         self.assertEqual(build.money(18.73), "$18.73")
         self.assertEqual(build.money(15.0), "$15")
+
+    def test_eventbrite_start_time_replaces_listing_time_same_day(self):
+        n = build.Night(uid="t@t", title="Trace Mountains", start="2026-12-20T20:00:00-05:00",
+                        end="2026-12-20T23:00:00-05:00", page_url="u", ticket_url="https://www.eventbrite.com/e/x",
+                        label=None, image=None)
+        build.apply_eventbrite(n, {"start": "2026-12-20T19:00:00", "prices": [22.57]})
+        self.assertEqual(n.start, "2026-12-20T19:00:00-05:00")
+        self.assertEqual(n.end, "2026-12-20T22:00:00-05:00")   # listing's three hours kept
+        self.assertEqual(build.price_text(n), "$22.57")
+        # a listing on another day never moves the show
+        m = build.Night(uid="u@t", title="Show", start="2026-12-20T20:00:00-05:00",
+                        end="2026-12-20T23:00:00-05:00", page_url="u", ticket_url="x", label=None, image=None)
+        build.apply_eventbrite(m, {"start": "2026-12-21T19:00:00"})
+        self.assertEqual(m.start, "2026-12-20T20:00:00-05:00")
 
     def test_only_closures_span_days(self):
         for n in self.nights:

@@ -151,7 +151,14 @@ def eventbrite_fields(data: object) -> dict | None:
         "about": about[:280] or None,
         "sold_out": status == "sold_out",
         "prices": offer_prices(ctx),
+        "start": _eb_local_start(basic.get("startDate")),
     }
+
+
+def _eb_local_start(value: object) -> str | None:
+    """Eventbrite's startDate: {"local": "2026-12-20T19:00:00", ...} (venue local time)."""
+    local = value.get("local") if isinstance(value, dict) else value
+    return local if isinstance(local, str) and re.match(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", local) else None
 
 
 def offer_prices(ctx: dict) -> list[float]:
@@ -211,13 +218,29 @@ def add_eventbrite_details(nights: list[Night], previous: dict[str, dict], now: 
             got = previous.get(n.uid)
         if not got:
             continue
-        n.doors, n.age, n.about = got.get("doors"), got.get("age"), got.get("about")
-        if n.about and same_words(n.about, n.title):
-            n.about = None
-        n.sold_out = bool(got.get("sold_out"))
-        n.prices = [float(p) for p in got.get("prices") or []]
-        if n.prices:
-            n.price = max(n.prices)  # the popup's poster width follows the same price
+        apply_eventbrite(n, got)
+
+
+def apply_eventbrite(n: Night, got: dict) -> None:
+    """Copy one Eventbrite reading onto a night. Eventbrite's start time replaces the listing's when it is on
+    the same day (the end keeps the listing's length), so the card and the calendar use the ticketed time."""
+    n.doors, n.age, n.about = got.get("doors"), got.get("age"), got.get("about")
+    if n.about and same_words(n.about, n.title):
+        n.about = None
+    n.sold_out = bool(got.get("sold_out"))
+    n.prices = [float(p) for p in got.get("prices") or []]
+    if n.prices:
+        n.price = max(n.prices)  # the popup's poster width follows the same price
+    eb = got.get("start")
+    if eb:
+        try:
+            eb_start = datetime.fromisoformat(eb).replace(tzinfo=TZ)
+        except ValueError:
+            return
+        old_start, old_end = datetime.fromisoformat(n.start), datetime.fromisoformat(n.end)
+        if eb_start.date() == old_start.date() and eb_start != old_start:
+            n.start = eb_start.isoformat()
+            n.end = (eb_start + (old_end - old_start)).isoformat()
 
 
 def to_local(millis: object) -> datetime | None:
