@@ -65,6 +65,23 @@ class Build(unittest.TestCase):
         self.assertNotIn("{style}", page)
         self.assertNotIn("{script}", page)
 
+    def test_popup_poster_order_and_tickets(self):
+        script = build.SCRIPT
+        # popup poster chain: GTV-selected poster -> event-details-page image -> No Fun logo
+        a = script.index("if (n.poster) chain.push(n.poster);")
+        b = script.index('if (n.image) chain.push(n.image + "?format=750w");')
+        c = script.index("chain.push(LOGO);")
+        assert a < b < c
+        assert 'pic.src = chain[0];' in script
+        assert 'pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };' in script
+        # tickets button uses the event's Eventbrite URL and is styled in the popup
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        assert 't.href = n.ticket_url; t.textContent = "TICKETS"; t.classList.add("tix");' in page
+        assert '.daylist .btn.tix' in page
+        # whole poster (contain, no crop), wider for pricier tickets
+        assert 'object-fit:contain' in page
+        assert 'function posterWidth(n)' in page and 'Math.floor((p - 5) / 5)) * 25' in page
+
     def test_only_closures_span_days(self):
         for n in self.nights:
             hours = (datetime.fromisoformat(n.end) - datetime.fromisoformat(n.start)).total_seconds() / 3600

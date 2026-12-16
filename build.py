@@ -857,12 +857,17 @@ SCRIPT = r"""
           if (b) { b.href = n.page_url; b.textContent = "Details"; }
           var w = li.querySelector(".when"); if (w) w.textContent = "Past show · " + w.textContent;
         }
-        // the popup's poster: the one picked on the review page, else the show page's own image, else the No Fun logo
+        // the popup's poster order: the GTV-selected poster first, then the event-details-page image, then the No Fun logo
         var fl = li.querySelector(".flyer");
         if (fl) {
           var pic = el("img"); pic.alt = ""; pic.className = "pic";
-          pic.src = n.poster || (n.image ? n.image + "?format=750w" : LOGO);
-          pic.onerror = function () { if (this.src.indexOf(LOGO) < 0) this.src = LOGO; };
+          var chain = [];
+          if (n.poster) chain.push(n.poster);
+          if (n.image) chain.push(n.image + "?format=750w");
+          chain.push(LOGO);
+          var at = 0;
+          pic.src = chain[0];
+          pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };
           pic.addEventListener("load", function () { place(); tell(); });
           fl.textContent = ""; fl.appendChild(pic);
           fl.style.setProperty("--fw", posterWidth(n) + "px");
