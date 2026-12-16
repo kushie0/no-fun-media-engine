@@ -24,6 +24,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import difflib
 import hashlib
 import html
 import json
@@ -76,7 +77,7 @@ class Night:
     age: str | None = None  # "21+" only; every other age limit stays off the card
     about: str | None = None  # Eventbrite's short description
     sold_out: bool = False  # Eventbrite says sold out
-    prices: list[int] = field(default_factory=list)  # Eventbrite's prices as whole dollars, low first (what the buyer pays)
+    prices: list[float] = field(default_factory=list)  # Eventbrite's prices to the cent, low first (what the buyer pays, fee included)
 
 
 # ---------------------------------------------------------------- reading
@@ -153,15 +154,15 @@ def eventbrite_fields(data: object) -> dict | None:
     }
 
 
-def offer_prices(ctx: dict) -> list[int]:
-    """Eventbrite's offer prices (the page's own offer data), rounded to whole dollars, low first."""
-    out: list[int] = []
+def offer_prices(ctx: dict) -> list[float]:
+    """Eventbrite's offer prices (the page's own offer data, fee included, as checkout shows them), to the cent, low first."""
+    out: list[float] = []
     for o in (ctx.get("seo") or {}).get("offersSchema") or []:
         if not isinstance(o, dict):
             continue
         for k in ("lowPrice", "highPrice"):
             try:
-                p = math.floor(float(o.get(k)) + 0.5)
+                p = round(float(o.get(k)), 2)
             except (TypeError, ValueError):
                 continue
             if p > 0 and p not in out:
@@ -169,10 +170,21 @@ def offer_prices(ctx: dict) -> list[int]:
     return sorted(out)
 
 
+def money(x: float) -> str:
+    """$18.73 as it is; a whole amount shows without cents ($15)."""
+    return f"${x:.0f}" if abs(x - round(x)) < 1e-9 else f"${x:.2f}"
+
+
 def same_words(a: str, b: str) -> bool:
-    """Titles and summaries that only differ by case, spacing or punctuation."""
-    norm = lambda x: re.sub(r"[^a-z0-9]+", " ", x.lower()).strip()  # noqa: E731
-    return norm(a) == norm(b)
+    """A summary that is the title again, give or take case, spacing, punctuation and small wording
+    ("&", "+", "w/" count the same as "and" and "with"). Near-identical text is dropped."""
+    def norm(x: str) -> str:
+        x = x.lower().replace("&", " and ").replace("+", " and ").replace("w/", " with ")
+        return re.sub(r"[^a-z0-9]+", "", x)
+    na, nb = norm(a), norm(b)
+    if not na or not nb:
+        return False
+    return na == nb or difflib.SequenceMatcher(None, na, nb).ratio() >= 0.9
 
 
 def eventbrite_details(url: str) -> dict | None:
@@ -203,7 +215,7 @@ def add_eventbrite_details(nights: list[Night], previous: dict[str, dict], now: 
         if n.about and same_words(n.about, n.title):
             n.about = None
         n.sold_out = bool(got.get("sold_out"))
-        n.prices = [int(p) for p in got.get("prices") or []]
+        n.prices = [float(p) for p in got.get("prices") or []]
         if n.prices:
             n.price = max(n.prices)  # the popup's poster width follows the same price
 
@@ -350,7 +362,7 @@ def price_text(n: "Night") -> str | None:
     """One price line for the card and the day popup: Eventbrite's prices ("$18 / $23"), else the shows
     page's label, else the highest known price."""
     if n.prices:
-        return " / ".join(f"${p}" for p in n.prices)
+        return " / ".join(money(p) for p in n.prices)
     if n.label:
         return n.label
     return f"${n.price}" if n.price else None
@@ -359,7 +371,7 @@ def price_text(n: "Night") -> str | None:
 def flyer_px(n: "Night") -> int:
     """List flyer size by ticket price: 84px up to $9, then 12px more per $5, up to 140px."""
     p = max(n.prices) if n.prices else (n.price or 0)
-    return min(140, 84 + 12 * max(0, (p - 5) // 5))
+    return int(min(140, 84 + 12 * max(0, (p - 5) // 5)))
 
 
 def night_card(n: "Night", s: datetime, img: str) -> str:

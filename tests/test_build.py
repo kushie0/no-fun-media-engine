@@ -175,13 +175,16 @@ class Build(unittest.TestCase):
 
     def test_prices_flyer_size_and_card_text(self):
         ctx = {"seo": {"offersSchema": [{"lowPrice": "18.73", "highPrice": "18.73"}]}}
-        self.assertEqual(build.offer_prices(ctx), [19])
+        self.assertEqual(build.offer_prices(ctx), [18.73])
         ctx = {"seo": {"offersSchema": [{"lowPrice": "18", "highPrice": "23"}]}}
         self.assertEqual(build.offer_prices(ctx), [18, 23])
         n = build.Night(uid="p@t", title="Show", start="2027-02-07T19:00:00-05:00", end="2027-02-07T23:00:00-05:00",
                         page_url="u", ticket_url="https://www.eventbrite.com/e/x", label="FREE", image=None,
                         prices=[18, 23])
         self.assertEqual(build.price_text(n), "$18 / $23")
+        n.prices = [18.73]
+        self.assertEqual(build.price_text(n), "$18.73")
+        n.prices = [18, 23]
         card = build.night_card(n, datetime.fromisoformat(n.start), "<i></i>")
         self.assertIn("7 PM</p>", card)                 # start time only
         self.assertNotIn("11 PM", card)
@@ -197,6 +200,11 @@ class Build(unittest.TestCase):
         self.assertEqual(build.flyer_px(build.Night(uid="r", title="t", start=n.start, end=n.end, page_url="u",
                                                   ticket_url=None, label=None, image=None, prices=[30])), 140)
         self.assertTrue(build.same_words("Lydia Lunch: Murderous Again!", "lydia lunch murderous again"))
+        self.assertTrue(build.same_words("Rare DM + Architrave", "Rare DM and Architrave"))
+        self.assertTrue(build.same_words("Show w/ Band", "Show with Band."))
+        self.assertFalse(build.same_words("Super Dark presents Efrim", "Efrim Manuel Menuck live"))
+        self.assertEqual(build.money(18.73), "$18.73")
+        self.assertEqual(build.money(15.0), "$15")
 
     def test_only_closures_span_days(self):
         for n in self.nights:
