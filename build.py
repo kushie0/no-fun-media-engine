@@ -207,6 +207,92 @@ def eventbrite_details(url: str) -> dict | None:
         return None
 
 
+def organizer_page() -> dict | None:
+    """The organizer page's embedded data (pageProps), or None when it can't be read."""
+    try:
+        out = subprocess.run(
+            ["curl", "-sSL", "--fail", "--max-time", "40", "-A", "Mozilla/5.0 (compatible; nofun-calendar-builder)", ORGANIZER_URL],
+            capture_output=True, check=True,
+        ).stdout.decode("utf-8", "ignore")
+        m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', out, re.S)
+        return json.loads(m.group(1))["props"]["pageProps"] if m else None
+    except (OSError, subprocess.CalledProcessError, ValueError, KeyError, TypeError):
+        return None
+
+
+def organizer_nights(page: dict | None) -> list[Night]:
+    """Eventbrite's own upcoming listings, as nights (its times are the ticketed times)."""
+    out: list[Night] = []
+    for e in (page or {}).get("upcomingEvents") or []:
+        if not isinstance(e, dict) or e.get("is_cancelled"):
+            continue
+        name = " ".join(str(e.get("name") or "").split())
+        url = str(e.get("url") or "")
+        try:
+            start = datetime.fromisoformat(f"{e.get('start_date')}T{e.get('start_time') or '00:00:00'}").replace(tzinfo=TZ)
+        except (TypeError, ValueError):
+            continue
+        try:
+            end = datetime.fromisoformat(f"{e.get('end_date') or e.get('start_date')}T{e.get('end_time') or e.get('start_time')}").replace(tzinfo=TZ)
+        except (TypeError, ValueError):
+            end = start + timedelta(hours=4)
+        if end < start:
+            end = start + timedelta(hours=4)
+        if not name or not url.startswith("https://www.eventbrite.com/e/"):
+            continue
+        # The flyer stays the feed's: the popup and thumbnails are built for the Squarespace CDN.
+        out.append(Night(uid=f"eb-{e.get('id')}@eventbrite", title=name, start=start.isoformat(),
+                         end=end.isoformat(), page_url=url, ticket_url=url, label=None, image=None))
+    return out
+
+
+def _words(title: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]{3,}", title.lower().replace("w/", "with"))} - {
+        "the", "and", "with", "presents", "presented", "live", "fun", "nofun", "night", "show", "at", "hangar"}
+
+
+def _same_show(a: Night, b: Night) -> bool:
+    """Same local day, and the same listing link, or titles that share most of their words."""
+    if datetime.fromisoformat(a.start).date() != datetime.fromisoformat(b.start).date():
+        return False
+    if a.ticket_url and a.ticket_url == b.ticket_url:
+        return True
+    wa, wb = _words(a.title), _words(b.title)
+    if not wa or not wb:
+        return False
+    return len(wa & wb) / min(len(wa), len(wb)) >= 0.6
+
+
+def _find(nights: list[Night], n: Night) -> Night | None:
+    hits = [m for m in nights if _same_show(m, n)]
+    return hits[0] if len(hits) == 1 else None
+
+
+def merge_sources(eventbrite: list[Night], feed: list[Night], extra: list[Night]) -> list[Night]:
+    """One list of nights, in the priority Eventbrite, then the Squarespace feed, then Instagram (extra_nights.json).
+    The feed's record is the base (its uid and page link keep the poster picks working). Eventbrite overlays its
+    title, times and ticket link. Instagram fills only what neither source has. A show only one source lists is added."""
+    out = [Night(**asdict(n)) for n in feed]
+    for e in eventbrite:
+        m = _find(out, e)
+        if m is None:
+            out.append(e)
+            continue
+        m.title, m.start, m.end = e.title, e.start, e.end
+        m.ticket_url = e.ticket_url or m.ticket_url
+    for g in extra:
+        m = _find(out, g)
+        if m is None:
+            out.append(g)
+            continue
+        m.label = m.label or g.label
+        m.ticket_url = m.ticket_url or g.ticket_url
+        m.image = m.image or g.image
+        m.poster = m.poster or g.poster
+    out.sort(key=lambda n: (n.start, n.title))
+    return out
+
+
 def add_eventbrite_details(nights: list[Night], previous: dict[str, dict], now: datetime) -> None:
     """Upcoming shows with an Eventbrite listing get its doors, 21+ and sold-out facts and its short description.
     A listing that can't be read this time keeps the values from the last build (previous, by uid)."""
@@ -463,6 +549,8 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
 # ---------------------------------------------------------------- extra nights
 
 EXTRA_NIGHTS = ROOT / "extra_nights.json"
+# No Fun's Eventbrite organizer page: its upcoming listings (the first 12 of the list).
+ORGANIZER_URL = "https://www.eventbrite.com/o/nofun-troy-ny-36981872593"
 
 
 def load_extra_nights(path: Path | None = None) -> list[Night]:
@@ -1348,13 +1436,15 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as exc:  # past shows are a nice-to-have; never fail the build
             print(f"could not read past shows: {exc}", file=sys.stderr)
     print(f"feed: {len(feed.get('upcoming') or [])} upcoming, {len(feed.get('past') or [])} past listed")
-    nights = nights_from_feed(feed)
+    feed_nights = nights_from_feed(feed)
+    # The Eventbrite organizer page is read only for a live build; a saved --feed (tests, replays) stays offline.
+    eb_page = organizer_page() if not a.feed else None
+    eb = organizer_nights(eb_page)
+    if not a.feed and eb_page is None:
+        print("could not read the Eventbrite organizer page; using the feed and extra nights", file=sys.stderr)
     extra = load_extra_nights()
-    if extra:
-        seen = {n.uid for n in nights}
-        nights += [n for n in extra if n.uid not in seen]
-        nights.sort(key=lambda n: (n.start, n.title))
-        print(f"extra nights: {len(extra)} from {EXTRA_NIGHTS.name}")
+    nights = merge_sources(eb, feed_nights, extra)
+    print(f"sources: eventbrite {len(eb)}, feed {len(feed_nights)}, extra {len(extra)} -> {len(nights)} nights")
     if not (feed.get("upcoming") or []) and not a.force:
         print("the shows list had no upcoming nights; keeping the last build", file=sys.stderr)
         return 3

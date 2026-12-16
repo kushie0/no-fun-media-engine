@@ -220,6 +220,33 @@ class Build(unittest.TestCase):
         build.apply_eventbrite(m, {"start": "2026-12-21T19:00:00"})
         self.assertEqual(m.start, "2026-12-20T20:00:00-05:00")
 
+    def test_sources_merge_eventbrite_then_feed_then_instagram(self):
+        feed = build.Night(uid="sq@t", title="Trace: Mountains w/ Mallory", start="2026-12-20T20:00:00-05:00",
+                           end="2026-12-20T23:00:00-05:00", page_url="https://www.nofuntroy.com/events/t",
+                           ticket_url=None, label=None, image="https://images.squarespace-cdn.com/a.jpg")
+        eb = build.Night(uid="eb-1@eventbrite", title="Trace Mountains / Mallory Hawk", start="2026-12-20T19:00:00-05:00",
+                         end="2026-12-20T22:00:00-05:00", page_url="https://www.eventbrite.com/e/t",
+                         ticket_url="https://www.eventbrite.com/e/t", label=None, image=None)
+        ig = build.Night(uid="ig@t", title="Trace Mountains", start="2026-12-20T20:00:00-05:00",
+                         end="2026-12-20T23:00:00-05:00", page_url="https://www.instagram.com/p/x/",
+                         ticket_url=None, label="$18 adv / $23 door", image=None, poster="posters/trace.jpg")
+        out = build.merge_sources([eb], [feed], [ig])
+        self.assertEqual(len(out), 1)
+        m = out[0]
+        self.assertEqual(m.title, "Trace Mountains / Mallory Hawk")   # Eventbrite's title
+        self.assertEqual(m.start, "2026-12-20T19:00:00-05:00")         # Eventbrite's time
+        self.assertEqual(m.uid, "sq@t")                                # the feed's uid and page keep the poster picks
+        self.assertEqual(m.page_url, "https://www.nofuntroy.com/events/t")
+        self.assertEqual(m.ticket_url, "https://www.eventbrite.com/e/t")
+        self.assertEqual(m.label, "$18 adv / $23 door")                # Instagram fills what nobody else has
+        self.assertEqual(m.image, "https://images.squarespace-cdn.com/a.jpg")
+        self.assertEqual(m.poster, "posters/trace.jpg")               # the Instagram poster still shows
+        # a show only Instagram lists is added; a different day never matches
+        other = build.Night(uid="ig2@t", title="Solo Night", start="2027-01-02T20:00:00-05:00",
+                            end="2027-01-02T23:00:00-05:00", page_url="u", ticket_url=None, label=None, image=None)
+        self.assertEqual(len(build.merge_sources([], [feed], [other])), 2)
+        self.assertEqual(len(build.merge_sources([eb], [], [])), 1)
+
     def test_only_closures_span_days(self):
         for n in self.nights:
             hours = (datetime.fromisoformat(n.end) - datetime.fromisoformat(n.start)).total_seconds() / 3600
