@@ -71,6 +71,10 @@ class Night:
     poster: str | None = None  # the poster picked on the review page, served from posters/
     big: bool = False  # pricier, sold out or much liked: its flyer is drawn a little bigger
     price: int | None = None  # highest ticket price known, in dollars: the listing's own label or popular.json
+    doors: str | None = None  # "Doors 7 PM", from the Eventbrite listing
+    age: str | None = None  # "21+" only; every other age limit stays off the card
+    about: str | None = None  # Eventbrite's short description
+    sold_out: bool = False  # Eventbrite says sold out
 
 
 # ---------------------------------------------------------------- reading
@@ -114,6 +118,64 @@ def ticket_link(body: str) -> str | None:
         return None
     url = html.unescape(m.group(1))
     return url if url.startswith("https://www.eventbrite.com/e/") else None
+
+
+def doors_text(value: object) -> str | None:
+    """Eventbrite's door time ("2027-02-07T15:00:00-05:00", venue local) as "Doors 3 PM"."""
+    m = re.match(r"\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})", str(value or ""))
+    if not m:
+        return None
+    t = datetime(2000, 1, 1, int(m.group(1)), int(m.group(2))).strftime("%-I:%M %p").replace(":00 ", " ")
+    return f"Doors {t}"
+
+
+def eventbrite_fields(data: object) -> dict | None:
+    """The card's facts from one Eventbrite page's embedded __NEXT_DATA__ JSON."""
+    if not isinstance(data, dict):
+        return None
+    page = (data.get("props") or {}).get("pageProps") or {}
+    ctx = page.get("context") if isinstance(page, dict) else None
+    if not isinstance(ctx, dict):
+        return None
+    basic = ctx.get("basicInfo") or {}
+    high = (ctx.get("goodToKnow") or {}).get("highlights") or {}
+    status = (ctx.get("salesStatus") or {}).get("salesStatus")
+    age = high.get("ageRestriction")
+    about = " ".join(str(basic.get("summary") or "").split())
+    return {
+        "doors": doors_text(high.get("doorTime")),
+        "age": "21+" if isinstance(age, str) and "21" in age else None,
+        "about": about[:280] or None,
+        "sold_out": status == "sold_out",
+    }
+
+
+def eventbrite_details(url: str) -> dict | None:
+    """Read one public Eventbrite listing; None when it can't be read (the last values are kept)."""
+    try:
+        out = subprocess.run(
+            ["curl", "-sSL", "--fail", "--max-time", "40", "-A", "Mozilla/5.0 (compatible; nofun-calendar-builder)", url],
+            capture_output=True, check=True,
+        ).stdout.decode("utf-8", "ignore")
+        m = re.search(r'<script id="__NEXT_DATA__" type="application/json">(.*?)</script>', out, re.S)
+        return eventbrite_fields(json.loads(m.group(1))) if m else None
+    except (OSError, subprocess.CalledProcessError, ValueError):
+        return None
+
+
+def add_eventbrite_details(nights: list[Night], previous: dict[str, dict], now: datetime) -> None:
+    """Upcoming shows with an Eventbrite listing get its doors, 21+ and sold-out facts and its short description.
+    A listing that can't be read this time keeps the values from the last build (previous, by uid)."""
+    for n in nights:
+        if not n.ticket_url:
+            continue
+        got = eventbrite_details(n.ticket_url) if datetime.fromisoformat(n.end) >= now else None
+        if got is None:
+            got = previous.get(n.uid)
+        if not got:
+            continue
+        n.doors, n.age, n.about = got.get("doors"), got.get("age"), got.get("about")
+        n.sold_out = bool(got.get("sold_out"))
 
 
 def to_local(millis: object) -> datetime | None:
@@ -253,12 +315,6 @@ def _thumb(url: str | None) -> str | None:
     return f"{url}?format=500w" if url else None
 
 
-def lineup(title: str) -> list[str]:
-    """The acts in a listing title ("A / B / C"); empty when the title names no lineup."""
-    acts = [" ".join(a.split()) for a in title.split(" / ")]
-    return [a for a in acts if a] if len(acts) > 1 else []
-
-
 def price_text(n: "Night") -> str | None:
     """One price line for every card and the day popup: the shows page's own label, else the highest known price."""
     if n.label:
@@ -269,12 +325,11 @@ def price_text(n: "Night") -> str | None:
 def night_card(n: "Night", s: datetime, img: str) -> str:
     """The one card markup for an upcoming night: the list row and the day popup use it as-is."""
     esc = html.escape
-    acts = lineup(n.title)
     tag = price_text(n)
-    more = ""
-    if acts:
-        items = "".join(f"<li>{esc(a)}</li>" for a in acts)
-        more = f'<details class="more"><summary>Lineup ({len(acts)})</summary><ol class="lineup">{items}</ol></details>'
+    facts = " · ".join(x for x in (n.doors, n.age) if x)
+    extra = (f'<p class="facts">{esc(facts)}</p>' if facts else "") \
+        + ('<span class="tag soldout">SOLD OUT</span>' if n.sold_out else "") \
+        + (f'<p class="about">{esc(n.about)}</p>' if n.about else "")
     tix = (f'<a class="btn tix" href="{esc(n.ticket_url)}" target="_blank" rel="noopener">TICKETS</a>'
            if n.ticket_url else "")
     return (
@@ -285,7 +340,7 @@ def night_card(n: "Night", s: datetime, img: str) -> str:
         f'<div class="info"><h3>{esc(n.title)}</h3>'
         f'<p class="when">{esc(_when(n))}</p>'
         + (f'<span class="tag">{esc(tag)}</span>' if tag else "")
-        + more
+        + extra
         + f'</div><div class="act">{tix}</div></li>'
     )
 
@@ -602,13 +657,10 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 /* an Eventbrite link shows as a bold TICKETS button in the popup */
 .btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
 .btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
-/* the lineup opens inside the row (and in the day popup, which is the same row) */
-.more { margin-top:4px; font-size:13px; color:var(--dim); }
-.more summary { cursor:pointer; list-style:none; display:inline-block; border-bottom:1px dotted var(--dim); }
-.more summary::-webkit-details-marker { display:none; }
-.more[open] summary { color:var(--fg); border-bottom-color:var(--fg); }
-.lineup { margin:6px 0 0; padding:0; list-style:none; font-size:14px; color:var(--fg); line-height:1.4; }
-.lineup li { padding:1px 0; }
+/* doors and 21+ under the time; the Eventbrite summary under those (same card in the list and the popup) */
+.facts { margin:2px 0 0; font-size:13px; color:var(--dim); }
+.tag.soldout { margin-left:6px; border-color:var(--accent); color:var(--accent); }
+.about { margin:4px 0 0; font-size:13px; color:var(--fg); line-height:1.4; }
 .night .act:empty { display:none; }
 .pwrap .daylist.pop.empty { display:none; }
 .pwrap .daylist.pop .night:last-child { border-bottom:0; padding-bottom:0; }
@@ -1151,13 +1203,20 @@ SCRIPT = r"""
 
 
 def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
-               now: datetime | None = None) -> bool:
+               now: datetime | None = None, details: bool = False) -> bool:
     """Write the three files; return False when the nights are unchanged."""
     now = now or datetime.now(tz=TZ)
     out.mkdir(parents=True, exist_ok=True)
     # A change to the page's design also counts, so a new layout goes out even on a quiet day.
     posters = load_posters(out)
     apply_picks(nights, out)
+    if details:
+        previous = {}
+        try:
+            previous = {e["uid"]: e for e in json.loads((out / "events.json").read_text("utf-8")).get("nights", [])}
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+        add_eventbrite_details(nights, previous, now)
     new = digest(nights)
     look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
@@ -1207,7 +1266,7 @@ def main(argv: list[str] | None = None) -> int:
     if not (feed.get("upcoming") or []) and not a.force:
         print("the shows list had no upcoming nights; keeping the last build", file=sys.stderr)
         return 3
-    changed = write_site(nights, a.out, a.site_url, a.force)
+    changed = write_site(nights, a.out, a.site_url, a.force, details=True)
     print(f"{len(nights)} nights, {'written' if changed else 'unchanged'} -> {a.out}")
     return 0
 

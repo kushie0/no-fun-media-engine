@@ -138,6 +138,33 @@ class Build(unittest.TestCase):
         assert 'opacity' in key and 'border-color' not in key and 'outline-color' not in key and 'box-shadow' not in key
         assert 'border:4px solid rgba(224,37,27,.55); border-radius:4px' in page  # month text edges (thicker, 12-16)
 
+    def test_eventbrite_facts_show_only_doors_21_plus_summary_and_sold_out(self):
+        self.assertEqual(build.doors_text("2027-02-07T15:00:00-05:00"), "Doors 3 PM")
+        self.assertEqual(build.doors_text("2026-11-27T18:30:00-05"), "Doors 6:30 PM")
+        self.assertIsNone(build.doors_text(None))
+        got = build.eventbrite_fields({"props": {"pageProps": {"context": {
+            "basicInfo": {"summary": "Vibe -  a  b"},
+            "goodToKnow": {"highlights": {"ageRestriction": "age_21_plus", "doorTime": None}},
+            "salesStatus": {"salesStatus": "sold_out"}}}}})
+        self.assertEqual(got, {"doors": None, "age": "21+", "about": "Vibe - a b", "sold_out": True})
+        # every other age limit is dropped from the card
+        got = build.eventbrite_fields({"props": {"pageProps": {"context": {
+            "goodToKnow": {"highlights": {"ageRestriction": "under_18_with_guardian"}}}}}})
+        self.assertIsNone(got["age"])
+        self.assertIsNone(build.eventbrite_fields([1]))
+
+    def test_card_has_no_lineup_expander_and_shows_facts(self):
+        n = build.Night(uid="x@t", title="A / B / C", start="2027-02-07T20:00:00-05:00",
+                        end="2027-02-07T23:00:00-05:00", page_url="https://www.nofuntroy.com/events/x",
+                        ticket_url=None, label=None, image=None, doors="Doors 3 PM", age="21+",
+                        about="Short", sold_out=True)
+        card = build.night_card(n, datetime.fromisoformat(n.start), '<span class="noimg">A</span>')
+        self.assertNotIn("Lineup", card)
+        self.assertNotIn("<details", card)
+        self.assertIn("Doors 3 PM · 21+", card)
+        self.assertIn("SOLD OUT", card)
+        self.assertNotIn('class="btn', card)          # no Eventbrite link, so no button
+
     def test_only_closures_span_days(self):
         for n in self.nights:
             hours = (datetime.fromisoformat(n.end) - datetime.fromisoformat(n.start)).total_seconds() / 3600
