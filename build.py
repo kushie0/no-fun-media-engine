@@ -883,7 +883,7 @@ SCRIPT = r"""
       return [P.xs[c], P.ys[r], P.xs[c + 1], P.ys[r + 1]];
     }
     // trace the poster's own edges round a box and paint them on target (a canvas)
-    function paint(target, box) {
+    function paint(target, box, scale) {
       var g = target.getContext("2d");
       if (!g) return;
       g.clearRect(0, 0, P.w, P.h);
@@ -929,14 +929,14 @@ SCRIPT = r"""
       // 4. draw the whole border as one picture at the chosen size, scaled about the box's middle like
       //    resizing a selection in a paint program: the line, its thickness, the glow and the inner edge
       //    all grow by pct together, so the show text stays inside it
-      var sc = pct / 100, mx = (L.inn + R.inn) / 2, my = (T.inn + D.inn) / 2;
+      var sc = scale || pct / 100, mx = (L.inn + R.inn) / 2, my = (T.inn + D.inn) / 2;
       g.drawImage(full, mx - (mx - fx) * sc, my - (my - fy) * sc, full.width * sc, full.height * sc);
     }
     // the chosen day in red; today's cell and the month's title pulse in the same red (CSS)
     function redraw(k) {
       if (arguments.length) want = k;
       paint(cv, dayBox(want));
-      paint(cvToday, dayBox(today));
+      paint(cvToday, want ? null : dayBox(today), 1);   // today: 100%, and hidden while any day is chosen
       frame(cvTitle, barBox() || [P.w * 0.26, P.h * 0.024, P.w * 0.965, P.h * 0.106]);
     }
     // the month's black title bar, found from its own ink: rows and columns that are mostly dark
