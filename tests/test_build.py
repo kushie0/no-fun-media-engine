@@ -82,6 +82,26 @@ class Build(unittest.TestCase):
         assert 'object-fit:contain' in page
         assert 'function posterWidth(n)' in page and 'Math.floor((p - 5) / 5)) * 25' in page
 
+    def test_compact_controls_picker_and_posters(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        # icon-only add-to-calendar/share buttons, inline label
+        for gone in ('<span>iCal</span>', '<span>Google</span>', '<span>Share</span>'):
+            assert gone not in page
+        assert 'aria-label="Add to Apple Calendar (iCal)"' in page
+        assert 'querySelector("span")' not in build.SCRIPT
+        # top month heading replaced by a picker; poster months hide it and use the printed month name
+        assert '<h2>' not in build.TEMPLATE
+        assert 'openMonthPicker' in page and 'monthname' in page and 'monthpick' in page
+        assert 'var thisM =' in page and 'Last month' in page
+        # popup stays inside the frame (opens below when full height does not fit above)
+        assert 'h <= above' in page and 'vTop = Math.max(vTop, 0);' in page
+        # red day/month outlines pulse, no enlargement of the selected printed event box
+        assert '@keyframes vcr-pulse' in page and '.hit.today' in page
+        assert 'pct = 100' in page and 'pct = 110' not in page
+        # price in the popup when known
+        assert 'priceText' in page and '.daylist.pop .price' in page
+        assert 'monthprice' not in page
+
     def test_only_closures_span_days(self):
         for n in self.nights:
             hours = (datetime.fromisoformat(n.end) - datetime.fromisoformat(n.start)).total_seconds() / 3600

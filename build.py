@@ -418,9 +418,9 @@ TEMPLATE = """<!DOCTYPE html>
   <div class="grid" id="grid"></div>
   <div class="acts">
     <span class="lbl">Add to your calendar</span>
-    <a class="ico" href="{webcal}" target="_top" aria-label="Add to Apple Calendar (iCal)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>iCal</span></a>
-    <a class="ico" href="{gcal}" target="_blank" rel="noopener" aria-label="Add to Google Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg><span>Google</span></a>
-    <button type="button" class="ico share" id="share" aria-label="Share this page"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></g></svg><span>Share</span></button>
+    <a class="ico" href="{webcal}" target="_top" aria-label="Add to Apple Calendar (iCal)" title="Add to iCal"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></a>
+    <a class="ico" href="{gcal}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg></a>
+    <button type="button" class="ico share" id="share" aria-label="Share this page" title="Share this page"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></g></svg></button>
   </div>
   <h2 class="listhead">All upcoming shows</h2>
   <div class="list">
@@ -443,18 +443,22 @@ STYLE = r"""
 html,body { margin:0; background:var(--bg); color:var(--fg);
   font:16px/1.4 "Poppins","Helvetica Neue",Arial,sans-serif; }
 a { color:inherit; }
-.wrap { --pad:clamp(8px, 2vw, 24px); max-width:none; margin:0; padding:16px var(--pad); }   /* fills whatever width it is given, phone to wide screen */
+.wrap { --pad:clamp(8px, 2vw, 24px); max-width:none; margin:0; padding:8px var(--pad) 16px; }   /* fills whatever width it is given, phone to wide screen */
+.grid { position:relative; }
 .navbtn { background:none; border:1px solid var(--fg); color:var(--fg);
   font:inherit; font-size:14px; padding:6px 12px; cursor:pointer; text-decoration:none; display:inline-block; }
-/* add to calendar and share: white one-colour logos under the month */
-.acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:16px 0 4px; }
-.acts .lbl { color:var(--dim); font-size:14px; flex-basis:100%; }
-.ico { display:inline-flex; align-items:center; gap:8px; background:none; border:1px solid var(--fg); color:var(--fg);
-  font:inherit; font-size:14px; line-height:1; padding:8px 14px; cursor:pointer; text-decoration:none; }
+/* add to calendar and share: icon-only buttons on the same line as the label */
+.acts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:8px 0 4px; }
+.acts .lbl { color:var(--dim); font-size:14px; flex:0 1 auto; margin-right:2px; }
+.ico { display:inline-flex; align-items:center; justify-content:center; background:none; border:1px solid var(--fg); color:var(--fg);
+  font:inherit; font-size:14px; line-height:1; width:36px; height:36px; padding:0; cursor:pointer; text-decoration:none; }
 .ico svg { width:18px; height:18px; display:block; }
 .ico:hover { background:var(--fg); color:var(--bg); }
-.acts .share { margin-left:auto; }
-.acts .share.done span::after { content:" \2713"; }
+.acts .share.done { background:var(--fg); color:var(--bg); }
+@keyframes vcr-pulse {
+  0%, 45%, 55%, 100% { border-color:rgba(224,37,27,.30); outline-color:rgba(224,37,27,.30); box-shadow:0 0 0 0 rgba(224,37,27,0); }
+  50% { border-color:rgba(224,37,27,.95); outline-color:rgba(224,37,27,.95); box-shadow:0 0 7px 1px rgba(224,37,27,.32); }
+}
 h2.listhead { margin-top:36px; }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
@@ -476,11 +480,17 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .btn { border:1px solid var(--fg); padding:8px 14px; text-decoration:none; font-size:14px; white-space:nowrap; }
 .btn:hover { background:var(--fg); color:var(--bg); }
 
-/* month grid */
-.mnav { display:flex; align-items:center; justify-content:space-between; margin:4px 0 10px; }
-.mnav h2 { border:0; margin:0; padding:0; }
-.navbtn { font-size:20px; line-height:1; padding:6px 14px; }
+/* month grid: compact nav; poster months float the nav over the poster and use the printed month name */
+.mnav { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; min-height:0; }
+.navbtn { background:none; border:1px solid var(--fg); color:var(--fg); font:inherit;
+  font-size:18px; line-height:1; padding:4px 10px; cursor:pointer; text-decoration:none; display:inline-block; }
 .navbtn:disabled { opacity:.25; cursor:default; }
+.grid.poster .mnav { position:absolute; top:6px; left:8px; right:8px; z-index:6; margin:0; pointer-events:none; }
+.grid.poster .mnav .navbtn { pointer-events:auto; background:rgba(0,0,0,.5); border-color:rgba(255,255,255,.5); padding:3px 9px; font-size:16px; }
+.monthname { background:none; border:1px solid transparent; outline:1px solid rgba(224,37,27,.35); outline-offset:2px;
+  color:var(--fg); font:inherit; font-size:20px; line-height:1.1; padding:4px 10px; cursor:pointer; border-radius:3px;
+  animation:vcr-pulse 2.8s ease-in-out infinite; }
+.monthname:hover { border-color:rgba(255,255,255,.35); }
 .cal { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); border-top:1px solid var(--line); border-left:1px solid var(--line); }
 .dh { font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; padding:6px;
   border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
@@ -511,6 +521,11 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12);
   box-shadow:0 0 10px 4px rgba(66,49,6,.6); }
 @media (hover:hover) { .hit:hover { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12); } }
+.hit.today { outline:2px solid rgba(224,37,27,.75); outline-offset:-2px; animation:vcr-pulse 2.8s ease-in-out infinite; pointer-events:auto; }
+.monthpick { position:absolute; left:35%; top:2.4%; width:56%; height:8.2%; z-index:4; padding:0; margin:0;
+  background:transparent; border:2px solid rgba(224,37,27,.55); border-radius:4px; cursor:pointer;
+  animation:vcr-pulse 2.8s ease-in-out infinite; }
+.monthpick:hover, .monthpick:focus-visible { background:rgba(224,37,27,.10); border-color:var(--accent); }
 /* where the poster can be read, the chosen day's own printed lines turn red in place of the box */
 .pwrap canvas.lines { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 /* the page draws a soft #423106 glow round the red lines itself, so it can keep it off the show text */
@@ -527,6 +542,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   height:auto; max-height:70vh; object-fit:contain; background:none; }
 /* an Eventbrite link shows as a bold TICKETS button in the popup */
 .daylist .btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
+.daylist.pop .price { display:inline-block; margin-top:3px; font-size:13px; font-weight:700; letter-spacing:.02em; color:var(--fg); }
 .daylist .btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
 .pwrap .daylist.pop.empty { display:none; }
 .pwrap .daylist.pop .night:last-child { border-bottom:0; padding-bottom:0; }
@@ -539,6 +555,16 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .list .night.gone, .list .month.gone { display:none; }
 .daylist h3.dayhead { font-size:15px; color:var(--dim); font-weight:400; margin:16px 0 0; }
 .foot { color:#777; font-size:12px; margin-top:20px; }
+.mpicker { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:20;
+  width:min(360px, calc(100% - 24px)); max-height:70vh; overflow:auto; background:#0b0b0b; color:var(--fg);
+  border:2px solid var(--fg); border-radius:4px; padding:12px; box-shadow:0 8px 28px rgba(0,0,0,.75); }
+.mpicker-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.mpicker-title { color:var(--dim); font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+.mpicker .x { width:28px; height:28px; border:1px solid var(--fg); background:none; color:var(--fg); font-size:18px; line-height:1; cursor:pointer; padding:0; }
+.mpicker-grid { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+.mpbtn { background:none; border:1px solid var(--line); color:var(--fg); padding:9px 4px; font:inherit; font-size:13px; cursor:pointer; }
+.mpbtn:hover { border-color:var(--fg); }
+.mpbtn.on { border-color:var(--accent); color:var(--accent); }
 
 @media (max-width:640px) {
   /* the poster runs edge to edge on phones; text keeps its margin */
@@ -555,6 +581,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   .dom { font-size:22px; }
   /* phone month: compact grid, tap a day to see its shows below */
   .cell { min-height:52px; padding:3px; align-items:center; cursor:default; gap:2px; }
+  .cell.today { outline:2px solid rgba(224,37,27,.75); outline-offset:-2px; animation:vcr-pulse 2.8s ease-in-out infinite; }
   .cell.has { cursor:pointer; }
   .cell .n { align-self:center; font-size:14px; }
   .cell .ev { display:none; }
@@ -619,25 +646,59 @@ SCRIPT = r"""
     lastM = Math.max(lastM, e.getFullYear() * 12 + e.getMonth());
     earliestM = Math.min(earliestM, s.getFullYear() * 12 + s.getMonth());
   });
-  var firstM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
-  if (lastM < firstM) lastM = firstM;
-  var cur = firstM, selected = null, trace = null;
-  // Months that only hold past shows can be paged back to as well.
-  if (earliestM < firstM) firstM = earliestM;
+  var thisM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
+  if (lastM < thisM) lastM = thisM;
+  var firstM = Math.min(earliestM, thisM);
+  var cur = thisM, selected = null, trace = null;
+
+  function openMonthPicker() {
+    var grid = document.getElementById("grid"), old = grid.querySelector(".mpicker");
+    if (old) { old.remove(); return; }
+    var panel = el("div", "mpicker");
+    var head = el("div", "mpicker-head");
+    head.appendChild(el("span", "mpicker-title", "Choose month"));
+    var close = el("button", "x", "×"); close.type = "button"; close.setAttribute("aria-label", "Close month picker");
+    var shut = function () { panel.remove(); document.removeEventListener("keydown", esc); };
+    var esc = function (e) { if (e.key === "Escape") shut(); };
+    close.addEventListener("click", shut);
+    head.appendChild(close); panel.appendChild(head);
+    var list = el("div", "mpicker-grid");
+    for (var m = firstM; m <= lastM; m++) {
+      var mb = el("button", "mpbtn" + (m === cur ? " on" : ""), NAMES[((m % 12) + 12) % 12] + " " + Math.floor(m / 12));
+      mb.type = "button";
+      (function (mm, button) {
+        button.onclick = function () { cur = mm; selected = null; shut(); render(); };
+      })(m, mb);
+      list.appendChild(mb);
+    }
+    panel.appendChild(list);
+    panel.addEventListener("click", function (e) { e.stopPropagation(); });
+    document.addEventListener("keydown", esc);
+    grid.appendChild(panel);
+    if (list.querySelector(".on")) list.querySelector(".on").focus();
+  }
 
   function render() {
     var grid = document.getElementById("grid"); grid.textContent = "";
     var y = Math.floor(cur / 12), mo = cur % 12;
+    var P = posters[y + "-" + pad(mo + 1)];
     var nav = el("div", "mnav");
     var prev = el("button", "navbtn", "‹"), next = el("button", "navbtn", "›");
     prev.type = next.type = "button";
-    prev.setAttribute("aria-label", "Previous month"); next.setAttribute("aria-label", "Next month");
+    prev.setAttribute("aria-label", "Last month"); prev.title = "Last month";
+    next.setAttribute("aria-label", "Next month"); next.title = "Next month";
     prev.disabled = cur <= firstM; next.disabled = cur >= lastM;
     prev.onclick = function () { cur--; selected = null; render(); };
     next.onclick = function () { cur++; selected = null; render(); };
-    nav.appendChild(prev); nav.appendChild(el("h2", null, NAMES[mo] + " " + y)); nav.appendChild(next);
+    nav.appendChild(prev);
+    if (!P) {
+      var mname = el("button", "monthname", NAMES[mo] + " " + y);
+      mname.type = "button"; mname.setAttribute("aria-label", "Choose month");
+      mname.onclick = function () { openMonthPicker(); };
+      nav.appendChild(mname);
+    }
+    if (cur !== thisM || !P) nav.appendChild(next);
     grid.appendChild(nav);
-    var P = posters[y + "-" + pad(mo + 1)];
     grid.classList.toggle("poster", !!P);
     trace = null;
     if (P) { renderPoster(grid, P, y, mo); return; }
@@ -700,7 +761,7 @@ SCRIPT = r"""
     for (var r = 0; r < P.ys.length - 1; r++) for (var c = 0; c < 7; c++, n++) {
       var d = new Date(d0); d.setDate(d0.getDate() + n);
       var k = key(d), list = byDay[k] || [];
-      var b = el("button", "hit" + (list.length ? " has" : "")); b.type = "button"; b.dataset.day = k;
+      var b = el("button", "hit" + (list.length ? " has" : "") + (k === today ? " today" : "")); b.type = "button"; b.dataset.day = k;
       b.style.left = (P.xs[c] / P.w * 100) + "%"; b.style.width = ((P.xs[c + 1] - P.xs[c]) / P.w * 100) + "%";
       b.style.top = (P.ys[r] / P.h * 100) + "%"; b.style.height = ((P.ys[r + 1] - P.ys[r]) / P.h * 100) + "%";
       b.setAttribute("aria-label", NAMES[d.getMonth()] + " " + d.getDate() +
@@ -715,6 +776,10 @@ SCRIPT = r"""
       stage.appendChild(b);
     }
     grid.appendChild(wrap);
+    var monthPick = el("button", "monthpick"); monthPick.type = "button";
+    monthPick.setAttribute("aria-label", "Choose month"); monthPick.title = "Choose month";
+    monthPick.addEventListener("click", function (e) { e.stopPropagation(); openMonthPicker(); });
+    stage.appendChild(monthPick);
     // The day's shows sit right above or below the tapped day (place() picks the side).
     stage.appendChild(el("div", "daylist pop"));
     if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(stage);
@@ -723,7 +788,7 @@ SCRIPT = r"""
 
   // Redraw the chosen day's own printed lines in red: find each edge's ink near the grid line and recolor it.
   function posterLines(stage, wrap, im, P) {
-    var cv = el("canvas", "lines"), dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 110;
+    var cv = el("canvas", "lines"), dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 100;
     cv.width = P.w; cv.height = P.h; stage.appendChild(cv);
     function read(src) {
       var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
@@ -876,6 +941,12 @@ SCRIPT = r"""
           var t = li.querySelector(".btn");
           if (t) { t.href = n.ticket_url; t.textContent = "TICKETS"; t.classList.add("tix"); }
         }
+        var priceText = (typeof n.price === "number" && n.price > 0) ? "$" + n.price
+          : (n.label && /^\s*free\b/i.test(n.label) ? "FREE" : null);
+        if (priceText) {
+          var inf = li.querySelector(".info");
+          if (inf) inf.appendChild(el("p", "price", priceText));
+        }
         ol.appendChild(li);
       });
       box.appendChild(ol);
@@ -904,13 +975,15 @@ SCRIPT = r"""
     var side = phone.matches ? (sr.width - Math.min(w, sr.width)) / 2 : 8;
     var left = cr.left + cr.width / 2 - sr.left - w / 2;
     left = Math.max(side, Math.min(left, sr.width - w - side));
-    // the part of this page the reader can see
+    // the part of this page the reader can see (never above the iframe's own top edge)
     var vTop, vBot;
     if (!framed) { vTop = 0; vBot = window.innerHeight; }
     else if (view) { vTop = -view.top; vBot = vTop + view.vh; }
     else { vTop = sr.top; vBot = sr.bottom; }               // no word from the page: keep it on the poster
+    vTop = Math.max(vTop, 0);
     var above = cr.top - Math.max(vTop, sr.top) - gap, below = vBot - cr.bottom - gap;
-    var up = h > below && (h <= above || above > below);
+    // Open above only when the whole popup fits there; otherwise open below (the page can grow/scroll to it).
+    var up = h <= above && (h > below || above >= below);
     var top = up ? cr.top - sr.top - gap - h : cr.bottom - sr.top + gap;
     box.style.left = Math.round(left) + "px"; box.style.top = Math.round(top) + "px";
     box.classList.toggle("up", up);
@@ -948,8 +1021,8 @@ SCRIPT = r"""
   }
   function copied(ok, url) {
     if (!ok) { window.prompt("Link to this page:", url); return; }
-    var t = shareBtn.querySelector("span"); t.textContent = "Link copied"; shareBtn.classList.add("done");
-    setTimeout(function () { t.textContent = "Share"; shareBtn.classList.remove("done"); }, 2500);
+    shareBtn.classList.add("done"); shareBtn.title = "Link copied";
+    setTimeout(function () { shareBtn.classList.remove("done"); shareBtn.title = "Share this page"; }, 2500);
   }
   shareBtn.addEventListener("click", function () {
     var url = shareUrl();
