@@ -146,7 +146,7 @@ class Build(unittest.TestCase):
             "basicInfo": {"summary": "Vibe -  a  b"},
             "goodToKnow": {"highlights": {"ageRestriction": "age_21_plus", "doorTime": None}},
             "salesStatus": {"salesStatus": "sold_out"}}}}})
-        self.assertEqual(got, {"doors": None, "age": "21+", "about": "Vibe - a b", "sold_out": True})
+        self.assertEqual(got, {"doors": None, "age": "21+", "about": "Vibe - a b", "sold_out": True, "prices": []})
         # every other age limit is dropped from the card
         got = build.eventbrite_fields({"props": {"pageProps": {"context": {
             "goodToKnow": {"highlights": {"ageRestriction": "under_18_with_guardian"}}}}}})
@@ -172,6 +172,31 @@ class Build(unittest.TestCase):
         # the Squarespace block passes its own hash in, and forwards later hash changes
         block = (ROOT / "squarespace" / "code-block.html").read_text("utf-8")
         assert '+ location.hash;' in block and '"nofun-cal-goto"' in block
+
+    def test_prices_flyer_size_and_card_text(self):
+        ctx = {"seo": {"offersSchema": [{"lowPrice": "18.73", "highPrice": "18.73"}]}}
+        self.assertEqual(build.offer_prices(ctx), [19])
+        ctx = {"seo": {"offersSchema": [{"lowPrice": "18", "highPrice": "23"}]}}
+        self.assertEqual(build.offer_prices(ctx), [18, 23])
+        n = build.Night(uid="p@t", title="Show", start="2027-02-07T19:00:00-05:00", end="2027-02-07T23:00:00-05:00",
+                        page_url="u", ticket_url="https://www.eventbrite.com/e/x", label="FREE", image=None,
+                        prices=[18, 23])
+        self.assertEqual(build.price_text(n), "$18 / $23")
+        card = build.night_card(n, datetime.fromisoformat(n.start), "<i></i>")
+        self.assertIn("7 PM</p>", card)                 # start time only
+        self.assertNotIn("11 PM", card)
+        self.assertNotIn("Eventbrite", card)
+        self.assertNotIn("Door", card)
+        self.assertIn("$18 / $23", card)
+        self.assertNotIn("FREE", card)                  # Eventbrite's prices replace the label
+        one = build.Night(uid="q@t", title="Show", start=n.start, end=n.end, page_url="u", ticket_url=None,
+                          label=None, image=None, prices=[19])
+        self.assertEqual(build.price_text(one), "$19")
+        self.assertEqual(build.flyer_px(build.Night(uid="r", title="t", start=n.start, end=n.end, page_url="u",
+                                                  ticket_url=None, label=None, image=None, prices=[9])), 84)
+        self.assertEqual(build.flyer_px(build.Night(uid="r", title="t", start=n.start, end=n.end, page_url="u",
+                                                  ticket_url=None, label=None, image=None, prices=[30])), 140)
+        self.assertTrue(build.same_words("Lydia Lunch: Murderous Again!", "lydia lunch murderous again"))
 
     def test_only_closures_span_days(self):
         for n in self.nights:
@@ -241,7 +266,7 @@ class Build(unittest.TestCase):
             self.assertEqual(c.image, c_image)  # nobody picked: keeps the site's flyer
             page = (out / "index.html").read_text("utf-8")
             self.assertIn('src="posters/picked.jpg?v=', page)
-            self.assertIn('class="night big"', page)
+            self.assertIn("--fs:", page)     # flyer size comes from the price (flyer_px), no "big" class
 
     def test_month_poster_from_picks(self):
         with tempfile.TemporaryDirectory() as d:

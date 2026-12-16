@@ -27,12 +27,13 @@ import argparse
 import hashlib
 import html
 import json
+import math
 import re
 import subprocess
 import sys
 import urllib.parse
 import urllib.request
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -75,6 +76,7 @@ class Night:
     age: str | None = None  # "21+" only; every other age limit stays off the card
     about: str | None = None  # Eventbrite's short description
     sold_out: bool = False  # Eventbrite says sold out
+    prices: list[int] = field(default_factory=list)  # Eventbrite's prices as whole dollars, low first (what the buyer pays)
 
 
 # ---------------------------------------------------------------- reading
@@ -147,7 +149,30 @@ def eventbrite_fields(data: object) -> dict | None:
         "age": "21+" if isinstance(age, str) and "21" in age else None,
         "about": about[:280] or None,
         "sold_out": status == "sold_out",
+        "prices": offer_prices(ctx),
     }
+
+
+def offer_prices(ctx: dict) -> list[int]:
+    """Eventbrite's offer prices (the page's own offer data), rounded to whole dollars, low first."""
+    out: list[int] = []
+    for o in (ctx.get("seo") or {}).get("offersSchema") or []:
+        if not isinstance(o, dict):
+            continue
+        for k in ("lowPrice", "highPrice"):
+            try:
+                p = math.floor(float(o.get(k)) + 0.5)
+            except (TypeError, ValueError):
+                continue
+            if p > 0 and p not in out:
+                out.append(p)
+    return sorted(out)
+
+
+def same_words(a: str, b: str) -> bool:
+    """Titles and summaries that only differ by case, spacing or punctuation."""
+    norm = lambda x: re.sub(r"[^a-z0-9]+", " ", x.lower()).strip()  # noqa: E731
+    return norm(a) == norm(b)
 
 
 def eventbrite_details(url: str) -> dict | None:
@@ -175,7 +200,12 @@ def add_eventbrite_details(nights: list[Night], previous: dict[str, dict], now: 
         if not got:
             continue
         n.doors, n.age, n.about = got.get("doors"), got.get("age"), got.get("about")
+        if n.about and same_words(n.about, n.title):
+            n.about = None
         n.sold_out = bool(got.get("sold_out"))
+        n.prices = [int(p) for p in got.get("prices") or []]
+        if n.prices:
+            n.price = max(n.prices)  # the popup's poster width follows the same price
 
 
 def to_local(millis: object) -> datetime | None:
@@ -304,9 +334,10 @@ def _fmt_time(d: datetime) -> str:
 
 
 def _when(n: Night) -> str:
+    """The card's time: the start only ("7 PM"); a closure that runs over days keeps its date range."""
     s, e = datetime.fromisoformat(n.start), datetime.fromisoformat(n.end)
     if s.date() == e.date():
-        return f"{_fmt_time(s)} to {_fmt_time(e)}"
+        return _fmt_time(s)
     return f"{s.strftime('%b %-d')} to {e.strftime('%b %-d')}"
 
 
@@ -316,10 +347,19 @@ def _thumb(url: str | None) -> str | None:
 
 
 def price_text(n: "Night") -> str | None:
-    """One price line for every card and the day popup: the shows page's own label, else the highest known price."""
+    """One price line for the card and the day popup: Eventbrite's prices ("$18 / $23"), else the shows
+    page's label, else the highest known price."""
+    if n.prices:
+        return " / ".join(f"${p}" for p in n.prices)
     if n.label:
         return n.label
     return f"${n.price}" if n.price else None
+
+
+def flyer_px(n: "Night") -> int:
+    """List flyer size by ticket price: 84px up to $9, then 12px more per $5, up to 140px."""
+    p = max(n.prices) if n.prices else (n.price or 0)
+    return min(140, 84 + 12 * max(0, (p - 5) // 5))
 
 
 def night_card(n: "Night", s: datetime, img: str) -> str:
@@ -333,7 +373,7 @@ def night_card(n: "Night", s: datetime, img: str) -> str:
     tix = (f'<a class="btn tix" href="{esc(n.ticket_url)}" target="_blank" rel="noopener">TICKETS</a>'
            if n.ticket_url else "")
     return (
-        f'<li class="night{" big" if n.big else ""}" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}" data-end="{esc(n.end)}">'
+        f'<li class="night" style="--fs:{flyer_px(n)}px" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}" data-end="{esc(n.end)}">'
         f'<div class="date"><span class="dow">{s.strftime("%a")}</span>'
         f'<span class="dom">{s.day}</span><span class="mon">{s.strftime("%b")}</span></div>'
         f'<span class="flyer">{img}</span>'
@@ -571,15 +611,13 @@ a { color:inherit; }
 h2.listhead { margin-top:36px; }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
-.night { display:grid; grid-template-columns:54px 84px 1fr auto; gap:14px; align-items:center;
+.night { display:grid; grid-template-columns:54px var(--fs,84px) 1fr auto; gap:14px; align-items:center;
   padding:12px 0; border-bottom:1px solid var(--line); }
 .date { text-align:center; line-height:1.1; }
 .dow,.mon { display:block; font-size:12px; text-transform:uppercase; color:var(--dim); letter-spacing:.05em; }
 .dom { display:block; font-size:26px; }
-.flyer img, .noimg { width:84px; height:84px; object-fit:cover; display:block; background:#111; }
-/* pricier, sold-out or much-liked shows get a slightly bigger flyer */
-.night.big { grid-template-columns:54px 112px 1fr auto; }
-.night.big .flyer img, .night.big .noimg { width:112px; height:112px; }
+.flyer img, .noimg { width:var(--fs,84px); height:var(--fs,84px); object-fit:cover; display:block; background:#111; }
+/* the flyer grows with the ticket price (--fs is set on each row, see flyer_px) */
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 h3 { font-size:17px; font-weight:500; margin:0 0 2px; }
 h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
@@ -690,10 +728,8 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   .wrap { padding-top:8px; }
   .pwrap { width:calc(100% + 2 * var(--pad)); margin:0 calc(-1 * var(--pad)); }
   .pwrap .daylist.pop { max-width:calc(100% - 2 * var(--pad)); }
-  .night { grid-template-columns:44px 64px 1fr; gap:10px; }
-  .flyer img, .noimg { width:64px; height:64px; }
-  .night.big { grid-template-columns:44px 84px 1fr; }
-  .night.big .flyer img, .night.big .noimg { width:84px; height:84px; }
+  .night { grid-template-columns:44px calc(var(--fs,84px) * .76) 1fr; gap:10px; }
+  .flyer img, .noimg { width:calc(var(--fs,84px) * .76); height:calc(var(--fs,84px) * .76); }
   .act { grid-column:2 / 4; justify-self:start; }
   .btn { padding:6px 12px; }
   .daylist.pop .night { grid-template-columns:44px 1fr; }
