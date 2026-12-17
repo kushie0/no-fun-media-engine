@@ -46,22 +46,26 @@ class Build(unittest.TestCase):
         self.assertIn('href="webcal://example.github.io/cal/calendar.ics"', page)
         self.assertIn("nofun-cal-height", page)
         self.assertNotIn("<script>alert", page)
-        self.assertEqual(page.count('class="night"'), 25)
+        # calendar image + Add-to-calendar row only; no upcoming-shows list below it
+        self.assertIn('id="grid"', page)
+        self.assertIn("Add to your calendar", page)
+        self.assertNotIn("All upcoming shows", page)
+        self.assertNotIn('class="list"', page)
+        self.assertNotIn('class="listhead"', page)
+        self.assertNotIn("upcoming nights", page)
 
     def test_month_view_is_wired(self):
         from datetime import datetime
         page = build.build_html(self.nights, build.SITE_URL, datetime.now(tz=build.TZ))
-        self.assertNotIn('data-view=', page)          # no Month/List switch: the list sits under the month
+        self.assertNotIn('data-view=', page)          # no Month/List switch: the poster calendar is the page
         self.assertIn('id="share"', page)
-        self.assertIn('>TICKETS</a>', page)              # Eventbrite links show as TICKETS, in the card and the popup
         self.assertNotIn('.hit.has::after', page)         # no red dots on the poster
         self.assertIn('nofun-cal-where', page)            # the popup asks where the screen is
         self.assertNotIn('documentElement.scrollHeight }', page)
-        self.assertLess(page.index('id="grid"'), page.index('class="list"'))
         self.assertIn('id="grid"', page)
-        self.assertEqual(page.count('class="night"'), len(self.nights))
+        self.assertNotIn("All upcoming shows", page)
         for n in self.nights:
-            self.assertIn(f'data-uid="{n.uid}"', page)
+            self.assertIn(f'"uid": "{n.uid}"', page)       # night data still feeds the day popup
         self.assertNotIn("{style}", page)
         self.assertNotIn("{script}", page)
 
@@ -74,15 +78,37 @@ class Build(unittest.TestCase):
         assert a < b < c
         assert 'pic.src = chain[0];' in script
         assert 'pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };' in script
-        # tickets button uses the event's Eventbrite URL and is styled in the popup
         page = build.build_html(self.nights, build.SITE_URL, NOW)
-        # 12-16: the card is built once in Python; the popup clones it, so TICKETS lives in the card
-        assert 'class="btn tix" href="' in page and '>TICKETS</a>' in page
+        # the old full card builder stays for future list/past-show work, but the page popup is poster-only
+        ticketed = next(n for n in self.nights if n.ticket_url)
+        card = build.night_card(ticketed, datetime.fromisoformat(ticketed.start), '<i></i>')
+        assert 'class="btn tix" href="' in card and '>TICKETS</a>' in card
+        assert 'class="btn tix" href="' not in page and '>TICKETS</a>' not in page
         assert '.btn.tix' in page
         assert 'b.textContent = "Details"' not in build.SCRIPT and 'priceText' not in build.SCRIPT
-        # whole poster (contain, no crop), wider for pricier tickets
+        # whole poster (contain, no crop), reserved 4:5 box so the popup does not jump while loading
         assert 'object-fit:contain' in page
+        assert 'aspect-ratio:4/5' in page
         assert 'function posterWidth(n)' in page and 'Math.floor((p - 5) / 5)) * 25' in page
+
+    def test_popup_is_date_and_poster_only_with_stable_box(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        # date header + poster only: no start time, no Past show label, no cost, no title/date block
+        self.assertNotIn("Past show", build.SCRIPT)
+        start = build.SCRIPT.index("// poster-only card:")
+        end = build.SCRIPT.index("box.appendChild(ol);", start)
+        segment = build.SCRIPT[start:end]
+        for gone in ('class="date"', 'class="info"', ".when", "Past show", "price", "TICKETS", ".act"):
+            self.assertNotIn(gone, segment)
+        self.assertIn('box.appendChild(el("h3", "dayhead"', build.SCRIPT)
+        # past-show path kept: calendar cell past class, data-end and popup was marker remain
+        self.assertIn("li.dataset.end = n.end;", build.SCRIPT)
+        self.assertIn("li.classList.add(\"was\")", build.SCRIPT)
+        self.assertIn("Date.parse(li.dataset.end) < Date.now()", build.SCRIPT)
+        self.assertIn(".cell.past", page)
+        self.assertIn(".daylist.pop .night .flyer", page)
+        self.assertIn("aspect-ratio:4/5", page)
+        self.assertIn("height:100%", page)
 
     def test_compact_controls_picker_and_posters(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
@@ -314,8 +340,8 @@ class Build(unittest.TestCase):
             self.assertFalse(b.big)          # $12 is under the line
             self.assertEqual(c.image, c_image)  # nobody picked: keeps the site's flyer
             page = (out / "index.html").read_text("utf-8")
-            self.assertIn('src="posters/picked.jpg?v=', page)
-            self.assertIn("--fs:", page)     # flyer size comes from the price (flyer_px), no "big" class
+            self.assertIn('posters/picked.jpg?v=', page)   # picked poster rides in the night data JSON
+            self.assertNotIn('class="list"', page)         # no list cards below the calendar
 
     def test_month_poster_from_picks(self):
         with tempfile.TemporaryDirectory() as d:
@@ -349,8 +375,9 @@ class Build(unittest.TestCase):
         self.assertNotIn("Long ago", [n.title for n in nights])
         self.assertEqual(len(nights), 2)  # the upcoming night listed twice counts once
         page = build.build_html(nights, build.SITE_URL, NOW)
-        self.assertIn('data-day="2026-12-04"', page)
-        self.assertIn("1 upcoming nights", page)
+        self.assertIn('"title": "Last week"', page)       # recent past night stays in the data for the grid popup
+        self.assertIn('"start": "2026-12-04T19:00:00-05:00"', page)
+        self.assertNotIn("upcoming nights", page)
 
     def test_feed_with_only_past_nights_keeps_old_site(self):
         with tempfile.TemporaryDirectory() as d:

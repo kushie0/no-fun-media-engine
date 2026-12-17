@@ -513,34 +513,14 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
     webcal = "webcal://" + ics_url.split("://", 1)[1]
     gcal = "https://calendar.google.com/calendar/r?cid=" + urllib.parse.quote(webcal, safe="")
 
-    months: dict[str, list[Night]] = {}
-    for n in nights:
-        months.setdefault(datetime.fromisoformat(n.start).strftime("%Y-%m"), []).append(n)
-
-    parts = []
-    for key, items in months.items():
-        label = datetime.strptime(key, "%Y-%m").strftime("%B %Y")
-        parts.append(f'<section class="month" id="m{key}"><h2>{esc(label)}</h2><ol>')
-        for n in items:
-            s = datetime.fromisoformat(n.start)
-            thumb = n.poster or _thumb(n.image)
-            img = (f'<img src="{esc(thumb)}" alt="" loading="lazy">' if thumb
-                   else f'<span class="noimg">{esc(n.title[:1])}</span>')
-            parts.append(night_card(n, s, img))
-        parts.append("</ol></section>")
-    listing = "\n".join(parts) or '<p class="empty">No upcoming shows listed right now.</p>'
-    updated = stamp.astimezone(TZ).strftime("%b %-d, %Y at %-I:%M %p")
     data = _json_for_script([asdict(n) for n in nights])
 
     return TEMPLATE.format(
-        listing=listing,
-        updated=esc(updated),
         webcal=esc(webcal),
         gcal=esc(gcal),
         ics=esc(ics_url),
         data=data,
         posters=_json_for_script(posters or {}),
-        count=sum(1 for n in nights if datetime.fromisoformat(n.end) >= stamp),
         style=STYLE,
         script=SCRIPT,
     )
@@ -694,11 +674,6 @@ TEMPLATE = """<!DOCTYPE html>
     <a class="ico" href="{gcal}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg></a>
     <button type="button" class="ico share" id="share" aria-label="Share this page" title="Share this page"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></g></svg></button>
   </div>
-  <h2 class="listhead">All upcoming shows</h2>
-  <div class="list">
-{listing}
-  </div>
-  <p class="foot">{count} upcoming nights from the No Fun shows page. Updated {updated}.</p>
 </div>
 <script id="data" type="application/json">{data}</script>
 <script id="posters" type="application/json">{posters}</script>
@@ -731,7 +706,6 @@ a { color:inherit; }
   0%, 45%, 55%, 100% { opacity:.55; }
   50% { opacity:1; }
 }
-h2.listhead { margin-top:36px; }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
 .night { display:grid; grid-template-columns:54px var(--fs,84px) 1fr auto; gap:14px; align-items:center;
@@ -810,11 +784,13 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:10px 12px 12px;
   border:2px solid var(--accent); position:absolute; left:0; top:0; width:max-content;
   max-width:min(640px, calc(100% - 16px)); box-shadow:0 6px 24px rgba(0,0,0,.6); }
-/* in the popup the show's poster sits on top, whole (never cropped), wider for a pricier ticket */
-.daylist.pop .night { grid-template-columns:54px 1fr auto; row-gap:10px; }
-.daylist.pop .night .flyer { grid-column:1 / -1; grid-row:1; justify-self:start; }
-.daylist.pop .night .flyer img { width:var(--fw, 170px); max-width:100%;
-  height:auto; max-height:70vh; object-fit:contain; background:none; }
+/* the popup is the date header and the poster only; reserve a 4:5 box before the image loads
+   so the popup never jumps (most flyers are 480x600; object-fit contain keeps the whole poster) */
+.daylist.pop .night { display:block; padding:0; border-bottom:0; }
+.daylist.pop .night .flyer { display:block; width:var(--fw, 170px); max-width:100%;
+  aspect-ratio:4/5; background:none; }
+.daylist.pop .night .flyer img { width:100%; height:100%; max-height:none; object-fit:contain;
+  display:block; background:none; }
 /* an Eventbrite link shows as a bold TICKETS button in the popup */
 .btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
 .btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
@@ -829,11 +805,10 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .daylist.pop .x { position:absolute; top:6px; right:6px; width:32px; height:32px; border:1px solid var(--fg);
   background:var(--bg); color:var(--fg); font-size:20px; line-height:1; cursor:pointer; padding:0; }
 
-.daylist .night.was { opacity:.75; }
+/* past-show marker kept on popup cards for future use; the visible label is gone for now */
+.daylist .night.was { }
 .daylist .none { color:var(--dim); font-size:14px; margin:8px 0 0; }
-.list .night.gone, .list .month.gone { display:none; }
 .daylist h3.dayhead { font-size:15px; color:var(--dim); font-weight:400; margin:16px 0 0; }
-.foot { color:#777; font-size:12px; margin-top:20px; }
 .mpicker { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:20;
   width:min(440px, calc(100% - 24px)); max-height:70vh; overflow:auto; background:#0b0b0b; color:var(--fg);
   border:2px solid var(--fg); border-radius:4px; padding:12px; box-shadow:0 8px 28px rgba(0,0,0,.75); }
@@ -1239,29 +1214,25 @@ SCRIPT = r"""
       box.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
       var ol = el("ol");
       (byDay[selected] || []).forEach(function (n) {
-        var li = document.querySelector('.list .night[data-uid="' + CSS.escape(n.uid) + '"]');
-        if (!li) return;
-        li = li.cloneNode(true);
-        if (Date.parse(n.end) < Date.now()) {
-          li.classList.remove("gone"); li.classList.add("was");
-          var a = li.querySelector(".act"); if (a) a.textContent = "";
-          var w = li.querySelector(".when"); if (w) w.textContent = "Past show · " + w.textContent;
-        }
+        // poster-only card: date header above, poster only (other fields removed for now)
+        var li = el("li", "night");
+        li.dataset.end = n.end;
+        // keep the past marker class path for later; no visible label for now
+        if (Date.parse(li.dataset.end) < Date.now()) li.classList.add("was");
         // the popup's poster order: the GTV-selected poster first, then the event-details-page image, then the No Fun logo
-        var fl = li.querySelector(".flyer");
-        if (fl) {
-          var pic = el("img"); pic.alt = ""; pic.className = "pic";
-          var chain = [];
-          if (n.poster) chain.push(n.poster);
-          if (n.image) chain.push(n.image + "?format=750w");
-          chain.push(LOGO);
-          var at = 0;
-          pic.src = chain[0];
-          pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };
-          pic.addEventListener("load", function () { place(); tell(); });
-          fl.textContent = ""; fl.appendChild(pic);
-          fl.style.setProperty("--fw", posterWidth(n) + "px");
-        }
+        var fl = el("span", "flyer");
+        var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
+        var chain = [];
+        if (n.poster) chain.push(n.poster);
+        if (n.image) chain.push(n.image + "?format=750w");
+        chain.push(LOGO);
+        var at = 0;
+        pic.src = chain[0];
+        pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };
+        pic.addEventListener("load", function () { place(); tell(); });
+        fl.appendChild(pic);
+        fl.style.setProperty("--fw", posterWidth(n) + "px");
+        li.appendChild(fl);
         ol.appendChild(li);
       });
       box.appendChild(ol);
@@ -1314,13 +1285,6 @@ SCRIPT = r"""
     }
   }
 
-  // The page may be days old, so nights that have already ended drop out of the list (the grid keeps them, dimmed).
-  var now = Date.now();
-  document.querySelectorAll(".list .night").forEach(function (li) {
-    if (Date.parse(li.dataset.end) < now) li.classList.add("gone"); });
-  document.querySelectorAll(".list .month").forEach(function (sec) {
-    if (!sec.querySelector(".night:not(.gone)")) sec.classList.add("gone"); });
-
   // A link to a day opens the calendar on it: #26-12-20 or #2026-12-20. The Squarespace block passes its
   // page's hash in, and sends a new one when the page's hash changes, so nofuntroy.com/store#26-12-20 works.
   function gotoHash(h) {
@@ -1342,7 +1306,7 @@ SCRIPT = r"""
     if (framed && e.source === window.parent && e.data && e.data.type === "nofun-cal-goto") gotoHash(e.data.hash);
   });
 
-  // The month (poster) is always shown, with the full list under it.
+  // The month (poster) is always shown; tapping a day opens its poster-only popup.
   if (!gotoHash(location.hash)) render();
 
   // Share: the phone's own share sheet where there is one, else copy the link.
