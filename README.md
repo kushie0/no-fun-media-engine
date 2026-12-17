@@ -19,6 +19,7 @@ repo later.
 | `squarespace/code-block.html` | The block to paste into Squarespace, once |
 | `.github/workflows/refresh.yml` | Rebuilds and commits when the nights change |
 | `tests/` | `python -m unittest discover -s tests` |
+| `ROADMAP.md` | What comes next, including which data fixes go to the REVIEW page |
 
 Only public facts from the shows page go out: titles, dates and times, flyers,
 ticket links and the price or FREE line. The shows page itself stays the source

@@ -84,7 +84,7 @@ class Build(unittest.TestCase):
         assert 'b.textContent = "Details"' not in build.SCRIPT
         # real-ratio reserved box, contain image; upcoming time/price path, no global flag
         assert 'object-fit:contain' in page
-        assert 'aspect-ratio:var(--ar, 4/5)' in page
+        assert '.night .flyer { display:block; position:relative; width:var(--slot); aspect-ratio:4/5;' in page
         assert 'SHOW_PRICES' not in page
         assert 'if (!past) {' in build.SCRIPT and 'function priceText(n)' in build.SCRIPT
 
@@ -99,7 +99,7 @@ class Build(unittest.TestCase):
         start = build.SCRIPT.index("function makeCard(")
         end = build.SCRIPT.index("function renderList()", start)
         segment = build.SCRIPT[start:end]
-        self.assertIn("li.style.setProperty(\"--pw\", cardPosterWidth(n, past) + \"px\");", segment)
+        self.assertNotIn("--pw", segment)   # one fixed poster slot on every card (cards keep one size)
         self.assertIn("if (n.poster_w && n.poster_h) dims = [n.poster_w, n.poster_h];", segment)
         self.assertIn("else if (n.image && n.image_w && n.image_h)", segment)
         self.assertIn('li.style.setProperty("--ar", dims[0] + " / " + dims[1]);', segment)
@@ -109,43 +109,38 @@ class Build(unittest.TestCase):
         self.assertIn('(past ? "" : " · " + clock(n.start))', segment)
         self.assertIn('var title = el("h3", "title", n.title || "");', segment)
         self.assertIn('title.title = n.title || "";', segment)
-        # one chip row: price chip, SOLD OUT chip, TICKETS (in that order, all inside .act)
+        # one chip row: price chip, then the ticket button; a sold-out show's button reads SOLD OUT
+        # (same link) and no TICKETS is shown; a sold-out show with no link keeps a plain SOLD OUT chip
         self.assertIn("if (!past) {", segment)
         self.assertIn("var pt = priceText(n);", segment)
         self.assertIn('if (pt) act.appendChild(el("span", "chip price", pt));', segment)
-        self.assertIn('if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"))', segment)
-        self.assertIn('var a = el("a", "chip btn tix", "TICKETS")', segment)
+        self.assertIn('var a = n.sold_out ? el("a", "chip btn soldout", "SOLD OUT") : el("a", "chip btn tix", "TICKETS");', segment)
+        self.assertIn('} else if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"));', segment)
         self.assertIn("if (!past && n.ticket_url)", segment)
         a = segment.index('el("span", "chip price", pt)')
-        b = segment.index('el("span", "chip soldout", "SOLD OUT")')
-        c = segment.index('el("a", "chip btn tix", "TICKETS")')
-        assert a < b < c
+        c = segment.index('el("a", "chip btn soldout", "SOLD OUT")')
+        assert a < c
         for gone in ('dayhead', ".when", "Past show", '"meta"', "SHOW_PRICES", 'el("span", "price"', '"btn tix"', '"tag soldout"'):
             self.assertNotIn(gone, segment)
         self.assertNotIn("dayhead", build.SCRIPT)
-        # old posterWidth rule restored for upcoming cards; past = neutral 152; fixed 180px column
-        self.assertIn("return Math.min(300, 170 + Math.max(0, Math.floor((p - 5) / 5)) * 25);", page)
-        self.assertIn("if (n.prices && n.prices.length) return Math.max.apply(null, n.prices);", page)
-        self.assertIn("function cardPosterWidth(n, past) {", page)
-        self.assertIn("if (past) return 152;", page)
-        self.assertIn("return Math.round(150 + (old - 170) * 30 / 130);", page)
-        # identical horizontal CSS everywhere: 180px poster column, real-ratio box, 4-line clamp
-        self.assertIn(".night { display:grid; grid-template-columns:180px minmax(0, 1fr); column-gap:12px; align-items:start;", page)
-        self.assertIn("width:min(354px, 100%)", page)
-        self.assertIn(".night .flyer { display:block; position:relative; width:var(--pw, 160px); max-width:100%;", page)
+        # no price-sized posters any more: every card has the same fixed 4:5 poster slot
+        self.assertNotIn("function cardPosterWidth(", page)
+        self.assertIn(".night { --slot:150px; display:grid; grid-template-columns:var(--slot) minmax(0, 1fr);", page)
+        self.assertIn(".night .flyer { display:block; position:relative; width:var(--slot); aspect-ratio:4/5;", page)
         self.assertIn("position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain;", page)
-        self.assertIn(".night .info { min-width:0; padding-right:24px;", page)
+        self.assertIn(".night .info { min-width:0; padding-right:8px;", page)
+        self.assertIn("  .night { --slot:116px; column-gap:12px; }", page)   # phones
         title_start = page.index(".night .info .title")
         title_block = page[title_start:page.index("}", title_start) + 1]
         self.assertIn(".night .info .title { margin:0; font-size:15px; line-height:1.25; font-weight:500; text-align:left;", title_block)
         self.assertIn("overflow-wrap:anywhere; }", title_block)
         for bad in ("line-clamp", "max-height", "text-overflow", "ellipsis", "overflow:hidden"):
             self.assertNotIn(bad, title_block)
-        self.assertIn(".list { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:12px; }", page)
+        self.assertIn(".list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 360px), 1fr));", page)
         self.assertIn(".daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px;", page)
         self.assertIn("padding:8px", page)
-        self.assertIn("width:min(374px, calc(100% - 16px))", page)
-        self.assertIn(".daylist.pop .night { width:min(354px, 100%); }", page)
+        self.assertIn("width:min(420px, calc(100% - 16px))", page)
+        self.assertIn(".daylist.pop .night { width:100%; }", page)
         self.assertIn(".daylist.pop .x { position:absolute; top:4px; right:4px;", page)
         # chips share the TICKETS button's height/padding/font; outline styles kept; row wraps between chips
         self.assertIn(".night .act { display:flex; flex-wrap:wrap; align-items:center; gap:4px;", page)
@@ -396,7 +391,7 @@ class Build(unittest.TestCase):
         self.assertIn("if (!past) {", segment)
         self.assertIn("var pt = priceText(n);", segment)
         self.assertIn('if (pt) act.appendChild(el("span", "chip price", pt));', segment)
-        self.assertIn('if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"))', segment)
+        self.assertIn('} else if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"));', segment)
         self.assertIn("if (!past && n.ticket_url)", segment)
         # past cards get no time, no price, no ticket, no Past label
         self.assertIn("if (past) li.classList.add(\"was\");", segment)
@@ -500,6 +495,22 @@ class Build(unittest.TestCase):
             self.assertEqual(build.main(["--feed", str(bad), "--out", str(Path(d) / "site")]), 2)
             self.assertFalse((Path(d) / "site").exists())
 
+
+    def test_hover_fill_and_phone_past_months(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        # mouse hover: one translucent red silhouette of the traced edges, shrunk to 80%, days and month title
+        self.assertIn('cvHov = el("canvas", "lines hov")', build.SCRIPT)
+        self.assertIn("HOV = 0.8", build.SCRIPT)
+        self.assertIn("g.globalAlpha = 0.34;", build.SCRIPT)
+        self.assertIn("hoverable(b, k);", build.SCRIPT)
+        self.assertIn('hoverable(monthPick, "title");', build.SCRIPT)
+        self.assertIn('e.pointerType === "mouse"', build.SCRIPT)
+        self.assertIn(".hit:hover::after, .monthpick:hover::after", page)   # fallback when the poster can't be read
+        # touch screens: the back button reads Past months, nudges, and reacts to a tap
+        self.assertIn('prev.appendChild(el("span", "pastlbl", "Past months"));', build.SCRIPT)
+        self.assertIn("@media (hover:none), (max-width:640px) {", page)
+        self.assertIn("animation:past-nudge", page)
+        self.assertIn(".grid.poster .mnav .navbtn.prev:not(:disabled):active", page)
 
 if __name__ == "__main__":
     unittest.main()

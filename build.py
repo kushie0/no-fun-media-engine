@@ -792,14 +792,14 @@ a { color:inherit; }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
 /* shared horizontal show card: rows and day popup use the same markup/CSS.
-   180px poster column (poster itself 150-180px upcoming / 152px past, left-aligned, real ratio)
-   so the text column starts at the same left edge on every card. */
-.night { display:grid; grid-template-columns:180px minmax(0, 1fr); column-gap:12px; align-items:start;
-  width:min(354px, 100%); padding:0; border:0; min-width:0; }
-.night .flyer { display:block; position:relative; width:var(--pw, 160px); max-width:100%;
-  aspect-ratio:var(--ar, 4/5); background:none; }
-.night .flyer img { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain; display:block; background:none; }
-.night .info { min-width:0; padding-right:24px; display:flex; flex-direction:column; align-items:flex-start;
+   Every card has the same fixed poster slot (--slot wide, 4:5), the poster fits inside it at its own
+   ratio, so cards keep one size and the text column starts at the same place on every card. */
+.night { --slot:150px; display:grid; grid-template-columns:var(--slot) minmax(0, 1fr); column-gap:14px;
+  align-items:start; width:100%; padding:0; border:0; min-width:0; }
+.night .flyer { display:block; position:relative; width:var(--slot); aspect-ratio:4/5; background:none; }
+.night .flyer img { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain;
+  object-position:center top; display:block; background:none; }
+.night .info { min-width:0; padding-right:8px; display:flex; flex-direction:column; align-items:flex-start;
   gap:5px; text-align:left; }
 .night .date { font-size:12px; line-height:1.2; color:var(--dim); max-width:100%;
   overflow-wrap:anywhere; }
@@ -816,14 +816,18 @@ ol { list-style:none; margin:0; padding:0; }
 .night .act .chip.soldout { border-color:var(--accent); color:var(--accent); }
 .night .act .chip.btn.tix { background:var(--fg); color:var(--bg); border-color:var(--fg); }
 .night .act .chip.btn.tix:hover { background:var(--fg); color:var(--bg); border-color:var(--fg); opacity:.85; }
+/* a sold-out show's ticket button reads SOLD OUT (same Eventbrite link) in place of TICKETS */
+.night .act .chip.btn.soldout { background:var(--accent); color:#fff; border-color:var(--accent); }
+.night .act .chip.btn.soldout:hover { opacity:.85; }
 .night .act:empty { display:none; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em;
   border:1px solid var(--dim); padding:1px 5px; }
 .btn { border:1px solid var(--fg); padding:5px 6px; text-decoration:none; font-size:12px; white-space:nowrap; }
 .btn:hover { background:var(--fg); color:var(--bg); }
-/* the list of upcoming shows: no heading/month labels, compact gap, same cards as popup */
-.list { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:12px; }
+/* the list of upcoming shows: as many even columns as fit the width (one on phones), same cards as popup */
+.list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+  gap:16px 20px; align-items:start; margin-top:12px; }
 .list .night.gone { display:none; }
 
 /* month grid: compact nav; poster months float the nav over the poster and use the printed month name */
@@ -866,7 +870,15 @@ ol { list-style:none; margin:0; padding:0; }
 .hit { position:absolute; padding:0; margin:0; border:0; background:transparent; cursor:pointer; }
 .hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12);
   box-shadow:0 0 10px 4px rgba(66,49,6,.6); }
-@media (hover:hover) { .hit:hover { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12); } }
+/* hover (mouse only): a soft red fill in the middle 80% of the cell; where the poster can be read the
+   page paints it from the cell's own traced edges instead (canvas.lines.hov) */
+@media (hover:hover) {
+  .hit:hover::after, .monthpick:hover::after { content:""; position:absolute; inset:10%; background:rgba(224,37,27,.3);
+    pointer-events:none; }
+  .pwrap.drawn .hit:hover::after, .pwrap.drawn .monthpick:hover::after { display:none; }
+  .cell.has:hover { background:rgba(224,37,27,.18); }
+  .monthname:hover { background:rgba(224,37,27,.3); }
+}
 .hit.today { outline:3px solid var(--accent); outline-offset:-3px; animation:vcr-pulse 2.8s ease-in-out infinite; pointer-events:auto; }
 .monthpick { position:absolute; left:35%; top:2.4%; width:56%; height:8.2%; z-index:4; padding:0; margin:0;
   background:transparent; border:4px solid rgba(224,37,27,.55); border-radius:4px; cursor:pointer;
@@ -878,6 +890,7 @@ ol { list-style:none; margin:0; padding:0; }
 .pwrap.drawn .hit.sel, .pwrap.drawn .hit:hover { outline:none; background:transparent; box-shadow:none; }
 /* with the poster drawn, today's cell and the month title get the poster's own traced red, pulsing */
 .pwrap canvas.lines.today, .pwrap canvas.lines.title { animation:vcr-pulse 2.8s ease-in-out infinite; }
+.pwrap canvas.lines.hov { z-index:2; }
 .pwrap.drawn .hit.today { outline:none; box-shadow:none; background:transparent; animation:none; }
 .pwrap.drawn .monthpick, .pwrap.drawn .monthpick:hover, .pwrap.drawn .monthpick:focus-visible {
   border-color:transparent; background:transparent; animation:none; }
@@ -885,11 +898,11 @@ ol { list-style:none; margin:0; padding:0; }
 /* the chosen day's shows float right above or below the day you tapped, in a box only as big as its text */
 /* small even padding; close X is an overlay in the top-right corner; compact card gap */
 .pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:8px;
-  border:2px solid var(--accent); position:absolute; left:0; top:0; width:min(374px, calc(100% - 16px));
+  border:2px solid var(--accent); position:absolute; left:0; top:0; width:min(420px, calc(100% - 16px));
   max-width:calc(100% - 16px); box-shadow:0 6px 24px rgba(0,0,0,.6);
   display:flex; flex-direction:column; align-items:stretch; }
 .daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:0; padding:0; width:100%; }
-.daylist.pop .night { width:min(354px, 100%); }
+.daylist.pop .night { width:100%; }
 .pwrap .daylist.pop.empty { display:none; }
 .daylist.pop .x { position:absolute; top:4px; right:4px; z-index:4; width:26px; height:26px;
   border:1px solid var(--fg); background:var(--bg); color:var(--fg); font-size:17px; line-height:1; cursor:pointer; padding:0; }
@@ -909,8 +922,27 @@ ol { list-style:none; margin:0; padding:0; }
 .mpbtn:hover { border-color:var(--fg); }
 .mpbtn.on { border-color:var(--accent); color:var(--accent); }
 
+.navbtn .pastlbl { display:none; }
+/* touch screens have no hover, so the back button says what it does and nudges now and then */
+@keyframes past-nudge {
+  0%, 12%, 100% { transform:translateX(0); box-shadow:0 0 0 0 rgba(224,37,27,0); }
+  4% { transform:translateX(-5px); box-shadow:0 0 0 4px rgba(224,37,27,.45); }
+  8% { transform:translateX(0); box-shadow:0 0 0 8px rgba(224,37,27,0); }
+}
+@media (hover:none), (max-width:640px) {
+  .grid.poster .mnav .navbtn.prev:not(:disabled) { display:inline-flex; align-items:center; gap:6px;
+    background:var(--accent); border-color:var(--accent); color:#fff; font-size:13px; font-weight:700;
+    letter-spacing:.04em; text-transform:uppercase; padding:7px 12px 7px 9px; border-radius:3px;
+    animation:past-nudge 4.5s ease-in-out 1s infinite; touch-action:manipulation; }
+  .grid.poster .mnav .navbtn.prev:not(:disabled) .pastlbl { display:inline; }
+  .grid.poster .mnav .navbtn.prev:not(:disabled):active { transform:scale(.92); background:#fff; color:var(--accent);
+    border-color:#fff; animation:none; }
+  .monthpick:active { background:rgba(224,37,27,.35); }
+}
+@media (prefers-reduced-motion:reduce) { .grid.poster .mnav .navbtn.prev { animation:none !important; } }
 @media (max-width:640px) {
   /* the poster runs edge to edge on phones; text keeps its margin */
+  .night { --slot:116px; column-gap:12px; }
   .wrap { padding-top:8px; }
   .pwrap { width:calc(100% + 2 * var(--pad)); margin:0 calc(-1 * var(--pad)); }
   .pwrap .daylist.pop { max-width:calc(100% - 2 * var(--pad)); }
@@ -1030,7 +1062,8 @@ SCRIPT = r"""
     var y = Math.floor(cur / 12), mo = cur % 12;
     var P = posters[y + "-" + pad(mo + 1)];
     var nav = el("div", "mnav");
-    var prev = el("button", "navbtn", "‹"), next = el("button", "navbtn", "›");
+    var prev = el("button", "navbtn prev", "‹"), next = el("button", "navbtn next", "›");
+    prev.appendChild(el("span", "pastlbl", "Past months"));
     prev.type = next.type = "button";
     prev.setAttribute("aria-label", "Last month"); prev.title = "Last month";
     next.setAttribute("aria-label", "Next month"); next.title = "Next month";
@@ -1105,6 +1138,15 @@ SCRIPT = r"""
     showDay();
   }
 
+  // Mouse hover over a day or the month title paints its soft red fill (touch screens have no hover).
+  var mouse = window.matchMedia("(hover:hover)");
+  function hoverable(b, k) {
+    b.addEventListener("pointerenter", function (e) {
+      if (e.pointerType === "mouse" && mouse.matches && trace && trace.hover) trace.hover(k);
+    });
+    b.addEventListener("pointerleave", function () { if (trace && trace.hover) trace.hover(null); });
+  }
+
   // The month's own poster, with a tap area over each day box.
   function renderPoster(grid, P, y, mo) {
     // The tap areas and the red lines sit on a layer exactly the picture's size, so the shows box
@@ -1130,12 +1172,14 @@ SCRIPT = r"""
         if (selected && framed) parent.postMessage({ type: "nofun-cal-where" }, "*");
       });
       if (!firstShow && list.length && k >= today && d.getMonth() === mo) firstShow = k;
+      hoverable(b, k);
       stage.appendChild(b);
     }
     grid.appendChild(wrap);
     var monthPick = el("button", "monthpick"); monthPick.type = "button";
     monthPick.setAttribute("aria-label", "Choose month"); monthPick.title = "Choose month";
     monthPick.addEventListener("click", function (e) { e.stopPropagation(); openMonthPicker(); });
+    hoverable(monthPick, "title");
     stage.appendChild(monthPick);
     // The day's posters sit right above or below the tapped day (place() picks the side).
     stage.appendChild(el("div", "daylist pop"));
@@ -1145,9 +1189,10 @@ SCRIPT = r"""
 
   // Redraw the chosen day's own printed lines in red: find each edge's ink near the grid line and recolor it.
   function posterLines(stage, wrap, im, P) {
-    var cv = el("canvas", "lines"), cvToday = el("canvas", "lines today"), cvTitle = el("canvas", "lines title");
-    var dark = null, want = null, B = 30, M = 22, GROW = 5, pct = 110;
-    [cv, cvToday, cvTitle].forEach(function (c) { c.width = P.w; c.height = P.h; stage.appendChild(c); });
+    var cv = el("canvas", "lines"), cvToday = el("canvas", "lines today"), cvTitle = el("canvas", "lines title"),
+        cvHov = el("canvas", "lines hov");
+    var dark = null, want = null, hov = null, shapes = {}, B = 30, M = 22, GROW = 5, pct = 110, HOV = 0.8;
+    [cv, cvToday, cvTitle, cvHov].forEach(function (c) { c.width = P.w; c.height = P.h; stage.appendChild(c); });
     function read(src) {
       var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
       var g = t.getContext("2d"); g.drawImage(src, 0, 0, P.w, P.h);
@@ -1250,13 +1295,71 @@ SCRIPT = r"""
       var sc = scale || pct / 100, mx = (L.inn + R.inn) / 2, my = (T.inn + D.inn) / 2;
       g.drawImage(full, mx - (mx - fx) * sc, my - (my - fy) * sc, full.width * sc, full.height * sc);
     }
+    // Hover: the cell's own traced edges and everything inside them as one silhouette, in one translucent
+    // red layer, shrunk to HOV (80%) about the cell's middle. Each cell's silhouette is made once.
+    function silhouette(box) {
+      var T = edge(box[1], box[0] + M, box[2] - M, false, 1), D = edge(box[3], box[0] + M, box[2] - M, false, -1),
+          L = edge(box[0], box[1] + M, box[3] - M, true, 1), R = edge(box[2], box[1] + M, box[3] - M, true, -1);
+      var G = GROW, xa = Math.max(0, L.band[0] - G), xb = Math.min(P.w - 1, R.band[1] + G),
+          ya = Math.max(0, T.band[0] - G), yb = Math.min(P.h - 1, D.band[1] + G);
+      var w = xb - xa + 1, h = yb - ya + 1, m = new Uint8Array(w * h), t = new Uint8Array(w * h), x, y, q;
+      for (y = Math.max(0, T.band[0]); y <= Math.min(P.h - 1, D.band[1]); y++) for (x = Math.max(0, L.band[0]); x <= Math.min(P.w - 1, R.band[1]); x++) {
+        var onEdge = (y >= T.band[0] && y <= T.band[1]) || (y >= D.band[0] && y <= D.band[1]) ||
+                     (x >= L.band[0] && x <= L.band[1]) || (x >= R.band[0] && x <= R.band[1]);
+        var inside = x > L.inn && x < R.inn && y > T.inn && y < D.inn;
+        if (inside || (onEdge && dark[y * P.w + x])) m[(y - ya) * w + (x - xa)] = 1;
+      }
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        if (!m[y * w + x]) continue;
+        for (q = Math.max(0, x - G); q <= Math.min(w - 1, x + G); q++) t[y * w + q] = 1;
+      }
+      var off = document.createElement("canvas"); off.width = w; off.height = h;
+      var og = off.getContext("2d");
+      if (!og) return null;
+      var out = og.createImageData(w, h), o = out.data;
+      for (x = 0; x < w; x++) for (y = 0; y < h; y++) {
+        if (!t[y * w + x]) continue;
+        for (q = Math.max(0, y - G); q <= Math.min(h - 1, y + G); q++) {
+          var i = (q * w + x) * 4; o[i] = 224; o[i + 1] = 37; o[i + 2] = 27; o[i + 3] = 255;
+        }
+      }
+      og.putImageData(out, 0, 0);
+      return { img: off, x: xa, y: ya, mx: (L.inn + R.inn) / 2, my: (T.inn + D.inn) / 2 };
+    }
+    // the month title's hover: its black bar and frame as one shape, same red layer and shrink
+    function titleShape(box) {
+      var p = 7, w = box[2] - box[0] + 2 * p, h = box[3] - box[1] + 2 * p;
+      var off = document.createElement("canvas"); off.width = w; off.height = h;
+      var og = off.getContext("2d");
+      if (!og) return null;
+      og.fillStyle = "rgb(224,37,27)"; og.fillRect(0, 0, w, h);
+      return { img: off, x: box[0] - p, y: box[1] - p, mx: (box[0] + box[2]) / 2, my: (box[1] + box[3]) / 2 };
+    }
+    function paintHover() {
+      var g = cvHov.getContext("2d");
+      if (!g) return;
+      g.clearRect(0, 0, P.w, P.h);
+      if (!dark || !hov) return;
+      var s = shapes[hov];
+      if (s === undefined) {
+        var box = hov === "title" ? (barBox() || [P.w * 0.26, P.h * 0.024, P.w * 0.965, P.h * 0.106]) : dayBox(hov);
+        s = shapes[hov] = box ? (hov === "title" ? titleShape(box) : silhouette(box)) : null;
+      }
+      if (!s) return;
+      g.save(); g.globalAlpha = 0.34;
+      g.drawImage(s.img, s.mx - (s.mx - s.x) * HOV, s.my - (s.my - s.y) * HOV, s.img.width * HOV, s.img.height * HOV);
+      g.restore();
+    }
+    function hover(k) { if (hov === k) return; hov = k; paintHover(); }
     // the chosen day in red; today's cell and the month's title pulse in the same red (CSS)
     function redraw(k) {
       if (arguments.length) want = k;
       paint(cv, dayBox(want));
       paint(cvToday, want ? null : dayBox(today), 1);   // today: 100%, and hidden while any day is chosen
       frame(cvTitle, barBox() || [P.w * 0.26, P.h * 0.024, P.w * 0.965, P.h * 0.106]);
+      paintHover();
     }
+    redraw.hover = hover;
     // the month's black title bar, found from its own ink: rows and columns that are mostly dark
     function barBox() {
       if (!dark) return null;
@@ -1315,7 +1418,6 @@ SCRIPT = r"""
     if (dims) li.style.setProperty("--ar", dims[0] + " / " + dims[1]);
     var past = Date.parse(li.dataset.end) < Date.now();
     if (past) li.classList.add("was");
-    li.style.setProperty("--pw", cardPosterWidth(n, past) + "px");
     var fl = el("span", "flyer");
     var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
     var chain = [], dimsChain = [];
@@ -1344,12 +1446,12 @@ SCRIPT = r"""
       var pt = priceText(n);
       if (pt) act.appendChild(el("span", "chip price", pt));
     }
-    if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"));
     if (!past && n.ticket_url) {
-      var a = el("a", "chip btn tix", "TICKETS");
+      // sold out: the same ticket link, but the button says SOLD OUT and there is no TICKETS
+      var a = n.sold_out ? el("a", "chip btn soldout", "SOLD OUT") : el("a", "chip btn tix", "TICKETS");
       a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener";
       act.appendChild(a);
-    }
+    } else if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"));
     info.appendChild(act);
     li.appendChild(info);
     return li;
@@ -1396,24 +1498,7 @@ SCRIPT = r"""
 
   // The No Fun logo, for a show with no poster of its own.
   var LOGO = "preview/assets/nofun-logo.png";
-  // Poster price: highest ticket price when known (as old flyer_px did), else the known n.price.
-  function posterPrice(n) {
-    if (n.prices && n.prices.length) return Math.max.apply(null, n.prices);
-    return typeof n.price === "number" ? n.price : 0;
-  }
-  // d695025's old popup poster rule: 170px base, +25px per $5 above $5, cap 300.
-  function posterWidth(n) {
-    var p = posterPrice(n);
-    return Math.min(300, 170 + Math.max(0, Math.floor((p - 5) / 5)) * 25);
-  }
-  // Restored for upcoming cards inside the horizontal layout: scale the 170..300px old range into
-  // a 150..180px poster column (left-aligned in the fixed 180px column so the text column aligns).
-  // Past shows have no displayed price, so they use the neutral 152px poster (as before 0018).
-  function cardPosterWidth(n, past) {
-    if (past) return 152;
-    var old = posterWidth(n);
-    return Math.round(150 + (old - 170) * 30 / 130);
-  }
+  // Every card's poster has the same fixed slot (CSS --slot), so cards no longer grow with the ticket price.
 
   // Put the popup right under the tapped day, or right over it when there's more room there on screen.
   function place() {
