@@ -24,6 +24,7 @@ Standard library only.
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import difflib
 import hashlib
 import html
@@ -53,6 +54,9 @@ TZ = ZoneInfo("America/New_York")
 CAL_NAME = "No Fun shows"
 LOCATION = "No Fun, Troy, NY"
 ROOT = Path(__file__).resolve().parent
+SHOW_PRICES = False  # one-line flag: True brings ticket prices back into the shared card (currently off)
+CARD_WIDTH_PX = 340
+POSTER_COLUMN_PX = 152
 
 EVENTBRITE_RE = re.compile(r'href="(https://www\.eventbrite\.com/e/[^"]+)"')
 HEADING_RE = re.compile(r"<h[1-3][^>]*>(.*?)</h[1-3]>", re.S | re.I)
@@ -78,6 +82,10 @@ class Night:
     about: str | None = None  # Eventbrite's short description
     sold_out: bool = False  # Eventbrite says sold out
     prices: list[float] = field(default_factory=list)  # Eventbrite's prices to the cent, low first (what the buyer pays, fee included)
+    poster_w: int | None = None  # picked GitHub poster pixel width/height (real aspect ratio for the card box)
+    poster_h: int | None = None
+    image_w: int | None = None  # Squarespace feed image pixel width/height
+    image_h: int | None = None
 
 
 # ---------------------------------------------------------------- reading
@@ -521,6 +529,7 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
         ics=esc(ics_url),
         data=data,
         posters=_json_for_script(posters or {}),
+        show_prices="true" if SHOW_PRICES else "false",
         style=STYLE,
         script=SCRIPT,
     )
@@ -616,6 +625,137 @@ POSTER_SRC_RE = re.compile(r"^posters/[A-Za-z0-9_.-]+\.(?:jpe?g|png|webp)$")
 MONTH_RE = re.compile(r"^\d{4}-\d{2}$")
 
 
+def image_size_bytes(data: bytes) -> tuple[int, int] | None:
+    """(width, height) from the image header bytes (PNG, WebP, GIF, JPEG); no Pillow."""
+    if len(data) < 16:
+        return None
+    try:
+        if data[:8] == b"\x89PNG\r\n\x1a\n":
+            return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        if data[:6] in (b"GIF87a", b"GIF89a"):
+            return int.from_bytes(data[6:8], "little"), int.from_bytes(data[8:10], "little")
+        if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+            fmt = data[12:16]
+            if fmt == b"VP8X" and len(data) >= 30:
+                return (int.from_bytes(data[24:27], "little") + 1,
+                        int.from_bytes(data[27:30], "little") + 1)
+            if fmt == b"VP8 " and len(data) >= 30:
+                return (int.from_bytes(data[26:28], "little") & 0x3FFF,
+                        int.from_bytes(data[28:30], "little") & 0x3FFF)
+            if fmt == b"VP8L" and len(data) >= 25:
+                bits = int.from_bytes(data[21:25], "little")
+                return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+            return None
+        if data[:2] == b"\xff\xd8":
+            i = 2
+            while i + 3 < len(data):
+                if data[i] != 0xFF:
+                    i += 1
+                    continue
+                while i < len(data) and data[i] == 0xFF:
+                    i += 1
+                if i >= len(data):
+                    return None
+                marker = data[i]
+                i += 1
+                if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                    continue
+                if i + 2 > len(data):
+                    return None
+                length = int.from_bytes(data[i:i + 2], "big")
+                if length < 2 or i + length > len(data):
+                    return None
+                if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                    if i + 7 > len(data):
+                        return None
+                    h = int.from_bytes(data[i + 3:i + 5], "big")
+                    w = int.from_bytes(data[i + 5:i + 7], "big")
+                    return (w, h) if w and h else None
+                i += length
+    except Exception:
+        return None
+    return None
+
+
+def image_size_file(path: Path) -> tuple[int, int] | None:
+    try:
+        with Path(path).open("rb") as fh:
+            return image_size_bytes(fh.read(262144))
+    except OSError:
+        return None
+
+
+def image_size_url(url: str) -> tuple[int, int] | None:
+    """Read just the image header of a remote poster/flyer (bounded to 128 KB)."""
+    limit = 131072
+    try:
+        proc = subprocess.Popen(["curl", "-sSL", "--fail", "--max-time", "15", "--range", "0-131071",
+                                 "-A", "Mozilla/5.0 (compatible; nofun-calendar-builder)", url],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        try:
+            data = proc.stdout.read(limit)
+        finally:
+            proc.kill()
+            proc.wait(timeout=5)
+        if data:
+            return image_size_bytes(data)
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Range": "bytes=0-131071"})
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            return image_size_bytes(resp.read(limit))
+    except OSError:
+        return None
+
+
+def fill_image_sizes(nights: list[Night], out: Path, *, fetch_remote: bool = False,
+                     previous: dict[str, dict] | None = None) -> None:
+    """Record real poster/image pixel sizes on every night for the card's aspect-ratio box.
+
+    GitHub `posters/` files are read locally; Squarespace feed images reuse dimensions already
+    saved in events.json, else (when fetch_remote is on, as in the live build) read their header
+    with a bounded Range request. Dimensionless/unknown stays None -> CSS 4:5 fallback.
+    """
+    previous = previous or {}
+    pending: dict[str, list[Night]] = {}
+    for n in nights:
+        if n.poster:
+            size = image_size_file(out / n.poster.split("?", 1)[0])
+            n.poster_w, n.poster_h = size if size else (None, None)
+        if n.image:
+            if n.image_w and n.image_h:
+                continue
+            prev = previous.get(n.uid) or {}
+            if (prev.get("image") == n.image and prev.get("image_w") and prev.get("image_h")):
+                n.image_w, n.image_h = int(prev["image_w"]), int(prev["image_h"])
+                continue
+            if fetch_remote:
+                pending.setdefault(n.image, []).append(n)
+    if pending:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            futures = {pool.submit(image_size_url, url): url for url in pending}
+            got: dict[str, tuple[int, int] | None] = {}
+            for fut in concurrent.futures.as_completed(futures):
+                url = futures[fut]
+                try:
+                    got[url] = fut.result()
+                except Exception:
+                    got[url] = None
+        for url, size in got.items():
+            for n in pending.get(url, []):
+                n.image_w, n.image_h = size if size else (None, None)
+
+
+def _fill_sizes_from_previous(nights: list[Night], previous: dict[str, dict]) -> None:
+    for n in nights:
+        if n.poster:
+            continue
+        prev = previous.get(n.uid) or {}
+        if prev.get("image") == n.image and prev.get("image_w") and prev.get("image_h"):
+            n.image_w, n.image_h = int(prev["image_w"]), int(prev["image_h"])
+
+
 def load_posters(out: Path) -> dict:
     """Read posters/posters.json next to the site: one entry per month that has its poster.
 
@@ -678,6 +818,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 <script id="data" type="application/json">{data}</script>
 <script id="posters" type="application/json">{posters}</script>
+<script>var SHOW_PRICES = {show_prices};</script>
 <script>
 {script}
 </script>
@@ -709,30 +850,28 @@ a { color:inherit; }
 }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
-/* shared show card: rows and day popup use the same markup/CSS.
-   poster fills the reserved 4:5 box; under it one aligned row: date block left, title/badge/link right. */
-.night { display:flex; flex-direction:column; align-items:center; gap:10px; padding:0; border:0;
-  width:var(--fw, 170px); max-width:100%; min-width:0; }
-.night .flyer { display:block; position:relative; width:100%; aspect-ratio:4/5; background:none; flex:0 0 auto; }
+/* shared horizontal show card: rows and day popup use the same markup/CSS.
+   fixed-width poster left (real image ratio), compact date/title/badge/link right, top-aligned. */
+.night { display:grid; grid-template-columns:152px minmax(0, 1fr); column-gap:12px; align-items:start;
+  width:min(340px, 100%); padding:0; border:0; min-width:0; }
+.night .flyer { display:block; position:relative; width:100%; aspect-ratio:var(--ar, 4/5); background:none; }
 .night .flyer img { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain; display:block; background:none; }
-.night .meta { display:grid; grid-template-columns:44px minmax(0, 1fr); column-gap:12px; align-items:start;
-  width:100%; text-align:left; }
-.night .date { text-align:left; line-height:1.1; }
-.night .date .dow, .night .date .mon { display:block; font-size:12px; text-transform:uppercase; color:var(--dim);
-  letter-spacing:.05em; line-height:1.2; }
-.night .date .dom { display:block; font-size:26px; line-height:1.05; }
-.night .info { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; }
-.night .info .title { margin:0; font-size:17px; line-height:1.2; font-weight:500; text-align:left; overflow-wrap:anywhere; }
+.night .info { min-width:0; padding-right:32px; display:flex; flex-direction:column; align-items:flex-start;
+  gap:5px; text-align:left; }
+.night .date { font-size:12px; line-height:1.2; color:var(--dim); letter-spacing:.04em;
+  text-transform:uppercase; white-space:nowrap; }
+.night .info .title { margin:0; font-size:15px; line-height:1.25; font-weight:500; text-align:left;
+  overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+.night .info .price { font-size:13px; color:var(--dim); }
 .night .act { display:flex; align-items:center; min-height:0; }
 .night .act:empty { display:none; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
-.tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.04em;
-  border:1px solid var(--dim); padding:1px 6px; }
-.btn { border:1px solid var(--fg); padding:8px 14px; text-decoration:none; font-size:14px; white-space:nowrap; }
+.tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em;
+  border:1px solid var(--dim); padding:1px 5px; }
+.btn { border:1px solid var(--fg); padding:6px 10px; text-decoration:none; font-size:13px; white-space:nowrap; }
 .btn:hover { background:var(--fg); color:var(--bg); }
-/* the list of upcoming shows: no heading/month labels, just the shared cards in one column */
-.list { display:flex; flex-direction:column; align-items:flex-start; gap:26px; margin-top:20px; }
-.list .night { width:var(--fw, 170px); max-width:100%; }
+/* the list of upcoming shows: no heading/month labels, compact gap, same cards as popup */
+.list { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:12px; }
 .list .night.gone { display:none; }
 
 /* month grid: compact nav; poster months float the nav over the poster and use the printed month name */
@@ -792,20 +931,20 @@ ol { list-style:none; margin:0; padding:0; }
   border-color:transparent; background:transparent; animation:none; }
 .grid.poster .daylist { display:block; }
 /* the chosen day's shows float right above or below the day you tapped, in a box only as big as its text */
-/* even 14px padding all round; close X sits in a flow row above the poster, clear of it */
-.pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:14px;
-  border:2px solid var(--accent); position:absolute; left:0; top:0; width:max-content;
-  max-width:min(640px, calc(100% - 16px)); box-shadow:0 6px 24px rgba(0,0,0,.6);
-  display:flex; flex-direction:column; align-items:center; }
-.daylist.pop ol { display:flex; flex-direction:column; align-items:center; gap:18px; margin:0; padding:0; width:100%; }
-.daylist.pop .night { width:var(--fw, 170px); max-width:100%; }
+/* small even padding; close X is an overlay in the top-right corner; compact card gap */
+.pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:8px;
+  border:2px solid var(--accent); position:absolute; left:0; top:0; width:min(360px, calc(100% - 16px));
+  max-width:calc(100% - 16px); box-shadow:0 6px 24px rgba(0,0,0,.6);
+  display:flex; flex-direction:column; align-items:stretch; }
+.daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:0; padding:0; width:100%; }
+.daylist.pop .night { width:min(340px, 100%); }
 /* an Eventbrite link shows as a bold TICKETS button in the popup */
 .btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
-.btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
+.btn.tix:hover { background:var(--fg); color:var(--bg); border-color:var(--fg); opacity:.85; }
 .tag.soldout { margin-left:0; border-color:var(--accent); color:var(--accent); }
 .pwrap .daylist.pop.empty { display:none; }
-.daylist.pop .x { position:static; align-self:flex-end; flex:0 0 32px; width:32px; height:32px; margin:0 0 8px 0;
-  border:1px solid var(--fg); background:var(--bg); color:var(--fg); font-size:20px; line-height:1; cursor:pointer; padding:0; }
+.daylist.pop .x { position:absolute; top:4px; right:4px; z-index:4; width:28px; height:28px;
+  border:1px solid var(--fg); background:var(--bg); color:var(--fg); font-size:18px; line-height:1; cursor:pointer; padding:0; }
 
 /* past-show marker kept on cards for future use; the visible label is gone for now */
 .daylist .night.was { }
@@ -1188,37 +1327,58 @@ SCRIPT = r"""
     return redraw;
   }
 
-  // Shared show card: rows below the calendar and the day popup use this exact component/CSS.
-  // poster centred in the reserved 4:5 box; under it: date block | title (+ SOLD OUT, TICKETS).
+  function priceText(n) {
+    if (n.prices && n.prices.length) return n.prices.map(function (p) {
+      return "$" + (Math.round(p * 100) / 100).toFixed(2).replace(/\.00$/, "");
+    }).join(" / ");
+    if (n.label) return n.label;
+    return typeof n.price === "number" && n.price ? "$" + n.price : "";
+  }
+
+  // Shared horizontal show card: rows below the calendar and the day popup use this exact
+  // component/CSS. Fixed poster column left with its real aspect ratio; right column top-aligned:
+  // compact date, clamped title (full title in title/alt), SOLD OUT badge, optional TICKETS.
   function makeCard(n) {
     var li = el("li", "night");
     li.dataset.day = n.start.slice(0, 10);
     li.dataset.uid = n.uid;
     li.dataset.end = n.end;
-    li.style.setProperty("--fw", posterWidth(n) + "px");
+    var dims = null;
+    if (n.poster) {
+      if (n.poster_w && n.poster_h) dims = [n.poster_w, n.poster_h];
+    } else if (n.image && n.image_w && n.image_h) {
+      dims = [n.image_w, n.image_h];
+    }
+    if (dims) li.style.setProperty("--ar", dims[0] + " / " + dims[1]);
     var past = Date.parse(li.dataset.end) < Date.now();
     if (past) li.classList.add("was");
     var fl = el("span", "flyer");
     var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
-    var chain = [];
-    if (n.poster) chain.push(n.poster);
-    if (n.image) chain.push(n.image + "?format=750w");
-    chain.push(LOGO);
+    var chain = [], dimsChain = [];
+    if (n.poster) { chain.push(n.poster); dimsChain.push([n.poster_w, n.poster_h]); }
+    if (n.image) { chain.push(n.image + "?format=750w"); dimsChain.push([n.image_w, n.image_h]); }
+    chain.push(LOGO); dimsChain.push(null);
+    function setAr(d) {
+      if (d && d[0] && d[1]) li.style.setProperty("--ar", d[0] + " / " + d[1]);
+      else li.style.removeProperty("--ar");
+    }
     var at = 0;
     pic.src = chain[0];
-    pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };
+    pic.onerror = function () { at++; if (at < chain.length) { pic.src = chain[at]; setAr(dimsChain[at]); } };
     pic.addEventListener("load", function () { place(); tell(); });
     fl.appendChild(pic);
     li.appendChild(fl);
     var d = day0(n.start);
-    var meta = el("div", "meta");
-    var date = el("div", "date");
-    date.appendChild(el("span", "dow", DOW[d.getDay()]));
-    date.appendChild(el("span", "dom", String(d.getDate())));
-    date.appendChild(el("span", "mon", NAMES[d.getMonth()].slice(0, 3)));
     var info = el("div", "info");
-    info.appendChild(el("h3", "title", n.title || ""));
+    info.appendChild(el("div", "date", DOW[d.getDay()] + ", " + NAMES[d.getMonth()].slice(0, 3) + " " + d.getDate()));
+    var title = el("h3", "title", n.title || "");
+    title.title = n.title || "";
+    info.appendChild(title);
     if (n.sold_out) info.appendChild(el("span", "tag soldout", "SOLD OUT"));
+    if (SHOW_PRICES) {
+      var pt = priceText(n);
+      if (pt) info.appendChild(el("span", "price", pt));
+    }
     var act = el("div", "act");
     if (!past && n.ticket_url) {
       var a = el("a", "btn tix", "TICKETS");
@@ -1226,9 +1386,7 @@ SCRIPT = r"""
       act.appendChild(a);
     }
     info.appendChild(act);
-    meta.appendChild(date);
-    meta.appendChild(info);
-    li.appendChild(meta);
+    li.appendChild(info);
     return li;
   }
 
@@ -1377,22 +1535,25 @@ SCRIPT = r"""
 
 
 def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
-               now: datetime | None = None, details: bool = False) -> bool:
+               now: datetime | None = None, details: bool = False,
+               fetch_images: bool = False) -> bool:
     """Write the three files; return False when the nights are unchanged."""
     now = now or datetime.now(tz=TZ)
     out.mkdir(parents=True, exist_ok=True)
     # A change to the page's design also counts, so a new layout goes out even on a quiet day.
     posters = load_posters(out)
     apply_picks(nights, out)
+    previous = {}
+    try:
+        previous = {e["uid"]: e for e in json.loads((out / "events.json").read_text("utf-8")).get("nights", [])}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
     if details:
-        previous = {}
-        try:
-            previous = {e["uid"]: e for e in json.loads((out / "events.json").read_text("utf-8")).get("nights", [])}
-        except (OSError, ValueError, KeyError, TypeError):
-            pass
         add_eventbrite_details(nights, previous, now)
+    fill_image_sizes(nights, out, fetch_remote=fetch_images, previous=previous)
     new = digest(nights)
-    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
+    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + str(SHOW_PRICES) +
+                           json.dumps(posters, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
     if not force and old_file.exists():
         try:
@@ -1442,7 +1603,7 @@ def main(argv: list[str] | None = None) -> int:
     if not (feed.get("upcoming") or []) and not a.force:
         print("the shows list had no upcoming nights; keeping the last build", file=sys.stderr)
         return 3
-    changed = write_site(nights, a.out, a.site_url, a.force, details=True)
+    changed = write_site(nights, a.out, a.site_url, a.force, details=True, fetch_images=True)
     print(f"{len(nights)} nights, {'written' if changed else 'unchanged'} -> {a.out}")
     return 0
 

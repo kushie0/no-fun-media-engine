@@ -73,24 +73,20 @@ class Build(unittest.TestCase):
     def test_popup_poster_order_and_tickets(self):
         script = build.SCRIPT
         # popup poster chain: GTV-selected poster -> event-details-page image -> No Fun logo
-        a = script.index("if (n.poster) chain.push(n.poster);")
-        b = script.index('if (n.image) chain.push(n.image + "?format=750w");')
-        c = script.index("chain.push(LOGO);")
+        a = script.index("if (n.poster) { chain.push(n.poster); dimsChain.push([n.poster_w, n.poster_h]); }")
+        b = script.index('if (n.image) { chain.push(n.image + "?format=750w"); dimsChain.push([n.image_w, n.image_h]); }')
+        c = script.index("chain.push(LOGO); dimsChain.push(null);")
         assert a < b < c
         assert 'pic.src = chain[0];' in script
-        assert 'pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };' in script
+        assert 'pic.onerror = function () { at++; if (at < chain.length) { pic.src = chain[at]; setAr(dimsChain[at]); } };' in script
         page = build.build_html(self.nights, build.SITE_URL, NOW)
-        # the old full card builder stays for future list/past-show work, but the page popup is poster-only
-        ticketed = next(n for n in self.nights if n.ticket_url)
-        card = build.night_card(ticketed, datetime.fromisoformat(ticketed.start), '<i></i>')
-        assert 'class="btn tix" href="' in card and '>TICKETS</a>' in card
-        assert 'class="btn tix" href="' not in page and '>TICKETS</a>' not in page
         assert '.btn.tix' in page
-        assert 'b.textContent = "Details"' not in build.SCRIPT and 'priceText' not in build.SCRIPT
-        # whole poster (contain, no crop), reserved 4:5 box so the popup does not jump while loading
+        assert 'b.textContent = "Details"' not in build.SCRIPT
+        # real-ratio reserved box, contain image; prices code path exists but flag is off
         assert 'object-fit:contain' in page
-        assert 'aspect-ratio:4/5' in page
-        assert 'function posterWidth(n)' in page and 'Math.floor((p - 5) / 5)) * 25' in page
+        assert 'aspect-ratio:var(--ar, 4/5)' in page
+        assert 'var SHOW_PRICES = false;' in page
+        assert 'if (SHOW_PRICES)' in build.SCRIPT and 'function priceText(n)' in build.SCRIPT
 
     def test_rows_and_popup_share_poster_card_with_stable_box(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
@@ -99,32 +95,42 @@ class Build(unittest.TestCase):
         self.assertIn("function renderList()", build.SCRIPT)
         self.assertIn("box.appendChild(makeCard(n))", build.SCRIPT)
         self.assertIn("ol.appendChild(makeCard(n))", build.SCRIPT)
-        # card is reserved 4:5 poster + aligned date block/title (+ SOLD OUT, TICKETS); no top date line
+        # shared horizontal card: poster left (real aspect ratio), date/title/badge/ticket right
         start = build.SCRIPT.index("function makeCard(")
         end = build.SCRIPT.index("function renderList()", start)
         segment = build.SCRIPT[start:end]
-        self.assertIn('el("div", "meta")', segment)
-        self.assertIn('el("div", "date")', segment)
-        self.assertIn('el("span", "dom"', segment)
-        self.assertIn('el("h3", "title", n.title || "")', segment)
+        self.assertIn("if (n.poster_w && n.poster_h) dims = [n.poster_w, n.poster_h];", segment)
+        self.assertIn("else if (n.image && n.image_w && n.image_h)", segment)
+        self.assertIn('li.style.setProperty("--ar", dims[0] + " / " + dims[1]);', segment)
+        self.assertIn("dimsChain.push([n.image_w, n.image_h]);", segment)
+        self.assertIn("pic.onerror = function () { at++; if (at < chain.length) { pic.src = chain[at]; setAr(dimsChain[at]); } };", segment)
+        self.assertIn('info.appendChild(el("div", "date", DOW[d.getDay()] + ", " + NAMES[d.getMonth()].slice(0, 3) + " " + d.getDate()));', segment)
+        self.assertIn('var title = el("h3", "title", n.title || "");', segment)
+        self.assertIn('title.title = n.title || "";', segment)
         self.assertIn('if (n.sold_out) info.appendChild(el("span", "tag soldout", "SOLD OUT"))', segment)
+        self.assertIn("if (SHOW_PRICES)", segment)
+        self.assertIn("priceText(n)", segment)
         self.assertIn('a = el("a", "btn tix", "TICKETS")', segment)
         self.assertIn("if (!past && n.ticket_url)", segment)
-        for gone in ('dayhead', ".when", "Past show", "price"):
+        for gone in ('dayhead', ".when", "Past show", '"meta"'):
             self.assertNotIn(gone, segment)
         self.assertNotIn("dayhead", build.SCRIPT)
-        # rows and popup share the same CSS box/align rules
-        self.assertIn(".night .flyer", page)
-        self.assertIn("aspect-ratio:4/5", page)
-        self.assertIn("height:100%", page)
-        self.assertIn("object-fit:contain", page)
-        self.assertIn(".night .meta { display:grid; grid-template-columns:44px minmax(0, 1fr)", page)
-        self.assertIn(".list { display:flex; flex-direction:column; align-items:flex-start", page)
-        self.assertIn(".daylist.pop ol { display:flex; flex-direction:column; align-items:center", page)
-        self.assertIn("padding:14px", page)
-        self.assertIn("position:relative; width:100%; aspect-ratio:4/5", page)
-        self.assertIn("position:absolute; inset:0; width:100%; height:100%", page)
-        self.assertIn(".daylist.pop .x { position:static; align-self:flex-end; flex:0 0 32px", page)
+        # identical horizontal CSS everywhere: fixed 152px poster column, real-ratio box, 4-line clamp
+        self.assertIn(".night { display:grid; grid-template-columns:152px minmax(0, 1fr); column-gap:12px; align-items:start;", page)
+        self.assertIn("width:min(340px, 100%)", page)
+        self.assertIn(".night .flyer { display:block; position:relative; width:100%; aspect-ratio:var(--ar, 4/5);", page)
+        self.assertIn("position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain;", page)
+        self.assertIn(".night .info { min-width:0; padding-right:32px;", page)
+        self.assertIn("-webkit-line-clamp:4", page)
+        self.assertIn(".list { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:12px; }", page)
+        self.assertIn(".daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px;", page)
+        self.assertIn("padding:8px", page)
+        self.assertIn("width:min(360px, calc(100% - 16px))", page)
+        self.assertIn(".daylist.pop .x { position:absolute; top:4px; right:4px;", page)
+        self.assertIn(".btn.tix { background:var(--fg); color:var(--bg);", page)
+        # price flag off; one-line path remains
+        self.assertIn("var SHOW_PRICES = false;", page)
+        self.assertIn(".night .info .price", page)
         # past-show path kept: calendar cell past class, data-end and was marker remain
         self.assertIn("li.dataset.end = n.end;", build.SCRIPT)
         self.assertIn("li.classList.add(\"was\")", build.SCRIPT)
@@ -149,10 +155,51 @@ class Build(unittest.TestCase):
         # red day/month outlines pulse; the selected printed event box draws at 110% (owner, 12-16)
         assert '@keyframes vcr-pulse' in page and '.hit.today' in page
         assert 'pct = 110' in page and 'pct = 100' not in page
-        # price in the popup when known
-        # one price line for list and popup: the card's own .tag (label, else the known price)
-        assert 'priceText' not in page and '.daylist.pop .price' not in page and '.tag' in page
-        assert 'monthprice' not in page
+        # prices off by default, code path ready behind SHOW_PRICES
+        assert 'var SHOW_PRICES = false;' in page and 'if (SHOW_PRICES)' in page
+        assert 'function priceText(n)' in page and '.night .info .price' in page
+        assert '.daylist.pop .price' not in page and 'monthprice' not in page
+
+    def test_image_sizes_recorded_and_emitted_for_real_aspect_box(self):
+        from pathlib import Path as P
+        # parser: local JPEG poster is 480x600; synthetic PNG + WebP headers parse too
+        jpg = build.ROOT / "posters" / "2026-12-11_deaf-club-prize-100-psychic-dreams-violent-streets.jpg"
+        self.assertEqual(build.image_size_file(jpg), (480, 600))
+        png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 8 + (321).to_bytes(4, "big") + (654).to_bytes(4, "big")
+        self.assertEqual(build.image_size_bytes(png), (321, 654))
+        webp = b"RIFF" + b"\x00" * 4 + b"WEBPVP8X" + b"\x00" * 8 + (799).to_bytes(3, "little") + (599).to_bytes(3, "little")
+        self.assertEqual(build.image_size_bytes(webp), (800, 600))
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            out = P(d)
+            (out / "posters").mkdir()
+            (out / "posters" / "tiny.png").write_bytes(png)
+            n1 = build.Night(uid="a@t", title="A", start="2027-01-01T19:00:00-05:00",
+                             end="2027-01-01T22:00:00-05:00", page_url="u", ticket_url=None,
+                             label=None, image=None, poster="posters/tiny.png")
+            n2 = build.Night(uid="b@t", title="B", start="2027-01-02T19:00:00-05:00",
+                             end="2027-01-02T22:00:00-05:00", page_url="u", ticket_url=None,
+                             label=None, image="https://images.squarespace-cdn.com/x.jpg",
+                             image_w=900, image_h=600)
+            n3 = build.Night(uid="c@t", title="C", start="2027-01-03T19:00:00-05:00",
+                             end="2027-01-03T22:00:00-05:00", page_url="u", ticket_url=None,
+                             label=None, image="https://images.squarespace-cdn.com/y.jpg")
+            build.fill_image_sizes([n1, n2, n3], out, fetch_remote=False,
+                                   previous={"c@t": {"image": n3.image, "image_w": 777, "image_h": 555}})
+            self.assertEqual((n1.poster_w, n1.poster_h), (321, 654))
+            self.assertEqual((n2.image_w, n2.image_h), (900, 600))
+            self.assertEqual((n3.image_w, n3.image_h), (777, 555))
+            page = build.build_html([n1, n2, n3], build.SITE_URL, NOW)
+            self.assertIn('"poster_w": 321, "poster_h": 654', page)
+            self.assertIn('"image_w": 900, "image_h": 600', page)
+            self.assertIn('"image_w": 777, "image_h": 555', page)
+            old_flag = build.SHOW_PRICES
+            try:
+                build.SHOW_PRICES = True
+                self.assertIn("var SHOW_PRICES = true;", build.build_html([n1], build.SITE_URL, NOW))
+            finally:
+                build.SHOW_PRICES = old_flag
+            self.assertIn("var SHOW_PRICES = false;", build.build_html([n1], build.SITE_URL, NOW))
 
     def test_past_month_posters_and_extra_dec20_night(self):
         # Oct/Nov/Dec poster images are present in the branch posters.json with valid grids.
@@ -319,6 +366,20 @@ class Build(unittest.TestCase):
             self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
             self.assertFalse(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
             self.assertTrue((out / "calendar.ics").exists())
+
+    def test_price_flag_changes_look_and_triggers_rebuild(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            old = build.SHOW_PRICES
+            try:
+                build.SHOW_PRICES = False
+                self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
+                self.assertFalse(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
+                build.SHOW_PRICES = True
+                self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
+                self.assertIn("var SHOW_PRICES = true;", (out / "index.html").read_text("utf-8"))
+            finally:
+                build.SHOW_PRICES = old
 
     def test_poster_month_is_embedded_and_bad_entries_skipped(self):
         with tempfile.TemporaryDirectory() as d:
