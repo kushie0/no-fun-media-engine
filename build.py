@@ -792,25 +792,30 @@ a { color:inherit; }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
 /* shared horizontal show card: rows and day popup use the same markup/CSS.
-   fixed-width poster left (real image ratio), compact date/title/badge/link right, top-aligned. */
-.night { display:grid; grid-template-columns:152px minmax(0, 1fr); column-gap:12px; align-items:start;
-  width:min(340px, 100%); padding:0; border:0; min-width:0; }
-.night .flyer { display:block; position:relative; width:100%; aspect-ratio:var(--ar, 4/5); background:none; }
+   180px poster column (poster itself 150-180px upcoming / 152px past, left-aligned, real ratio)
+   so the text column starts at the same left edge on every card. */
+.night { display:grid; grid-template-columns:180px minmax(0, 1fr); column-gap:12px; align-items:start;
+  width:min(354px, 100%); padding:0; border:0; min-width:0; }
+.night .flyer { display:block; position:relative; width:var(--pw, 160px); max-width:100%;
+  aspect-ratio:var(--ar, 4/5); background:none; }
 .night .flyer img { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain; display:block; background:none; }
-.night .info { min-width:0; padding-right:32px; display:flex; flex-direction:column; align-items:flex-start;
+.night .info { min-width:0; padding-right:24px; display:flex; flex-direction:column; align-items:flex-start;
   gap:5px; text-align:left; }
 .night .date { font-size:12px; line-height:1.2; color:var(--dim); max-width:100%;
   overflow-wrap:anywhere; }
 .night .info .title { margin:0; font-size:15px; line-height:1.25; font-weight:500; text-align:left;
   overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
-.night .info .price { font-size:13px; color:var(--fg); font-weight:500; max-width:100%;
-  overflow-wrap:anywhere; }
-.night .act { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-height:0; max-width:100%; }
+/* price returns to its outlined box (same border style as the d695025 price tag) */
+.night .info .price { display:inline-block; border:1px solid var(--dim); padding:1px 4px;
+  font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--fg);
+  flex:0 1 auto; min-width:0; max-width:100%; overflow-wrap:anywhere; }
+.night .act { display:flex; flex-wrap:nowrap; align-items:center; gap:5px; min-height:0; max-width:100%; }
+.night .act .btn.tix { flex:0 0 auto; }
 .night .act:empty { display:none; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em;
   border:1px solid var(--dim); padding:1px 5px; }
-.btn { border:1px solid var(--fg); padding:6px 10px; text-decoration:none; font-size:13px; white-space:nowrap; }
+.btn { border:1px solid var(--fg); padding:5px 6px; text-decoration:none; font-size:12px; white-space:nowrap; }
 .btn:hover { background:var(--fg); color:var(--bg); }
 /* the list of upcoming shows: no heading/month labels, compact gap, same cards as popup */
 .list { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:12px; }
@@ -875,18 +880,18 @@ ol { list-style:none; margin:0; padding:0; }
 /* the chosen day's shows float right above or below the day you tapped, in a box only as big as its text */
 /* small even padding; close X is an overlay in the top-right corner; compact card gap */
 .pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:8px;
-  border:2px solid var(--accent); position:absolute; left:0; top:0; width:min(360px, calc(100% - 16px));
+  border:2px solid var(--accent); position:absolute; left:0; top:0; width:min(374px, calc(100% - 16px));
   max-width:calc(100% - 16px); box-shadow:0 6px 24px rgba(0,0,0,.6);
   display:flex; flex-direction:column; align-items:stretch; }
 .daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:0; padding:0; width:100%; }
-.daylist.pop .night { width:min(340px, 100%); }
+.daylist.pop .night { width:min(354px, 100%); }
 /* an Eventbrite link shows as a bold TICKETS button in the popup */
-.btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
+.btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.04em; }
 .btn.tix:hover { background:var(--fg); color:var(--bg); border-color:var(--fg); opacity:.85; }
 .tag.soldout { margin-left:0; border-color:var(--accent); color:var(--accent); }
 .pwrap .daylist.pop.empty { display:none; }
-.daylist.pop .x { position:absolute; top:4px; right:4px; z-index:4; width:28px; height:28px;
-  border:1px solid var(--fg); background:var(--bg); color:var(--fg); font-size:18px; line-height:1; cursor:pointer; padding:0; }
+.daylist.pop .x { position:absolute; top:4px; right:4px; z-index:4; width:26px; height:26px;
+  border:1px solid var(--fg); background:var(--bg); color:var(--fg); font-size:17px; line-height:1; cursor:pointer; padding:0; }
 
 /* past-show marker kept on cards for future use; the visible label is gone for now */
 .daylist .night.was { }
@@ -1296,6 +1301,7 @@ SCRIPT = r"""
     if (dims) li.style.setProperty("--ar", dims[0] + " / " + dims[1]);
     var past = Date.parse(li.dataset.end) < Date.now();
     if (past) li.classList.add("was");
+    li.style.setProperty("--pw", cardPosterWidth(n, past) + "px");
     var fl = el("span", "flyer");
     var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
     var chain = [], dimsChain = [];
@@ -1376,10 +1382,23 @@ SCRIPT = r"""
 
   // The No Fun logo, for a show with no poster of its own.
   var LOGO = "preview/assets/nofun-logo.png";
-  // A pricier ticket gets a wider poster in the popup: $0 to $9 170px, then 25px more per $5, up to 300px.
+  // Poster price: highest ticket price when known (as old flyer_px did), else the known n.price.
+  function posterPrice(n) {
+    if (n.prices && n.prices.length) return Math.max.apply(null, n.prices);
+    return typeof n.price === "number" ? n.price : 0;
+  }
+  // d695025's old popup poster rule: 170px base, +25px per $5 above $5, cap 300.
   function posterWidth(n) {
-    var p = typeof n.price === "number" ? n.price : 0;
+    var p = posterPrice(n);
     return Math.min(300, 170 + Math.max(0, Math.floor((p - 5) / 5)) * 25);
+  }
+  // Restored for upcoming cards inside the horizontal layout: scale the 170..300px old range into
+  // a 150..180px poster column (left-aligned in the fixed 180px column so the text column aligns).
+  // Past shows have no displayed price, so they use the neutral 152px poster (as before 0018).
+  function cardPosterWidth(n, past) {
+    if (past) return 152;
+    var old = posterWidth(n);
+    return Math.round(150 + (old - 170) * 30 / 130);
   }
 
   // Put the popup right under the tapped day, or right over it when there's more room there on screen.
