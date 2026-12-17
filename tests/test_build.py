@@ -109,13 +109,18 @@ class Build(unittest.TestCase):
         self.assertIn('(past ? "" : " · " + clock(n.start))', segment)
         self.assertIn('var title = el("h3", "title", n.title || "");', segment)
         self.assertIn('title.title = n.title || "";', segment)
-        self.assertIn('if (n.sold_out) info.appendChild(el("span", "tag soldout", "SOLD OUT"))', segment)
+        # one chip row: price chip, SOLD OUT chip, TICKETS (in that order, all inside .act)
         self.assertIn("if (!past) {", segment)
         self.assertIn("var pt = priceText(n);", segment)
-        self.assertIn('if (pt) act.appendChild(el("span", "price", pt));', segment)
-        self.assertIn('var a = el("a", "btn tix", "TICKETS")', segment)
-        self.assertIn("if (n.ticket_url)", segment)
-        for gone in ('dayhead', ".when", "Past show", '"meta"', "SHOW_PRICES", "if (!past && n.ticket_url)"):
+        self.assertIn('if (pt) act.appendChild(el("span", "chip price", pt));', segment)
+        self.assertIn('if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"))', segment)
+        self.assertIn('var a = el("a", "chip btn tix", "TICKETS")', segment)
+        self.assertIn("if (!past && n.ticket_url)", segment)
+        a = segment.index('el("span", "chip price", pt)')
+        b = segment.index('el("span", "chip soldout", "SOLD OUT")')
+        c = segment.index('el("a", "chip btn tix", "TICKETS")')
+        assert a < b < c
+        for gone in ('dayhead', ".when", "Past show", '"meta"', "SHOW_PRICES", 'el("span", "price"', '"btn tix"', '"tag soldout"'):
             self.assertNotIn(gone, segment)
         self.assertNotIn("dayhead", build.SCRIPT)
         # old posterWidth rule restored for upcoming cards; past = neutral 152; fixed 180px column
@@ -137,14 +142,16 @@ class Build(unittest.TestCase):
         self.assertIn("width:min(374px, calc(100% - 16px))", page)
         self.assertIn(".daylist.pop .night { width:min(354px, 100%); }", page)
         self.assertIn(".daylist.pop .x { position:absolute; top:4px; right:4px;", page)
-        self.assertIn(".btn.tix { background:var(--fg); color:var(--bg);", page)
-        # upcoming time/price in shared card; no global flag
+        # chips share the TICKETS button's height/padding/font; outline styles kept; row wraps between chips
+        self.assertIn(".night .act { display:flex; flex-wrap:wrap; align-items:center; gap:4px;", page)
+        self.assertIn(".night .act .chip { display:inline-flex; align-items:center; justify-content:center; height:30px;", page)
+        self.assertIn("padding:0 5px; box-sizing:border-box; border:1px solid var(--dim); background:transparent;", page)
+        self.assertIn("font-size:12px; font-weight:700; letter-spacing:.04em; line-height:1;", page)
+        self.assertIn("white-space:nowrap; flex:0 0 auto; text-decoration:none;", page)
+        self.assertIn(".night .act .chip.price { border-color:var(--dim); color:var(--fg); }", page)
+        self.assertIn(".night .act .chip.soldout { border-color:var(--accent); color:var(--accent); }", page)
+        self.assertIn(".night .act .chip.btn.tix { background:var(--fg); color:var(--bg); border-color:var(--fg); }", page)
         self.assertNotIn("SHOW_PRICES", page)
-        self.assertIn(".night .info .price { display:inline-block; border:1px solid var(--dim); padding:1px 4px;", page)
-        self.assertIn("flex:0 1 auto; min-width:0; max-width:100%; overflow-wrap:anywhere;", page)
-        self.assertIn(".night .act .btn.tix { flex:0 0 auto; }", page)
-        self.assertIn("font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--fg);", page)
-        self.assertIn(".night .act { display:flex; flex-wrap:nowrap; align-items:center; gap:5px;", page)
         date_css = page[page.index(".night .date"):page.index(".night .date") + 220]
         self.assertNotIn("text-overflow:ellipsis", date_css)
         self.assertNotIn("text-transform:uppercase", page[page.index(".night .date"):page.index(".night .date")+220])
@@ -167,6 +174,14 @@ class Build(unittest.TestCase):
         assert '<h2>' not in build.TEMPLATE
         assert 'openMonthPicker' in page and 'monthname' in page and 'monthpick' in page
         assert 'var thisM =' in page and 'Last month' in page
+        # chooser and prev/next only list real monthly poster months; list rows still all upcoming nights
+        assert 'var posterMonths = Object.keys(posters)' in page
+        assert 'var pickMonths = posterMonths;' in page
+        assert 'pickMonths.forEach(function (m)' in page
+        assert 'for (var m = firstM; m <= lastM; m++)' not in page
+        assert 'if (!posterMonths.length || posterMonths.indexOf(mi) < 0) return false;' in page
+        assert '/^(\\d{4})-(0[1-9]|1[0-2])$/.exec(k)' in page
+        assert 'box.appendChild(makeCard(n))' in build.SCRIPT and 'if (Date.parse(n.end) < Date.now()) return;' in build.SCRIPT
         # popup stays inside the frame (opens below when full height does not fit above)
         assert 'h <= above' in page and 'vTop = Math.max(vTop, 0);' in page
         # red day/month outlines pulse; the selected printed event box draws at 110% (owner, 12-16)
@@ -174,7 +189,7 @@ class Build(unittest.TestCase):
         assert 'pct = 110' in page and 'pct = 100' not in page
         # start time and price are in the shared card for upcoming shows only; no global flag
         assert 'SHOW_PRICES' not in page
-        assert 'function priceText(n)' in page and '.night .info .price' in page
+        assert 'function priceText(n)' in page and '.night .act .chip.price' in page
         assert '(past ? "" : " · " + clock(n.start))' in page and 'if (!past) {' in page
         assert '.daylist.pop .price' not in page and 'monthprice' not in page
 
@@ -375,8 +390,9 @@ class Build(unittest.TestCase):
         # price and TICKETS live in the action row only when !past
         self.assertIn("if (!past) {", segment)
         self.assertIn("var pt = priceText(n);", segment)
-        self.assertIn('if (pt) act.appendChild(el("span", "price", pt));', segment)
-        self.assertIn("if (n.ticket_url)", segment)
+        self.assertIn('if (pt) act.appendChild(el("span", "chip price", pt));', segment)
+        self.assertIn('if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"))', segment)
+        self.assertIn("if (!past && n.ticket_url)", segment)
         # past cards get no time, no price, no ticket, no Past label
         self.assertIn("if (past) li.classList.add(\"was\");", segment)
         self.assertNotIn("Past show", segment)

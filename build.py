@@ -805,12 +805,17 @@ ol { list-style:none; margin:0; padding:0; }
   overflow-wrap:anywhere; }
 .night .info .title { margin:0; font-size:15px; line-height:1.25; font-weight:500; text-align:left;
   overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
-/* price returns to its outlined box (same border style as the d695025 price tag) */
-.night .info .price { display:inline-block; border:1px solid var(--dim); padding:1px 4px;
-  font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--fg);
-  flex:0 1 auto; min-width:0; max-width:100%; overflow-wrap:anywhere; }
-.night .act { display:flex; flex-wrap:nowrap; align-items:center; gap:5px; min-height:0; max-width:100%; }
-.night .act .btn.tix { flex:0 0 auto; }
+/* one chip row: price, SOLD OUT, TICKETS — same height/padding feel; chips never wrap internally,
+   the row wraps between chips (TICKETS drops to the next line when it does not fit). */
+.night .act { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:0; max-width:100%; }
+.night .act .chip { display:inline-flex; align-items:center; justify-content:center; height:30px;
+  padding:0 5px; box-sizing:border-box; border:1px solid var(--dim); background:transparent;
+  color:var(--fg); font-size:12px; font-weight:700; letter-spacing:.04em; line-height:1;
+  white-space:nowrap; flex:0 0 auto; text-decoration:none; }
+.night .act .chip.price { border-color:var(--dim); color:var(--fg); }
+.night .act .chip.soldout { border-color:var(--accent); color:var(--accent); }
+.night .act .chip.btn.tix { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+.night .act .chip.btn.tix:hover { background:var(--fg); color:var(--bg); border-color:var(--fg); opacity:.85; }
 .night .act:empty { display:none; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em;
@@ -885,10 +890,6 @@ ol { list-style:none; margin:0; padding:0; }
   display:flex; flex-direction:column; align-items:stretch; }
 .daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:0; padding:0; width:100%; }
 .daylist.pop .night { width:min(354px, 100%); }
-/* an Eventbrite link shows as a bold TICKETS button in the popup */
-.btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.04em; }
-.btn.tix:hover { background:var(--fg); color:var(--bg); border-color:var(--fg); opacity:.85; }
-.tag.soldout { margin-left:0; border-color:var(--accent); color:var(--accent); }
 .pwrap .daylist.pop.empty { display:none; }
 .daylist.pop .x { position:absolute; top:4px; right:4px; z-index:4; width:26px; height:26px;
   border:1px solid var(--fg); background:var(--bg); color:var(--fg); font-size:17px; line-height:1; cursor:pointer; padding:0; }
@@ -983,15 +984,19 @@ SCRIPT = r"""
     earliestM = Math.min(earliestM, s.getFullYear() * 12 + s.getMonth());
   });
   var thisM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
-  var earliestP = Infinity, lastP = -Infinity;
-  Object.keys(posters).forEach(function (k) {
-    if (!/^\d{4}-\d{2}$/.test(k)) return;
-    var m = +k.slice(0, 4) * 12 + (+k.slice(5, 7) - 1);
-    earliestP = Math.min(earliestP, m); lastP = Math.max(lastP, m);
-  });
-  lastM = Math.max(lastM, thisM, lastP);
-  var firstM = Math.min(earliestM, thisM, earliestP);
-  var cur = thisM, selected = null, trace = null;
+  // Month chooser and prev/next only see months that have a monthly calendar poster image
+  // (posters/YYYY-MM.jpg in posters.json). New monthly images appear automatically; list rows
+  // below still show every upcoming night (Jan/Feb etc) from the nights data.
+  var posterMonths = Object.keys(posters).map(function (k) {
+    var mm = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(k);
+    return mm ? +mm[1] * 12 + (+mm[2] - 1) : null;
+  }).filter(function (m) { return m !== null; }).sort(function (a, b) { return a - b; });
+  // With no monthly posters there is no month navigation at all: chooser empty, prev/next disabled,
+  // month hashes rejected; the page falls back to the current month's plain grid only.
+  var firstM = posterMonths.length ? posterMonths[0] : thisM;
+  lastM = posterMonths.length ? posterMonths[posterMonths.length - 1] : thisM;
+  var cur = posterMonths.length ? (posterMonths.indexOf(thisM) >= 0 ? thisM : posterMonths[posterMonths.length - 1]) : thisM;
+  var selected = null, trace = null;
 
   function openMonthPicker() {
     var grid = document.getElementById("grid"), old = grid.querySelector(".mpicker");
@@ -1005,15 +1010,14 @@ SCRIPT = r"""
     close.addEventListener("click", shut);
     head.appendChild(close); panel.appendChild(head);
     var list = el("div", "mpicker-grid");
-    for (var m = firstM; m <= lastM; m++) {
+    var pickMonths = posterMonths;
+    pickMonths.forEach(function (m) {
       var mb = el("button", "mpbtn" + (m === cur ? " on" : ""), NAMES[((m % 12) + 12) % 12].slice(0, 3) + " " + Math.floor(m / 12));
       mb.title = NAMES[((m % 12) + 12) % 12] + " " + Math.floor(m / 12);
       mb.type = "button";
-      (function (mm, button) {
-        button.onclick = function () { cur = mm; selected = null; shut(); render(); };
-      })(m, mb);
+      mb.onclick = function () { cur = m; selected = null; shut(); render(); };
       list.appendChild(mb);
-    }
+    });
     panel.appendChild(list);
     panel.addEventListener("click", function (e) { e.stopPropagation(); });
     document.addEventListener("keydown", esc);
@@ -1030,9 +1034,19 @@ SCRIPT = r"""
     prev.type = next.type = "button";
     prev.setAttribute("aria-label", "Last month"); prev.title = "Last month";
     next.setAttribute("aria-label", "Next month"); next.title = "Next month";
-    prev.disabled = cur <= firstM; next.disabled = cur >= lastM;
-    prev.onclick = function () { cur--; selected = null; render(); };
-    next.onclick = function () { cur++; selected = null; render(); };
+    var curIdx = posterMonths.indexOf(cur);
+    prev.disabled = posterMonths.length ? curIdx <= 0 : true;
+    next.disabled = posterMonths.length ? (curIdx < 0 || curIdx >= posterMonths.length - 1) : true;
+    prev.onclick = function () {
+      if (!posterMonths.length) return;
+      var i = posterMonths.indexOf(cur); if (i > 0) cur = posterMonths[i - 1];
+      selected = null; render();
+    };
+    next.onclick = function () {
+      if (!posterMonths.length) return;
+      var i = posterMonths.indexOf(cur); if (i >= 0 && i < posterMonths.length - 1) cur = posterMonths[i + 1];
+      selected = null; render();
+    };
     nav.appendChild(prev);
     if (!P) {
       var mname = el("button", "monthname", NAMES[mo] + " " + y);
@@ -1040,7 +1054,7 @@ SCRIPT = r"""
       mname.onclick = function () { openMonthPicker(); };
       nav.appendChild(mname);
     }
-    if (cur !== thisM || !P) nav.appendChild(next);
+    if (posterMonths.length && !next.disabled) nav.appendChild(next);
     grid.appendChild(nav);
     grid.classList.toggle("poster", !!P);
     trace = null;
@@ -1325,16 +1339,16 @@ SCRIPT = r"""
     var title = el("h3", "title", n.title || "");
     title.title = n.title || "";
     info.appendChild(title);
-    if (n.sold_out) info.appendChild(el("span", "tag soldout", "SOLD OUT"));
     var act = el("div", "act");
     if (!past) {
       var pt = priceText(n);
-      if (pt) act.appendChild(el("span", "price", pt));
-      if (n.ticket_url) {
-        var a = el("a", "btn tix", "TICKETS");
-        a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener";
-        act.appendChild(a);
-      }
+      if (pt) act.appendChild(el("span", "chip price", pt));
+    }
+    if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"));
+    if (!past && n.ticket_url) {
+      var a = el("a", "chip btn tix", "TICKETS");
+      a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener";
+      act.appendChild(a);
     }
     info.appendChild(act);
     li.appendChild(info);
@@ -1442,7 +1456,8 @@ SCRIPT = r"""
     var m = /^#?(\d{4}|\d{2})-(\d{1,2})-(\d{1,2})$/.exec(h || "");
     if (!m) return false;
     var y = m[1].length === 2 ? 2000 + +m[1] : +m[1], mo = +m[2] - 1, d = +m[3], mi = y * 12 + mo;
-    if (mo < 0 || mo > 11 || d < 1 || d > 31 || mi < firstM || mi > lastM) return false;
+    if (mo < 0 || mo > 11 || d < 1 || d > 31) return false;
+    if (!posterMonths.length || posterMonths.indexOf(mi) < 0) return false;
     cur = mi; selected = y + "-" + pad(mo + 1) + "-" + pad(d); reveal = true;
     render();
     var c = document.querySelector('#grid .cell[data-day="' + selected + '"], #grid .hit[data-day="' + selected + '"]');
