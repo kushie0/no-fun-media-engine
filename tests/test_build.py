@@ -135,7 +135,12 @@ class Build(unittest.TestCase):
         self.assertIn(".night .flyer { display:block; position:relative; width:var(--pw, 160px); max-width:100%;", page)
         self.assertIn("position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain;", page)
         self.assertIn(".night .info { min-width:0; padding-right:24px;", page)
-        self.assertIn("-webkit-line-clamp:4", page)
+        title_start = page.index(".night .info .title")
+        title_block = page[title_start:page.index("}", title_start) + 1]
+        self.assertIn(".night .info .title { margin:0; font-size:15px; line-height:1.25; font-weight:500; text-align:left;", title_block)
+        self.assertIn("overflow-wrap:anywhere; }", title_block)
+        for bad in ("line-clamp", "max-height", "text-overflow", "ellipsis", "overflow:hidden"):
+            self.assertNotIn(bad, title_block)
         self.assertIn(".list { display:flex; flex-direction:column; align-items:flex-start; gap:12px; margin-top:12px; }", page)
         self.assertIn(".daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px;", page)
         self.assertIn("padding:8px", page)

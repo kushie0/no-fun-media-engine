@@ -804,7 +804,7 @@ ol { list-style:none; margin:0; padding:0; }
 .night .date { font-size:12px; line-height:1.2; color:var(--dim); max-width:100%;
   overflow-wrap:anywhere; }
 .night .info .title { margin:0; font-size:15px; line-height:1.25; font-weight:500; text-align:left;
-  overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+  overflow-wrap:anywhere; }
 /* one chip row: price, SOLD OUT, TICKETS — same height/padding feel; chips never wrap internally,
    the row wraps between chips (TICKETS drops to the next line when it does not fit). */
 .night .act { display:flex; flex-wrap:wrap; align-items:center; gap:4px; min-height:0; max-width:100%; }
