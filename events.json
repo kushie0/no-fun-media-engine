@@ -1,27 +1,9 @@
 {
- "digest": "f254307da8b2b5dd",
- "look": "27ff6f0c32e7",
- "generated": "2026-12-16T13:52:10.156616-05:00",
+ "digest": "550404fac9ffcbb2",
+ "look": "c889b1ba2d30",
+ "generated": "2026-12-17T14:08:12.890893-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
-  {
-   "uid": "6a7ced4273cd363459e1bc58@nofuntroy.com",
-   "title": "BYO Vinyl Night + All Day Happy Hour",
-   "start": "2026-11-16T18:00:00.482000-05:00",
-   "end": "2026-11-16T23:00:00.482000-05:00",
-   "page_url": "https://www.nofuntroy.com/events/6cr6amp46fce5hbpclxxtha94thdty",
-   "ticket_url": null,
-   "label": "FREE",
-   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1786572144471-UY0UCQIH8GWW1XMR8WQY/BYOVplus.png.webp",
-   "poster": null,
-   "big": false,
-   "price": null,
-   "doors": null,
-   "age": null,
-   "about": null,
-   "sold_out": false,
-   "prices": []
-  },
   {
    "uid": "6a7cefca2b5d4c6c59ab3ee7@nofuntroy.com",
    "title": "VCR Vortex - VHS Night: Slacker (1990) / Waking Life (2001)",
@@ -546,11 +528,11 @@
   },
   {
    "uid": "6a9ee1155b7cee5fad069d01@nofuntroy.com",
-   "title": "Lydia Lunch - Murderous Again",
+   "title": "Lydia Lunch : Murderous Again w/ Tim Dahl + Matt Nelson / Melting Regular",
    "start": "2026-12-16T19:00:00-05:00",
-   "end": "2026-12-16T19:00:00-05:00",
+   "end": "2026-12-16T23:00:00-05:00",
    "page_url": "https://www.nofuntroy.com/events/lydia-lunch-murderous-again-w-tim-dahl-matt-nelson-melting-regular",
-   "ticket_url": "https://www.eventbrite.com/e/lydia-lunch-murderous-again-tickets-2000033814980",
+   "ticket_url": "https://www.eventbrite.com/e/lydia-lunch-murderous-again-tickets-2000033814980?aff=oddtdtcreator",
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1788894196534-1B2R5YF70PP5RGP3WXR4/lydia1216.png",
    "poster": "posters/2026-12-16_lydia-lunch-murderous-again-w-tim-dahl-matt-nelson-melting-regular.jpg?v=6eaff0f9",
@@ -825,6 +807,26 @@
    "prices": []
   },
   {
+   "uid": "6b2426f5409943637b36cf5d@nofuntroy.com",
+   "title": "Bimbo Nite Rave: Bimbo Birthday Party (Ages 21+ w/Valid ID)",
+   "start": "2027-01-09T20:00:00-05:00",
+   "end": "2027-01-09T20:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/bimbo-nite-rave-bimbo-birthday-party-ages-21-wvalid-id",
+   "ticket_url": "https://www.eventbrite.com/e/bimbo-nite-rave-bimbo-birthday-party-ages-21-wvalid-id-tickets-2007033396918",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797531440577-W38J9712ZC0YXKUNJW7M/https%253A%252F%252Fcdn-4.webp",
+   "poster": null,
+   "big": false,
+   "price": 11.03,
+   "doors": null,
+   "age": null,
+   "about": "Byrdhouse Records presents Bimbo Nite Rave: Bimbo Birthday Party on Saturday January 9th at No Fun in Troy, NY! Doors/Start: 8PM. Ages 21+.",
+   "sold_out": false,
+   "prices": [
+    11.03
+   ]
+  },
+  {
    "uid": "6b1d9f945ce5047834e3f25c@nofuntroy.com",
    "title": "BYO Vinyl Night + Super Crafting Party + All Day Happy Hour",
    "start": "2027-01-11T20:00:00.631000-05:00",
@@ -877,6 +879,26 @@
    "about": null,
    "sold_out": false,
    "prices": []
+  },
+  {
+   "uid": "6b24275618b5c13a669d027a@nofuntroy.com",
+   "title": "Cheesy Snacks/ Saucer/ Hunter",
+   "start": "2027-01-14T19:00:00-05:00",
+   "end": "2027-01-14T19:00:00-05:00",
+   "page_url": "https://www.nofuntroy.com/events/cheesy-snacks-saucer-hunter",
+   "ticket_url": "https://www.eventbrite.com/e/cheesy-snacks-saucer-hunter-tickets-2007032878367",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797531537079-PL9UTHA2NUW28IC1LOWV/https%253A%252F%252Fcdn-5.webp",
+   "poster": null,
+   "big": false,
+   "price": 12.05,
+   "doors": null,
+   "age": null,
+   "about": "Byrdhouse Records presents Cheesy Snacks, Hunter, and Saucer on Thursday January 14th at No Fun in Troy, NY! Doors-7PM, Music-8PM.",
+   "sold_out": false,
+   "prices": [
+    12.05
+   ]
   },
   {
    "uid": "6b135a9cca6ff66fd0118193@nofuntroy.com",
@@ -1166,9 +1188,9 @@
    "uid": "6b1da151ba82db6238d3e51c@nofuntroy.com",
    "title": "Saetia / Easy Blame / Burial Dance / Daisy Chain",
    "start": "2027-02-06T19:00:00-05:00",
-   "end": "2027-02-06T19:00:00-05:00",
+   "end": "2027-02-06T23:00:00-05:00",
    "page_url": "https://www.nofuntroy.com/events/saetia-easy-blame-burial-dance-daisy-chain",
-   "ticket_url": "https://www.eventbrite.com/e/saetia-easy-blame-burial-dance-daisy-chain-tickets-2005646903880",
+   "ticket_url": "https://www.eventbrite.com/e/saetia-easy-blame-burial-dance-daisy-chain-tickets-2005646903880?aff=ebdsoporgprofile",
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797103989000-LFD5QBR6VF4QZT3FYP9M/https%253A%252F%252Fcdn-1.webp",
    "poster": "posters/2027-02-06_saetia-easy-blame-burial-dance-daisy-chain.jpg?v=f676cf49",
@@ -1401,6 +1423,26 @@
    "about": null,
    "sold_out": false,
    "prices": []
+  },
+  {
+   "uid": "6b2427bf0e3029252e10fa5b@nofuntroy.com",
+   "title": "United By Fate: Cheap Heat / Liberty & Justice / Taker / Killing Dream / Sharp End",
+   "start": "2027-03-15T19:00:00-04:00",
+   "end": "2027-03-15T23:00:00-04:00",
+   "page_url": "https://www.nofuntroy.com/events/united-by-fate-cheap-heat-liberty-justice-taker-killing-dream-sharp-end",
+   "ticket_url": "https://www.eventbrite.com/e/crisis-isolation-presents-united-by-fate-tickets-2006925840213?aff=ebdsoporgprofile",
+   "label": null,
+   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797531727435-6LJYHO47NL8SUUIMIA4D/https%253A%252F%252Fcdn-6.webp",
+   "poster": null,
+   "big": false,
+   "price": 13.08,
+   "doors": null,
+   "age": null,
+   "about": "Cheap Heat, Liberty & Justice (TX), Taker (Buffalo), Killing Dream, Sharp End - Oi, Punk, Rock n Roll for everyone",
+   "sold_out": false,
+   "prices": [
+    13.08
+   ]
   },
   {
    "uid": "6b05f04399f8ee6738308db5@nofuntroy.com",
