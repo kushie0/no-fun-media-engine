@@ -54,7 +54,6 @@ TZ = ZoneInfo("America/New_York")
 CAL_NAME = "No Fun shows"
 LOCATION = "No Fun, Troy, NY"
 ROOT = Path(__file__).resolve().parent
-SHOW_PRICES = False  # one-line flag: True brings ticket prices back into the shared card (currently off)
 CARD_WIDTH_PX = 340
 POSTER_COLUMN_PX = 152
 
@@ -458,62 +457,6 @@ def build_ics(nights: list[Night], stamp: datetime) -> str:
 # ---------------------------------------------------------------- html
 
 
-def _fmt_time(d: datetime) -> str:
-    return d.strftime("%-I:%M %p").replace(":00 ", " ")
-
-
-def _when(n: Night) -> str:
-    """The card's time: the start only ("7 PM"); a closure that runs over days keeps its date range."""
-    s, e = datetime.fromisoformat(n.start), datetime.fromisoformat(n.end)
-    if s.date() == e.date():
-        return _fmt_time(s)
-    return f"{s.strftime('%b %-d')} to {e.strftime('%b %-d')}"
-
-
-def _thumb(url: str | None) -> str | None:
-    # Squarespace's CDN serves smaller copies with ?format=<width>w
-    return f"{url}?format=500w" if url else None
-
-
-def price_text(n: "Night") -> str | None:
-    """One price line for the card and the day popup: Eventbrite's prices ("$18 / $23"), else the shows
-    page's label, else the highest known price."""
-    if n.prices:
-        return " / ".join(money(p) for p in n.prices)
-    if n.label:
-        return n.label
-    return f"${n.price}" if n.price else None
-
-
-def flyer_px(n: "Night") -> int:
-    """List flyer size by ticket price: 84px up to $9, then 12px more per $5, up to 140px."""
-    p = max(n.prices) if n.prices else (n.price or 0)
-    return int(min(140, 84 + 12 * max(0, (p - 5) // 5)))
-
-
-def night_card(n: "Night", s: datetime, img: str) -> str:
-    """The one card markup for an upcoming night: the list row and the day popup use it as-is."""
-    esc = html.escape
-    tag = price_text(n)
-    facts = " · ".join(x for x in (n.doors, n.age) if x)
-    extra = (f'<p class="facts">{esc(facts)}</p>' if facts else "") \
-        + ('<span class="tag soldout">SOLD OUT</span>' if n.sold_out else "") \
-        + (f'<p class="about">{esc(n.about)}</p>' if n.about else "")
-    tix = (f'<a class="btn tix" href="{esc(n.ticket_url)}" target="_blank" rel="noopener">TICKETS</a>'
-           if n.ticket_url else "")
-    return (
-        f'<li class="night" style="--fs:{flyer_px(n)}px" data-day="{s.strftime("%Y-%m-%d")}" data-uid="{esc(n.uid)}" data-end="{esc(n.end)}">'
-        f'<div class="date"><span class="dow">{s.strftime("%a")}</span>'
-        f'<span class="dom">{s.day}</span><span class="mon">{s.strftime("%b")}</span></div>'
-        f'<span class="flyer">{img}</span>'
-        f'<div class="info"><h3>{esc(n.title)}</h3>'
-        f'<p class="when">{esc(_when(n))}</p>'
-        + (f'<span class="tag">{esc(tag)}</span>' if tag else "")
-        + extra
-        + f'</div><div class="act">{tix}</div></li>'
-    )
-
-
 def build_html(nights: list[Night], site_url: str, stamp: datetime,
                posters: dict | None = None) -> str:
     esc = html.escape
@@ -529,7 +472,6 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
         ics=esc(ics_url),
         data=data,
         posters=_json_for_script(posters or {}),
-        show_prices="true" if SHOW_PRICES else "false",
         style=STYLE,
         script=SCRIPT,
     )
@@ -818,7 +760,6 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 <script id="data" type="application/json">{data}</script>
 <script id="posters" type="application/json">{posters}</script>
-<script>var SHOW_PRICES = {show_prices};</script>
 <script>
 {script}
 </script>
@@ -858,12 +799,13 @@ ol { list-style:none; margin:0; padding:0; }
 .night .flyer img { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain; display:block; background:none; }
 .night .info { min-width:0; padding-right:32px; display:flex; flex-direction:column; align-items:flex-start;
   gap:5px; text-align:left; }
-.night .date { font-size:12px; line-height:1.2; color:var(--dim); letter-spacing:.04em;
-  text-transform:uppercase; white-space:nowrap; }
+.night .date { font-size:12px; line-height:1.2; color:var(--dim); max-width:100%;
+  overflow-wrap:anywhere; }
 .night .info .title { margin:0; font-size:15px; line-height:1.25; font-weight:500; text-align:left;
   overflow-wrap:anywhere; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
-.night .info .price { font-size:13px; color:var(--dim); }
-.night .act { display:flex; align-items:center; min-height:0; }
+.night .info .price { font-size:13px; color:var(--fg); font-weight:500; max-width:100%;
+  overflow-wrap:anywhere; }
+.night .act { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; min-height:0; max-width:100%; }
 .night .act:empty { display:none; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em;
@@ -1331,13 +1273,15 @@ SCRIPT = r"""
     if (n.prices && n.prices.length) return n.prices.map(function (p) {
       return "$" + (Math.round(p * 100) / 100).toFixed(2).replace(/\.00$/, "");
     }).join(" / ");
-    if (n.label) return n.label;
+    // price-like labels ($10, FREE, From $18); skip non-price labels like "???" or SOLD OUT
+    if (n.label && (/\$|free/i.test(n.label))) return n.label;
     return typeof n.price === "number" && n.price ? "$" + n.price : "";
   }
 
   // Shared horizontal show card: rows below the calendar and the day popup use this exact
   // component/CSS. Fixed poster column left with its real aspect ratio; right column top-aligned:
-  // compact date, clamped title (full title in title/alt), SOLD OUT badge, optional TICKETS.
+  // compact date (+ start time for upcoming), clamped title (full title in title/alt),
+  // SOLD OUT badge, optional price + TICKETS for upcoming only (past cards omit both).
   function makeCard(n) {
     var li = el("li", "night");
     li.dataset.day = n.start.slice(0, 10);
@@ -1370,20 +1314,21 @@ SCRIPT = r"""
     li.appendChild(fl);
     var d = day0(n.start);
     var info = el("div", "info");
-    info.appendChild(el("div", "date", DOW[d.getDay()] + ", " + NAMES[d.getMonth()].slice(0, 3) + " " + d.getDate()));
+    info.appendChild(el("div", "date", DOW[d.getDay()] + ", " + NAMES[d.getMonth()].slice(0, 3) + " " + d.getDate() +
+      (past ? "" : " · " + clock(n.start))));
     var title = el("h3", "title", n.title || "");
     title.title = n.title || "";
     info.appendChild(title);
     if (n.sold_out) info.appendChild(el("span", "tag soldout", "SOLD OUT"));
-    if (SHOW_PRICES) {
-      var pt = priceText(n);
-      if (pt) info.appendChild(el("span", "price", pt));
-    }
     var act = el("div", "act");
-    if (!past && n.ticket_url) {
-      var a = el("a", "btn tix", "TICKETS");
-      a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener";
-      act.appendChild(a);
+    if (!past) {
+      var pt = priceText(n);
+      if (pt) act.appendChild(el("span", "price", pt));
+      if (n.ticket_url) {
+        var a = el("a", "btn tix", "TICKETS");
+        a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener";
+        act.appendChild(a);
+      }
     }
     info.appendChild(act);
     li.appendChild(info);
@@ -1552,8 +1497,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
         add_eventbrite_details(nights, previous, now)
     fill_image_sizes(nights, out, fetch_remote=fetch_images, previous=previous)
     new = digest(nights)
-    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + str(SHOW_PRICES) +
-                           json.dumps(posters, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
+    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
     if not force and old_file.exists():
         try:

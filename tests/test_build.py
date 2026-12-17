@@ -82,11 +82,11 @@ class Build(unittest.TestCase):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
         assert '.btn.tix' in page
         assert 'b.textContent = "Details"' not in build.SCRIPT
-        # real-ratio reserved box, contain image; prices code path exists but flag is off
+        # real-ratio reserved box, contain image; upcoming time/price path, no global flag
         assert 'object-fit:contain' in page
         assert 'aspect-ratio:var(--ar, 4/5)' in page
-        assert 'var SHOW_PRICES = false;' in page
-        assert 'if (SHOW_PRICES)' in build.SCRIPT and 'function priceText(n)' in build.SCRIPT
+        assert 'SHOW_PRICES' not in page
+        assert 'if (!past) {' in build.SCRIPT and 'function priceText(n)' in build.SCRIPT
 
     def test_rows_and_popup_share_poster_card_with_stable_box(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
@@ -104,15 +104,17 @@ class Build(unittest.TestCase):
         self.assertIn('li.style.setProperty("--ar", dims[0] + " / " + dims[1]);', segment)
         self.assertIn("dimsChain.push([n.image_w, n.image_h]);", segment)
         self.assertIn("pic.onerror = function () { at++; if (at < chain.length) { pic.src = chain[at]; setAr(dimsChain[at]); } };", segment)
-        self.assertIn('info.appendChild(el("div", "date", DOW[d.getDay()] + ", " + NAMES[d.getMonth()].slice(0, 3) + " " + d.getDate()));', segment)
+        self.assertIn('info.appendChild(el("div", "date", DOW[d.getDay()] + ", " + NAMES[d.getMonth()].slice(0, 3) + " " + d.getDate() +', segment)
+        self.assertIn('(past ? "" : " · " + clock(n.start))', segment)
         self.assertIn('var title = el("h3", "title", n.title || "");', segment)
         self.assertIn('title.title = n.title || "";', segment)
         self.assertIn('if (n.sold_out) info.appendChild(el("span", "tag soldout", "SOLD OUT"))', segment)
-        self.assertIn("if (SHOW_PRICES)", segment)
-        self.assertIn("priceText(n)", segment)
-        self.assertIn('a = el("a", "btn tix", "TICKETS")', segment)
-        self.assertIn("if (!past && n.ticket_url)", segment)
-        for gone in ('dayhead', ".when", "Past show", '"meta"'):
+        self.assertIn("if (!past) {", segment)
+        self.assertIn("var pt = priceText(n);", segment)
+        self.assertIn('if (pt) act.appendChild(el("span", "price", pt));', segment)
+        self.assertIn('var a = el("a", "btn tix", "TICKETS")', segment)
+        self.assertIn("if (n.ticket_url)", segment)
+        for gone in ('dayhead', ".when", "Past show", '"meta"', "SHOW_PRICES", "if (!past && n.ticket_url)"):
             self.assertNotIn(gone, segment)
         self.assertNotIn("dayhead", build.SCRIPT)
         # identical horizontal CSS everywhere: fixed 152px poster column, real-ratio box, 4-line clamp
@@ -128,9 +130,13 @@ class Build(unittest.TestCase):
         self.assertIn("width:min(360px, calc(100% - 16px))", page)
         self.assertIn(".daylist.pop .x { position:absolute; top:4px; right:4px;", page)
         self.assertIn(".btn.tix { background:var(--fg); color:var(--bg);", page)
-        # price flag off; one-line path remains
-        self.assertIn("var SHOW_PRICES = false;", page)
-        self.assertIn(".night .info .price", page)
+        # upcoming time/price in shared card; no global flag
+        self.assertNotIn("SHOW_PRICES", page)
+        self.assertIn(".night .info .price { font-size:13px; color:var(--fg); font-weight:500;", page)
+        self.assertIn(".night .act { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px;", page)
+        date_css = page[page.index(".night .date"):page.index(".night .date") + 220]
+        self.assertNotIn("text-overflow:ellipsis", date_css)
+        self.assertNotIn("text-transform:uppercase", page[page.index(".night .date"):page.index(".night .date")+220])
         # past-show path kept: calendar cell past class, data-end and was marker remain
         self.assertIn("li.dataset.end = n.end;", build.SCRIPT)
         self.assertIn("li.classList.add(\"was\")", build.SCRIPT)
@@ -155,9 +161,10 @@ class Build(unittest.TestCase):
         # red day/month outlines pulse; the selected printed event box draws at 110% (owner, 12-16)
         assert '@keyframes vcr-pulse' in page and '.hit.today' in page
         assert 'pct = 110' in page and 'pct = 100' not in page
-        # prices off by default, code path ready behind SHOW_PRICES
-        assert 'var SHOW_PRICES = false;' in page and 'if (SHOW_PRICES)' in page
+        # start time and price are in the shared card for upcoming shows only; no global flag
+        assert 'SHOW_PRICES' not in page
         assert 'function priceText(n)' in page and '.night .info .price' in page
+        assert '(past ? "" : " · " + clock(n.start))' in page and 'if (!past) {' in page
         assert '.daylist.pop .price' not in page and 'monthprice' not in page
 
     def test_image_sizes_recorded_and_emitted_for_real_aspect_box(self):
@@ -193,13 +200,7 @@ class Build(unittest.TestCase):
             self.assertIn('"poster_w": 321, "poster_h": 654', page)
             self.assertIn('"image_w": 900, "image_h": 600', page)
             self.assertIn('"image_w": 777, "image_h": 555', page)
-            old_flag = build.SHOW_PRICES
-            try:
-                build.SHOW_PRICES = True
-                self.assertIn("var SHOW_PRICES = true;", build.build_html([n1], build.SITE_URL, NOW))
-            finally:
-                build.SHOW_PRICES = old_flag
-            self.assertIn("var SHOW_PRICES = false;", build.build_html([n1], build.SITE_URL, NOW))
+            self.assertNotIn("SHOW_PRICES", build.build_html([n1], build.SITE_URL, NOW))
 
     def test_past_month_posters_and_extra_dec20_night(self):
         # Oct/Nov/Dec poster images are present in the branch posters.json with valid grids.
@@ -249,17 +250,16 @@ class Build(unittest.TestCase):
         self.assertIsNone(got["age"])
         self.assertIsNone(build.eventbrite_fields([1]))
 
-    def test_card_has_no_lineup_expander_and_shows_facts(self):
-        n = build.Night(uid="x@t", title="A / B / C", start="2027-02-07T20:00:00-05:00",
-                        end="2027-02-07T23:00:00-05:00", page_url="https://www.nofuntroy.com/events/x",
-                        ticket_url=None, label=None, image=None, doors="Doors 3 PM", age="21+",
-                        about="Short", sold_out=True)
-        card = build.night_card(n, datetime.fromisoformat(n.start), '<span class="noimg">A</span>')
-        self.assertNotIn("Lineup", card)
-        self.assertNotIn("<details", card)
-        self.assertIn("Doors 3 PM · 21+", card)
-        self.assertIn("SOLD OUT", card)
-        self.assertNotIn('class="btn', card)          # no Eventbrite link, so no button
+    def test_only_one_shared_card_builder_is_used(self):
+        # rows and day popup both append makeCard; no other card/night builder exists
+        self.assertEqual(build.SCRIPT.count("function makeCard("), 1)
+        self.assertFalse(hasattr(build, "night_card"))
+        self.assertFalse(hasattr(build, "price_text"))
+        self.assertFalse(hasattr(build, "flyer_px"))
+        self.assertIn("box.appendChild(makeCard(n))", build.SCRIPT)
+        self.assertIn("ol.appendChild(makeCard(n))", build.SCRIPT)
+        for gone in ("Lineup", "<details", "Doors 3 PM", "Eventbrite"):
+            self.assertNotIn(gone, build.SCRIPT[build.SCRIPT.index("function makeCard("):build.SCRIPT.index("function renderList()")])
 
     def test_day_links_open_the_calendar_on_that_day(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
@@ -274,27 +274,13 @@ class Build(unittest.TestCase):
         self.assertEqual(build.offer_prices(ctx), [18.73])
         ctx = {"seo": {"offersSchema": [{"lowPrice": "18", "highPrice": "23"}]}}
         self.assertEqual(build.offer_prices(ctx), [18, 23])
-        n = build.Night(uid="p@t", title="Show", start="2027-02-07T19:00:00-05:00", end="2027-02-07T23:00:00-05:00",
-                        page_url="u", ticket_url="https://www.eventbrite.com/e/x", label="FREE", image=None,
-                        prices=[18, 23])
-        self.assertEqual(build.price_text(n), "$18 / $23")
-        n.prices = [18.73]
-        self.assertEqual(build.price_text(n), "$18.73")
-        n.prices = [18, 23]
-        card = build.night_card(n, datetime.fromisoformat(n.start), "<i></i>")
-        self.assertIn("7 PM</p>", card)                 # start time only
-        self.assertNotIn("11 PM", card)
-        self.assertNotIn("Eventbrite", card)
-        self.assertNotIn("Door", card)
-        self.assertIn("$18 / $23", card)
-        self.assertNotIn("FREE", card)                  # Eventbrite's prices replace the label
-        one = build.Night(uid="q@t", title="Show", start=n.start, end=n.end, page_url="u", ticket_url=None,
-                          label=None, image=None, prices=[19])
-        self.assertEqual(build.price_text(one), "$19")
-        self.assertEqual(build.flyer_px(build.Night(uid="r", title="t", start=n.start, end=n.end, page_url="u",
-                                                  ticket_url=None, label=None, image=None, prices=[9])), 84)
-        self.assertEqual(build.flyer_px(build.Night(uid="r", title="t", start=n.start, end=n.end, page_url="u",
-                                                  ticket_url=None, label=None, image=None, prices=[30])), 140)
+        # JS priceText mirrors the old price_text rules: prices, then label, then known price
+        script = build.SCRIPT
+        self.assertIn("if (n.prices && n.prices.length) return n.prices.map(function (p) {", script)
+        self.assertIn('replace(/\\.00$/, "")', script)
+        self.assertIn("if (n.label && (/\\$|free/i.test(n.label))) return n.label;", script)
+        self.assertIn("// price-like labels ($10, FREE, From $18); skip non-price labels", script)
+        self.assertIn('return typeof n.price === "number" && n.price ? "$" + n.price : "";', script)
         self.assertTrue(build.same_words("Lydia Lunch: Murderous Again!", "lydia lunch murderous again"))
         self.assertTrue(build.same_words("Rare DM + Architrave", "Rare DM and Architrave"))
         self.assertTrue(build.same_words("Show w/ Band", "Show with Band."))
@@ -309,7 +295,7 @@ class Build(unittest.TestCase):
         build.apply_eventbrite(n, {"start": "2026-12-20T19:00:00", "prices": [22.57]})
         self.assertEqual(n.start, "2026-12-20T19:00:00-05:00")
         self.assertEqual(n.end, "2026-12-20T22:00:00-05:00")   # listing's three hours kept
-        self.assertEqual(build.price_text(n), "$22.57")
+        self.assertEqual(n.prices, [22.57])
         # a listing on another day never moves the show
         m = build.Night(uid="u@t", title="Show", start="2026-12-20T20:00:00-05:00",
                         end="2026-12-20T23:00:00-05:00", page_url="u", ticket_url="x", label=None, image=None)
@@ -367,20 +353,26 @@ class Build(unittest.TestCase):
             self.assertFalse(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
             self.assertTrue((out / "calendar.ics").exists())
 
-    def test_price_flag_changes_look_and_triggers_rebuild(self):
-        with tempfile.TemporaryDirectory() as d:
-            out = Path(d)
-            old = build.SHOW_PRICES
-            try:
-                build.SHOW_PRICES = False
-                self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
-                self.assertFalse(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
-                build.SHOW_PRICES = True
-                self.assertTrue(build.write_site(self.nights, out, build.SITE_URL, False, NOW))
-                self.assertIn("var SHOW_PRICES = true;", (out / "index.html").read_text("utf-8"))
-            finally:
-                build.SHOW_PRICES = old
-
+    def test_upcoming_time_price_and_past_omits_in_one_shared_card(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        self.assertNotIn("SHOW_PRICES", page)
+        start = build.SCRIPT.index("function makeCard(")
+        end = build.SCRIPT.index("function renderList()", start)
+        segment = build.SCRIPT[start:end]
+        # date line gets a start time only for upcoming shows
+        self.assertIn('(past ? "" : " · " + clock(n.start))', segment)
+        # price and TICKETS live in the action row only when !past
+        self.assertIn("if (!past) {", segment)
+        self.assertIn("var pt = priceText(n);", segment)
+        self.assertIn('if (pt) act.appendChild(el("span", "price", pt));', segment)
+        self.assertIn("if (n.ticket_url)", segment)
+        # past cards get no time, no price, no ticket, no Past label
+        self.assertIn("if (past) li.classList.add(\"was\");", segment)
+        self.assertNotIn("Past show", segment)
+        # only the one shared builder exists in the page script
+        self.assertEqual(build.SCRIPT.count("function makeCard("), 1)
+        self.assertFalse(hasattr(build, "night_card"))
+        self.assertFalse(hasattr(build, "price_text"))
     def test_poster_month_is_embedded_and_bad_entries_skipped(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
