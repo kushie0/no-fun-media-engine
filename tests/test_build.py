@@ -46,11 +46,11 @@ class Build(unittest.TestCase):
         self.assertIn('href="webcal://example.github.io/cal/calendar.ics"', page)
         self.assertIn("nofun-cal-height", page)
         self.assertNotIn("<script>alert", page)
-        # calendar image + Add-to-calendar row only; no upcoming-shows list below it
+        # calendar image + Add-to-calendar row + list of upcoming cards, with no list heading/footer
         self.assertIn('id="grid"', page)
         self.assertIn("Add to your calendar", page)
+        self.assertIn('<ol class="list" id="list"></ol>', page)
         self.assertNotIn("All upcoming shows", page)
-        self.assertNotIn('class="list"', page)
         self.assertNotIn('class="listhead"', page)
         self.assertNotIn("upcoming nights", page)
 
@@ -63,9 +63,10 @@ class Build(unittest.TestCase):
         self.assertIn('nofun-cal-where', page)            # the popup asks where the screen is
         self.assertNotIn('documentElement.scrollHeight }', page)
         self.assertIn('id="grid"', page)
+        self.assertLess(page.index('id="grid"'), page.index('id="list"'))
         self.assertNotIn("All upcoming shows", page)
         for n in self.nights:
-            self.assertIn(f'"uid": "{n.uid}"', page)       # night data still feeds the day popup
+            self.assertIn(f'"uid": "{n.uid}"', page)       # night data feeds the rows and day popup
         self.assertNotIn("{style}", page)
         self.assertNotIn("{script}", page)
 
@@ -91,24 +92,36 @@ class Build(unittest.TestCase):
         assert 'aspect-ratio:4/5' in page
         assert 'function posterWidth(n)' in page and 'Math.floor((p - 5) / 5)) * 25' in page
 
-    def test_popup_is_date_and_poster_only_with_stable_box(self):
+    def test_rows_and_popup_share_poster_card_with_stable_box(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
-        # date header + poster only: no start time, no Past show label, no cost, no title/date block
-        self.assertNotIn("Past show", build.SCRIPT)
-        start = build.SCRIPT.index("// poster-only card:")
-        end = build.SCRIPT.index("box.appendChild(ol);", start)
+        # one shared card builder used by both upcoming rows and day popup
+        self.assertIn("function makeCard(n)", build.SCRIPT)
+        self.assertIn("function renderList()", build.SCRIPT)
+        self.assertIn("box.appendChild(makeCard(n))", build.SCRIPT)
+        self.assertIn("ol.appendChild(makeCard(n))", build.SCRIPT)
+        # card is date header + reserved 4:5 poster + optional TICKETS link (same in row and popup)
+        start = build.SCRIPT.index("function makeCard(")
+        end = build.SCRIPT.index("function renderList()", start)
         segment = build.SCRIPT[start:end]
-        for gone in ('class="date"', 'class="info"', ".when", "Past show", "price", "TICKETS", ".act"):
+        self.assertIn('el("h3", "dayhead"', segment)
+        self.assertIn('a = el("a", "btn tix", "TICKETS")', segment)
+        self.assertIn("if (!past && n.ticket_url)", segment)
+        for gone in ('class="date"', 'class="info"', ".when", "Past show", "price"):
             self.assertNotIn(gone, segment)
-        self.assertIn('box.appendChild(el("h3", "dayhead"', build.SCRIPT)
-        # past-show path kept: calendar cell past class, data-end and popup was marker remain
+        # rows and popup share the same CSS box/align rules
+        self.assertIn(".night .flyer", page)
+        self.assertIn("aspect-ratio:4/5", page)
+        self.assertIn("height:100%", page)
+        self.assertIn("object-fit:contain", page)
+        self.assertIn(".list { display:flex; flex-direction:column; align-items:flex-start", page)
+        self.assertIn(".daylist.pop ol { display:flex; flex-direction:column; align-items:flex-start", page)
+        # past-show path kept: calendar cell past class, data-end and was marker remain
         self.assertIn("li.dataset.end = n.end;", build.SCRIPT)
         self.assertIn("li.classList.add(\"was\")", build.SCRIPT)
         self.assertIn("Date.parse(li.dataset.end) < Date.now()", build.SCRIPT)
+        self.assertIn("if (Date.parse(n.end) < Date.now()) return;", build.SCRIPT)
         self.assertIn(".cell.past", page)
-        self.assertIn(".daylist.pop .night .flyer", page)
-        self.assertIn("aspect-ratio:4/5", page)
-        self.assertIn("height:100%", page)
+        self.assertIn(".list .night.gone", page)
 
     def test_compact_controls_picker_and_posters(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
@@ -341,7 +354,7 @@ class Build(unittest.TestCase):
             self.assertEqual(c.image, c_image)  # nobody picked: keeps the site's flyer
             page = (out / "index.html").read_text("utf-8")
             self.assertIn('posters/picked.jpg?v=', page)   # picked poster rides in the night data JSON
-            self.assertNotIn('class="list"', page)         # no list cards below the calendar
+            self.assertIn('<ol class="list" id="list"></ol>', page)  # rows are rendered from that data by makeCard
 
     def test_month_poster_from_picks(self):
         with tempfile.TemporaryDirectory() as d:

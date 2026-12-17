@@ -674,6 +674,7 @@ TEMPLATE = """<!DOCTYPE html>
     <a class="ico" href="{gcal}" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg></a>
     <button type="button" class="ico share" id="share" aria-label="Share this page" title="Share this page"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></g></svg></button>
   </div>
+  <ol class="list" id="list"></ol>
 </div>
 <script id="data" type="application/json">{data}</script>
 <script id="posters" type="application/json">{posters}</script>
@@ -708,13 +709,13 @@ a { color:inherit; }
 }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
-.night { display:grid; grid-template-columns:54px var(--fs,84px) 1fr auto; gap:14px; align-items:center;
-  padding:12px 0; border-bottom:1px solid var(--line); }
-.date { text-align:center; line-height:1.1; }
-.dow,.mon { display:block; font-size:12px; text-transform:uppercase; color:var(--dim); letter-spacing:.05em; }
-.dom { display:block; font-size:26px; }
-.flyer img, .noimg { width:var(--fs,84px); height:var(--fs,84px); object-fit:cover; display:block; background:#111; }
-/* the flyer grows with the ticket price (--fs is set on each row, see flyer_px) */
+/* shared show card: rows and day popup use the same markup/CSS: date header, poster, optional ticket link */
+.night { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:0; border:0; min-width:0; }
+.night .dayhead { margin:0; font-size:15px; color:var(--dim); font-weight:400; line-height:1.4; text-align:left; }
+.night .flyer { display:block; width:var(--fw,170px); max-width:100%; aspect-ratio:4/5; background:none; flex:0 0 auto; }
+.night .flyer img { width:100%; height:100%; max-height:none; object-fit:contain; display:block; background:none; }
+.night .act { display:flex; align-items:center; min-height:0; }
+.night .act:empty { display:none; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 h3 { font-size:17px; font-weight:500; margin:0 0 2px; }
 h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
@@ -723,6 +724,10 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   border:1px solid var(--dim); padding:1px 6px; }
 .btn { border:1px solid var(--fg); padding:8px 14px; text-decoration:none; font-size:14px; white-space:nowrap; }
 .btn:hover { background:var(--fg); color:var(--bg); }
+/* the list of upcoming shows: no heading/month labels, just the shared cards in one column */
+.list { display:flex; flex-direction:column; align-items:flex-start; gap:22px; margin-top:20px; }
+.list .night { width:100%; max-width:var(--fw, 170px); }
+.list .night.gone { display:none; }
 
 /* month grid: compact nav; poster months float the nav over the poster and use the printed month name */
 .mnav { display:flex; align-items:center; justify-content:space-between; margin:0 0 8px; min-height:0; }
@@ -784,13 +789,10 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:10px 12px 12px;
   border:2px solid var(--accent); position:absolute; left:0; top:0; width:max-content;
   max-width:min(640px, calc(100% - 16px)); box-shadow:0 6px 24px rgba(0,0,0,.6); }
-/* the popup is the date header and the poster only; reserve a 4:5 box before the image loads
-   so the popup never jumps (most flyers are 480x600; object-fit contain keeps the whole poster) */
-.daylist.pop .night { display:block; padding:0; border-bottom:0; }
-.daylist.pop .night .flyer { display:block; width:var(--fw, 170px); max-width:100%;
-  aspect-ratio:4/5; background:none; }
-.daylist.pop .night .flyer img { width:100%; height:100%; max-height:none; object-fit:contain;
-  display:block; background:none; }
+/* popup uses the same card as the rows; the close X sits clear of the date header */
+.daylist.pop .night .dayhead { margin-right:36px; }
+.daylist.pop ol { display:flex; flex-direction:column; align-items:flex-start; gap:16px; margin:0; padding:0; }
+.daylist.pop .night { width:max-content; max-width:100%; }
 /* an Eventbrite link shows as a bold TICKETS button in the popup */
 .btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
 .btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
@@ -800,15 +802,12 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
 .about { margin:4px 0 0; font-size:13px; color:var(--fg); line-height:1.4; }
 .night .act:empty { display:none; }
 .pwrap .daylist.pop.empty { display:none; }
-.pwrap .daylist.pop .night:last-child { border-bottom:0; padding-bottom:0; }
-.daylist.pop h3.dayhead { margin:0 36px 6px 0; }
 .daylist.pop .x { position:absolute; top:6px; right:6px; width:32px; height:32px; border:1px solid var(--fg);
   background:var(--bg); color:var(--fg); font-size:20px; line-height:1; cursor:pointer; padding:0; }
 
-/* past-show marker kept on popup cards for future use; the visible label is gone for now */
+/* past-show marker kept on cards for future use; the visible label is gone for now */
 .daylist .night.was { }
 .daylist .none { color:var(--dim); font-size:14px; margin:8px 0 0; }
-.daylist h3.dayhead { font-size:15px; color:var(--dim); font-weight:400; margin:16px 0 0; }
 .mpicker { position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:20;
   width:min(440px, calc(100% - 24px)); max-height:70vh; overflow:auto; background:#0b0b0b; color:var(--fg);
   border:2px solid var(--fg); border-radius:4px; padding:12px; box-shadow:0 8px 28px rgba(0,0,0,.75); }
@@ -826,13 +825,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   .wrap { padding-top:8px; }
   .pwrap { width:calc(100% + 2 * var(--pad)); margin:0 calc(-1 * var(--pad)); }
   .pwrap .daylist.pop { max-width:calc(100% - 2 * var(--pad)); }
-  .night { grid-template-columns:44px calc(var(--fs,84px) * .76) 1fr; gap:10px; }
-  .flyer img, .noimg { width:calc(var(--fs,84px) * .76); height:calc(var(--fs,84px) * .76); }
-  .act { grid-column:2 / 4; justify-self:start; }
   .btn { padding:6px 12px; }
-  .daylist.pop .night { grid-template-columns:44px 1fr; }
-  .daylist.pop .act { grid-column:2; }
-  .dom { font-size:22px; }
   /* phone month: compact grid, tap a day to see its shows below */
   .cell { min-height:52px; padding:3px; align-items:center; cursor:default; gap:2px; }
   .cell.today { outline:2px solid var(--fg); outline-offset:-2px; animation:vcr-pulse 2.8s ease-in-out infinite; }
@@ -1042,7 +1035,7 @@ SCRIPT = r"""
     monthPick.setAttribute("aria-label", "Choose month"); monthPick.title = "Choose month";
     monthPick.addEventListener("click", function (e) { e.stopPropagation(); openMonthPicker(); });
     stage.appendChild(monthPick);
-    // The day's shows sit right above or below the tapped day (place() picks the side).
+    // The day's posters sit right above or below the tapped day (place() picks the side).
     stage.appendChild(el("div", "daylist pop"));
     if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(stage);
     showDay();
@@ -1193,6 +1186,50 @@ SCRIPT = r"""
     return redraw;
   }
 
+  // Shared show card: rows below the calendar and the day popup use this exact component/CSS.
+  // date header + reserved 4:5 poster + optional TICKETS link (same links/content in both).
+  function makeCard(n) {
+    var li = el("li", "night");
+    li.dataset.day = n.start.slice(0, 10);
+    li.dataset.uid = n.uid;
+    li.dataset.end = n.end;
+    li.style.setProperty("--fw", posterWidth(n) + "px");
+    var past = Date.parse(li.dataset.end) < Date.now();
+    if (past) li.classList.add("was");
+    var d = day0(n.start);
+    li.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
+    var fl = el("span", "flyer");
+    var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
+    var chain = [];
+    if (n.poster) chain.push(n.poster);
+    if (n.image) chain.push(n.image + "?format=750w");
+    chain.push(LOGO);
+    var at = 0;
+    pic.src = chain[0];
+    pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };
+    pic.addEventListener("load", function () { place(); tell(); });
+    fl.appendChild(pic);
+    li.appendChild(fl);
+    var act = el("div", "act");
+    if (!past && n.ticket_url) {
+      var a = el("a", "btn tix", "TICKETS");
+      a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener";
+      act.appendChild(a);
+    }
+    li.appendChild(act);
+    return li;
+  }
+
+  // Rows below the calendar: upcoming shows only; no heading or month labels.
+  function renderList() {
+    var box = document.getElementById("list");
+    if (!box) return;
+    nights.forEach(function (n) {
+      if (Date.parse(n.end) < Date.now()) return;   // upcoming rows only; past cells stay tappable on the grid
+      box.appendChild(makeCard(n));
+    });
+  }
+
   // Phones: the grid is too narrow for flyers, so the chosen day's shows appear under it.
   function showDay() {
     var grid = document.getElementById("grid"), box = grid.querySelector(".daylist");
@@ -1211,32 +1248,16 @@ SCRIPT = r"""
     if (trace) trace(selected);
     if (selected) {
       var d = day0(selected);
-      box.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
       var ol = el("ol");
       (byDay[selected] || []).forEach(function (n) {
-        // poster-only card: date header above, poster only (other fields removed for now)
-        var li = el("li", "night");
-        li.dataset.end = n.end;
-        // keep the past marker class path for later; no visible label for now
-        if (Date.parse(li.dataset.end) < Date.now()) li.classList.add("was");
-        // the popup's poster order: the GTV-selected poster first, then the event-details-page image, then the No Fun logo
-        var fl = el("span", "flyer");
-        var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
-        var chain = [];
-        if (n.poster) chain.push(n.poster);
-        if (n.image) chain.push(n.image + "?format=750w");
-        chain.push(LOGO);
-        var at = 0;
-        pic.src = chain[0];
-        pic.onerror = function () { at++; if (at < chain.length) pic.src = chain[at]; };
-        pic.addEventListener("load", function () { place(); tell(); });
-        fl.appendChild(pic);
-        fl.style.setProperty("--fw", posterWidth(n) + "px");
-        li.appendChild(fl);
-        ol.appendChild(li);
+        // same shared card as the list rows, including the same date header per card
+        ol.appendChild(makeCard(n));
       });
-      box.appendChild(ol);
-      if (!ol.childNodes.length) box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
+      if (ol.childNodes.length) box.appendChild(ol);
+      else {
+        box.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
+        box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
+      }
     }
     place();
     tell();
@@ -1306,7 +1327,8 @@ SCRIPT = r"""
     if (framed && e.source === window.parent && e.data && e.data.type === "nofun-cal-goto") gotoHash(e.data.hash);
   });
 
-  // The month (poster) is always shown; tapping a day opens its poster-only popup.
+  // Rows of upcoming shows under the Add-to-calendar row; month (poster) is always shown.
+  renderList();
   if (!gotoHash(location.hash)) render();
 
   // Share: the phone's own share sheet where there is one, else copy the link.
