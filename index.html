@@ -30,24 +30,30 @@ a { color:inherit; }
 }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
-/* shared show card: rows and day popup use the same markup/CSS: date header, poster, optional ticket link */
-.night { display:flex; flex-direction:column; align-items:flex-start; gap:10px; padding:0; border:0; min-width:0; }
-.night .dayhead { margin:0; font-size:15px; color:var(--dim); font-weight:400; line-height:1.4; text-align:left; }
-.night .flyer { display:block; width:var(--fw,170px); max-width:100%; aspect-ratio:4/5; background:none; flex:0 0 auto; }
-.night .flyer img { width:100%; height:100%; max-height:none; object-fit:contain; display:block; background:none; }
+/* shared show card: rows and day popup use the same markup/CSS.
+   poster fills the reserved 4:5 box; under it one aligned row: date block left, title/badge/link right. */
+.night { display:flex; flex-direction:column; align-items:center; gap:10px; padding:0; border:0;
+  width:var(--fw, 170px); max-width:100%; min-width:0; }
+.night .flyer { display:block; position:relative; width:100%; aspect-ratio:4/5; background:none; flex:0 0 auto; }
+.night .flyer img { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain; display:block; background:none; }
+.night .meta { display:grid; grid-template-columns:44px minmax(0, 1fr); column-gap:12px; align-items:start;
+  width:100%; text-align:left; }
+.night .date { text-align:left; line-height:1.1; }
+.night .date .dow, .night .date .mon { display:block; font-size:12px; text-transform:uppercase; color:var(--dim);
+  letter-spacing:.05em; line-height:1.2; }
+.night .date .dom { display:block; font-size:26px; line-height:1.05; }
+.night .info { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:6px; text-align:left; }
+.night .info .title { margin:0; font-size:17px; line-height:1.2; font-weight:500; text-align:left; overflow-wrap:anywhere; }
 .night .act { display:flex; align-items:center; min-height:0; }
 .night .act:empty { display:none; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
-h3 { font-size:17px; font-weight:500; margin:0 0 2px; }
-h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
-.when { margin:0; color:var(--dim); font-size:14px; }
-.tag { display:inline-block; margin-top:4px; font-size:12px; font-weight:700; letter-spacing:.04em;
+.tag { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.04em;
   border:1px solid var(--dim); padding:1px 6px; }
 .btn { border:1px solid var(--fg); padding:8px 14px; text-decoration:none; font-size:14px; white-space:nowrap; }
 .btn:hover { background:var(--fg); color:var(--bg); }
 /* the list of upcoming shows: no heading/month labels, just the shared cards in one column */
-.list { display:flex; flex-direction:column; align-items:flex-start; gap:22px; margin-top:20px; }
-.list .night { width:100%; max-width:var(--fw, 170px); }
+.list { display:flex; flex-direction:column; align-items:flex-start; gap:26px; margin-top:20px; }
+.list .night { width:var(--fw, 170px); max-width:100%; }
 .list .night.gone { display:none; }
 
 /* month grid: compact nav; poster months float the nav over the poster and use the printed month name */
@@ -107,24 +113,20 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   border-color:transparent; background:transparent; animation:none; }
 .grid.poster .daylist { display:block; }
 /* the chosen day's shows float right above or below the day you tapped, in a box only as big as its text */
-.pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:10px 12px 12px;
+/* even 14px padding all round; close X sits in a flow row above the poster, clear of it */
+.pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:14px;
   border:2px solid var(--accent); position:absolute; left:0; top:0; width:max-content;
-  max-width:min(640px, calc(100% - 16px)); box-shadow:0 6px 24px rgba(0,0,0,.6); }
-/* popup uses the same card as the rows; the close X sits clear of the date header */
-.daylist.pop .night .dayhead { margin-right:36px; }
-.daylist.pop ol { display:flex; flex-direction:column; align-items:flex-start; gap:16px; margin:0; padding:0; }
-.daylist.pop .night { width:max-content; max-width:100%; }
+  max-width:min(640px, calc(100% - 16px)); box-shadow:0 6px 24px rgba(0,0,0,.6);
+  display:flex; flex-direction:column; align-items:center; }
+.daylist.pop ol { display:flex; flex-direction:column; align-items:center; gap:18px; margin:0; padding:0; width:100%; }
+.daylist.pop .night { width:var(--fw, 170px); max-width:100%; }
 /* an Eventbrite link shows as a bold TICKETS button in the popup */
 .btn.tix { background:var(--fg); color:var(--bg); font-weight:700; letter-spacing:.08em; }
 .btn.tix:hover { background:var(--accent); color:var(--fg); border-color:var(--accent); }
-/* doors and 21+ under the time; the Eventbrite summary under those (same card in the list and the popup) */
-.facts { margin:2px 0 0; font-size:13px; color:var(--dim); }
-.tag.soldout { margin-left:6px; border-color:var(--accent); color:var(--accent); }
-.about { margin:4px 0 0; font-size:13px; color:var(--fg); line-height:1.4; }
-.night .act:empty { display:none; }
+.tag.soldout { margin-left:0; border-color:var(--accent); color:var(--accent); }
 .pwrap .daylist.pop.empty { display:none; }
-.daylist.pop .x { position:absolute; top:6px; right:6px; width:32px; height:32px; border:1px solid var(--fg);
-  background:var(--bg); color:var(--fg); font-size:20px; line-height:1; cursor:pointer; padding:0; }
+.daylist.pop .x { position:static; align-self:flex-end; flex:0 0 32px; width:32px; height:32px; margin:0 0 8px 0;
+  border:1px solid var(--fg); background:var(--bg); color:var(--fg); font-size:20px; line-height:1; cursor:pointer; padding:0; }
 
 /* past-show marker kept on cards for future use; the visible label is gone for now */
 .daylist .night.was { }
@@ -523,7 +525,7 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
   }
 
   // Shared show card: rows below the calendar and the day popup use this exact component/CSS.
-  // date header + reserved 4:5 poster + optional TICKETS link (same links/content in both).
+  // poster centred in the reserved 4:5 box; under it: date block | title (+ SOLD OUT, TICKETS).
   function makeCard(n) {
     var li = el("li", "night");
     li.dataset.day = n.start.slice(0, 10);
@@ -532,8 +534,6 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
     li.style.setProperty("--fw", posterWidth(n) + "px");
     var past = Date.parse(li.dataset.end) < Date.now();
     if (past) li.classList.add("was");
-    var d = day0(n.start);
-    li.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
     var fl = el("span", "flyer");
     var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
     var chain = [];
@@ -546,13 +546,25 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
     pic.addEventListener("load", function () { place(); tell(); });
     fl.appendChild(pic);
     li.appendChild(fl);
+    var d = day0(n.start);
+    var meta = el("div", "meta");
+    var date = el("div", "date");
+    date.appendChild(el("span", "dow", DOW[d.getDay()]));
+    date.appendChild(el("span", "dom", String(d.getDate())));
+    date.appendChild(el("span", "mon", NAMES[d.getMonth()].slice(0, 3)));
+    var info = el("div", "info");
+    info.appendChild(el("h3", "title", n.title || ""));
+    if (n.sold_out) info.appendChild(el("span", "tag soldout", "SOLD OUT"));
     var act = el("div", "act");
     if (!past && n.ticket_url) {
       var a = el("a", "btn tix", "TICKETS");
       a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener";
       act.appendChild(a);
     }
-    li.appendChild(act);
+    info.appendChild(act);
+    meta.appendChild(date);
+    meta.appendChild(info);
+    li.appendChild(meta);
     return li;
   }
 
@@ -583,17 +595,13 @@ h3 a { text-decoration:none; } h3 a:hover { text-decoration:underline; }
     }
     if (trace) trace(selected);
     if (selected) {
-      var d = day0(selected);
       var ol = el("ol");
       (byDay[selected] || []).forEach(function (n) {
-        // same shared card as the list rows, including the same date header per card
+        // same shared card as the list rows
         ol.appendChild(makeCard(n));
       });
       if (ol.childNodes.length) box.appendChild(ol);
-      else {
-        box.appendChild(el("h3", "dayhead", DOW[d.getDay()] + ", " + NAMES[d.getMonth()] + " " + d.getDate()));
-        box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
-      }
+      else box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
     }
     place();
     tell();

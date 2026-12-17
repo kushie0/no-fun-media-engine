@@ -99,22 +99,32 @@ class Build(unittest.TestCase):
         self.assertIn("function renderList()", build.SCRIPT)
         self.assertIn("box.appendChild(makeCard(n))", build.SCRIPT)
         self.assertIn("ol.appendChild(makeCard(n))", build.SCRIPT)
-        # card is date header + reserved 4:5 poster + optional TICKETS link (same in row and popup)
+        # card is reserved 4:5 poster + aligned date block/title (+ SOLD OUT, TICKETS); no top date line
         start = build.SCRIPT.index("function makeCard(")
         end = build.SCRIPT.index("function renderList()", start)
         segment = build.SCRIPT[start:end]
-        self.assertIn('el("h3", "dayhead"', segment)
+        self.assertIn('el("div", "meta")', segment)
+        self.assertIn('el("div", "date")', segment)
+        self.assertIn('el("span", "dom"', segment)
+        self.assertIn('el("h3", "title", n.title || "")', segment)
+        self.assertIn('if (n.sold_out) info.appendChild(el("span", "tag soldout", "SOLD OUT"))', segment)
         self.assertIn('a = el("a", "btn tix", "TICKETS")', segment)
         self.assertIn("if (!past && n.ticket_url)", segment)
-        for gone in ('class="date"', 'class="info"', ".when", "Past show", "price"):
+        for gone in ('dayhead', ".when", "Past show", "price"):
             self.assertNotIn(gone, segment)
+        self.assertNotIn("dayhead", build.SCRIPT)
         # rows and popup share the same CSS box/align rules
         self.assertIn(".night .flyer", page)
         self.assertIn("aspect-ratio:4/5", page)
         self.assertIn("height:100%", page)
         self.assertIn("object-fit:contain", page)
+        self.assertIn(".night .meta { display:grid; grid-template-columns:44px minmax(0, 1fr)", page)
         self.assertIn(".list { display:flex; flex-direction:column; align-items:flex-start", page)
-        self.assertIn(".daylist.pop ol { display:flex; flex-direction:column; align-items:flex-start", page)
+        self.assertIn(".daylist.pop ol { display:flex; flex-direction:column; align-items:center", page)
+        self.assertIn("padding:14px", page)
+        self.assertIn("position:relative; width:100%; aspect-ratio:4/5", page)
+        self.assertIn("position:absolute; inset:0; width:100%; height:100%", page)
+        self.assertIn(".daylist.pop .x { position:static; align-self:flex-end; flex:0 0 32px", page)
         # past-show path kept: calendar cell past class, data-end and was marker remain
         self.assertIn("li.dataset.end = n.end;", build.SCRIPT)
         self.assertIn("li.classList.add(\"was\")", build.SCRIPT)
