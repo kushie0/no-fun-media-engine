@@ -506,7 +506,8 @@ class Build(unittest.TestCase):
         # mouse hover: one translucent red silhouette of the traced edges, shrunk to 80%, days and month title
         self.assertIn('cvHov = el("canvas", "lines hov")', build.SCRIPT)
         self.assertIn("HOV = 0.8", build.SCRIPT)
-        self.assertIn("g.globalAlpha = 0.34;", build.SCRIPT)
+        self.assertIn("g.globalAlpha = s.alpha || 0.34;", build.SCRIPT)
+        self.assertIn("scale: 1, alpha: 0.92", build.SCRIPT)   # month title: its letters turn red in place
         self.assertIn("hoverable(b, k);", build.SCRIPT)
         self.assertIn('hoverable(monthPick, "title");', build.SCRIPT)
         self.assertIn('e.pointerType === "mouse"', build.SCRIPT)
