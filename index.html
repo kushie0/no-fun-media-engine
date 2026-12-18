@@ -574,14 +574,22 @@ ol { list-style:none; margin:0; padding:0; }
       og.putImageData(out, 0, 0);
       return { img: off, x: xa, y: ya, mx: (L.inn + R.inn) / 2, my: (T.inn + D.inn) / 2 };
     }
-    // the month title's hover: its black bar and frame as one shape, same red layer and shrink
+    // the month title's hover: the white letters printed in the black bar turn red, in place (no shrink)
     function titleShape(box) {
-      var p = 7, w = box[2] - box[0] + 2 * p, h = box[3] - box[1] + 2 * p;
+      var p = 3, xa = Math.max(0, Math.round(box[0]) + p), ya = Math.max(0, Math.round(box[1]) + p),
+          xb = Math.min(P.w - 1, Math.round(box[2]) - p), yb = Math.min(P.h - 1, Math.round(box[3]) - p);
+      var w = xb - xa + 1, h = yb - ya + 1;
+      if (w < 2 || h < 2) return null;
       var off = document.createElement("canvas"); off.width = w; off.height = h;
       var og = off.getContext("2d");
       if (!og) return null;
-      og.fillStyle = "rgb(224,37,27)"; og.fillRect(0, 0, w, h);
-      return { img: off, x: box[0] - p, y: box[1] - p, mx: (box[0] + box[2]) / 2, my: (box[1] + box[3]) / 2 };
+      var out = og.createImageData(w, h), o = out.data, x, y;
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        if (dark[(y + ya) * P.w + (x + xa)]) continue;
+        var i = (y * w + x) * 4; o[i] = 224; o[i + 1] = 37; o[i + 2] = 27; o[i + 3] = 255;
+      }
+      og.putImageData(out, 0, 0);
+      return { img: off, x: xa, y: ya, mx: xa + w / 2, my: ya + h / 2, scale: 1, alpha: 0.92 };
     }
     function paintHover() {
       var g = cvHov.getContext("2d");
@@ -594,8 +602,9 @@ ol { list-style:none; margin:0; padding:0; }
         s = shapes[hov] = box ? (hov === "title" ? titleShape(box) : silhouette(box)) : null;
       }
       if (!s) return;
-      g.save(); g.globalAlpha = 0.34;
-      g.drawImage(s.img, s.mx - (s.mx - s.x) * HOV, s.my - (s.my - s.y) * HOV, s.img.width * HOV, s.img.height * HOV);
+      var sc = s.scale || HOV;
+      g.save(); g.globalAlpha = s.alpha || 0.34;
+      g.drawImage(s.img, s.mx - (s.mx - s.x) * sc, s.my - (s.my - s.y) * sc, s.img.width * sc, s.img.height * sc);
       g.restore();
     }
     function hover(k) { if (hov === k) return; hov = k; paintHover(); }
