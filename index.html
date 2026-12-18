@@ -111,10 +111,10 @@ ol { list-style:none; margin:0; padding:0; }
 .hit { position:absolute; padding:0; margin:0; border:0; background:transparent; cursor:pointer; }
 .hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12);
   box-shadow:0 0 10px 4px rgba(66,49,6,.6); }
-/* hover (mouse only): a soft red fill in the middle 80% of the cell; where the poster can be read the
+/* hover (mouse only): a soft red fill over the whole cell; where the poster can be read the
    page paints it from the cell's own traced edges instead (canvas.lines.hov) */
 @media (hover:hover) {
-  .hit:hover::after, .monthpick:hover::after { content:""; position:absolute; inset:10%; background:rgba(224,37,27,.3);
+  .hit:hover::after, .monthpick:hover::after { content:""; position:absolute; inset:0; background:rgba(224,37,27,.3);
     pointer-events:none; }
   .pwrap.drawn .hit:hover::after, .pwrap.drawn .monthpick:hover::after { display:none; }
   .cell.has:hover { background:rgba(224,37,27,.18); }
@@ -439,7 +439,7 @@ ol { list-style:none; margin:0; padding:0; }
   function posterLines(stage, wrap, im, P) {
     var cv = el("canvas", "lines"), cvToday = el("canvas", "lines today"), cvTitle = el("canvas", "lines title"),
         cvHov = el("canvas", "lines hov");
-    var dark = null, want = null, hov = null, shapes = {}, B = 30, M = 22, GROW = 5, pct = 110, HOV = 0.8;
+    var dark = null, want = null, hov = null, shapes = {}, B = 30, M = 22, GROW = 5, pct = 110, HOV = 1.0;
     [cv, cvToday, cvTitle, cvHov].forEach(function (c) { c.width = P.w; c.height = P.h; stage.appendChild(c); });
     function read(src) {
       var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
@@ -544,7 +544,7 @@ ol { list-style:none; margin:0; padding:0; }
       g.drawImage(full, mx - (mx - fx) * sc, my - (my - fy) * sc, full.width * sc, full.height * sc);
     }
     // Hover: the cell's own traced edges and everything inside them as one silhouette, in one translucent
-    // red layer, shrunk to HOV (80%) about the cell's middle. Each cell's silhouette is made once.
+    // red layer, scaled by HOV (100%, the whole cell) about the cell's middle. Each cell's silhouette is made once.
     function silhouette(box) {
       var T = edge(box[1], box[0] + M, box[2] - M, false, 1), D = edge(box[3], box[0] + M, box[2] - M, false, -1),
           L = edge(box[0], box[1] + M, box[3] - M, true, 1), R = edge(box[2], box[1] + M, box[3] - M, true, -1);

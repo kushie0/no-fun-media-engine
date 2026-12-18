@@ -503,9 +503,9 @@ class Build(unittest.TestCase):
 
     def test_hover_fill_and_phone_past_months(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
-        # mouse hover: one translucent red silhouette of the traced edges, shrunk to 80%, days and month title
+        # mouse hover: one translucent red silhouette of the traced edges, full cell (100%), days and month title
         self.assertIn('cvHov = el("canvas", "lines hov")', build.SCRIPT)
-        self.assertIn("HOV = 0.8", build.SCRIPT)
+        self.assertIn("HOV = 1.0", build.SCRIPT)
         self.assertIn("g.globalAlpha = s.alpha || 0.34;", build.SCRIPT)
         self.assertIn("scale: 1, alpha: 0.92", build.SCRIPT)   # month title: its letters turn red in place
         self.assertIn("hoverable(b, k);", build.SCRIPT)
