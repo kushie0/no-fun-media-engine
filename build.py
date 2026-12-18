@@ -792,11 +792,13 @@ a { color:inherit; }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
 ol { list-style:none; margin:0; padding:0; }
 /* shared horizontal show card: rows and day popup use the same markup/CSS.
-   Every card has the same fixed poster slot (--slot wide, 4:5), the poster fits inside it at its own
-   ratio, so cards keep one size and the text column starts at the same place on every card. */
-.night { --slot:150px; display:grid; grid-template-columns:var(--slot) minmax(0, 1fr); column-gap:14px;
+   Every card has the same poster column (--slot wide), so the text column starts at the same place on every
+   card. The poster inside it grows with the ticket price (--ps, a share of the column, set per card) and
+   keeps its real ratio (--ar), reserved before the picture loads so nothing shifts when it arrives. */
+.night { --slot:180px; display:grid; grid-template-columns:var(--slot) minmax(0, 1fr); column-gap:14px;
   align-items:start; width:100%; padding:0; border:0; min-width:0; }
-.night .flyer { display:block; position:relative; width:var(--slot); aspect-ratio:4/5; background:none; }
+.night .flyer { display:block; position:relative; width:calc(var(--slot) * var(--ps, 1)); max-width:100%;
+  aspect-ratio:var(--ar, 4/5); background:none; }
 .night .flyer img { position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain;
   object-position:center top; display:block; background:none; }
 .night .info { min-width:0; padding-right:8px; display:flex; flex-direction:column; align-items:flex-start;
@@ -816,9 +818,9 @@ ol { list-style:none; margin:0; padding:0; }
 .night .act .chip.soldout { border-color:var(--accent); color:var(--accent); }
 .night .act .chip.btn.tix { background:var(--fg); color:var(--bg); border-color:var(--fg); }
 .night .act .chip.btn.tix:hover { background:var(--fg); color:var(--bg); border-color:var(--fg); opacity:.85; }
-/* a sold-out show's ticket button reads SOLD OUT (same Eventbrite link) in place of TICKETS */
-.night .act .chip.btn.soldout { background:var(--accent); color:#fff; border-color:var(--accent); }
-.night .act .chip.btn.soldout:hover { opacity:.85; }
+/* a sold-out show's ticket button reads SOLD OUT (same Eventbrite link) in place of TICKETS, as the hollow red chip */
+.night .act .chip.btn.soldout { background:transparent; color:var(--accent); border-color:var(--accent); }
+.night .act .chip.btn.soldout:hover { background:rgba(224,37,27,.15); color:var(--accent); border-color:var(--accent); }
 .night .act:empty { display:none; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em;
@@ -923,26 +925,18 @@ ol { list-style:none; margin:0; padding:0; }
 .mpbtn.on { border-color:var(--accent); color:var(--accent); }
 
 .navbtn .pastlbl { display:none; }
-/* touch screens have no hover, so the back button says what it does and nudges now and then */
-@keyframes past-nudge {
-  0%, 12%, 100% { transform:translateX(0); box-shadow:0 0 0 0 rgba(224,37,27,0); }
-  4% { transform:translateX(-5px); box-shadow:0 0 0 4px rgba(224,37,27,.45); }
-  8% { transform:translateX(0); box-shadow:0 0 0 8px rgba(224,37,27,0); }
-}
+/* touch screens have no hover, so the back button also says PAST, small and in the nav's own quiet style */
 @media (hover:none), (max-width:640px) {
-  .grid.poster .mnav .navbtn.prev:not(:disabled) { display:inline-flex; align-items:center; gap:6px;
-    background:var(--accent); border-color:var(--accent); color:#fff; font-size:13px; font-weight:700;
-    letter-spacing:.04em; text-transform:uppercase; padding:7px 12px 7px 9px; border-radius:3px;
-    animation:past-nudge 4.5s ease-in-out 1s infinite; touch-action:manipulation; }
-  .grid.poster .mnav .navbtn.prev:not(:disabled) .pastlbl { display:inline; }
-  .grid.poster .mnav .navbtn.prev:not(:disabled):active { transform:scale(.92); background:#fff; color:var(--accent);
-    border-color:#fff; animation:none; }
+  .grid.poster .mnav .navbtn.prev:not(:disabled) { display:inline-flex; align-items:center; gap:5px;
+    touch-action:manipulation; }
+  .grid.poster .mnav .navbtn.prev:not(:disabled) .pastlbl { display:inline; font-size:11px; letter-spacing:.06em;
+    text-transform:uppercase; opacity:.85; }
+  .grid.poster .mnav .navbtn:not(:disabled):active { background:rgba(224,37,27,.6); border-color:var(--accent); }
   .monthpick:active { background:rgba(224,37,27,.35); }
 }
-@media (prefers-reduced-motion:reduce) { .grid.poster .mnav .navbtn.prev { animation:none !important; } }
 @media (max-width:640px) {
   /* the poster runs edge to edge on phones; text keeps its margin */
-  .night { --slot:116px; column-gap:12px; }
+  .night { --slot:140px; column-gap:12px; }
   .wrap { padding-top:8px; }
   .pwrap { width:calc(100% + 2 * var(--pad)); margin:0 calc(-1 * var(--pad)); }
   .pwrap .daylist.pop { max-width:calc(100% - 2 * var(--pad)); }
@@ -1063,7 +1057,7 @@ SCRIPT = r"""
     var P = posters[y + "-" + pad(mo + 1)];
     var nav = el("div", "mnav");
     var prev = el("button", "navbtn prev", "‹"), next = el("button", "navbtn next", "›");
-    prev.appendChild(el("span", "pastlbl", "Past months"));
+    prev.appendChild(el("span", "pastlbl", "Past"));
     prev.type = next.type = "button";
     prev.setAttribute("aria-label", "Last month"); prev.title = "Last month";
     next.setAttribute("aria-label", "Next month"); next.title = "Next month";
@@ -1418,6 +1412,7 @@ SCRIPT = r"""
     if (dims) li.style.setProperty("--ar", dims[0] + " / " + dims[1]);
     var past = Date.parse(li.dataset.end) < Date.now();
     if (past) li.classList.add("was");
+    li.style.setProperty("--ps", posterShare(n, past));
     var fl = el("span", "flyer");
     var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
     var chain = [], dimsChain = [];
@@ -1498,7 +1493,23 @@ SCRIPT = r"""
 
   // The No Fun logo, for a show with no poster of its own.
   var LOGO = "preview/assets/nofun-logo.png";
-  // Every card's poster has the same fixed slot (CSS --slot), so cards no longer grow with the ticket price.
+  // Poster price: highest ticket price when known (as old flyer_px did), else the known n.price.
+  function posterPrice(n) {
+    if (n.prices && n.prices.length) return Math.max.apply(null, n.prices);
+    return typeof n.price === "number" ? n.price : 0;
+  }
+  // d695025's old popup poster rule: 170px base, +25px per $5 above $5, cap 300.
+  function posterWidth(n) {
+    var p = posterPrice(n);
+    return Math.min(300, 170 + Math.max(0, Math.floor((p - 5) / 5)) * 25);
+  }
+  // The poster's share of the card's poster column (CSS --slot): the old 170..300px range becomes
+  // 150..180px of a 180px column, as before, and scales the same way in the narrower phone column.
+  // Past shows have no displayed price, so they use the neutral 152px poster.
+  function posterShare(n, past) {
+    var px = past ? 152 : Math.round(150 + (posterWidth(n) - 170) * 30 / 130);
+    return (px / 180).toFixed(3);
+  }
 
   // Put the popup right under the tapped day, or right over it when there's more room there on screen.
   function place() {

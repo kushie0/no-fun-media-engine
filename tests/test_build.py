@@ -84,7 +84,8 @@ class Build(unittest.TestCase):
         assert 'b.textContent = "Details"' not in build.SCRIPT
         # real-ratio reserved box, contain image; upcoming time/price path, no global flag
         assert 'object-fit:contain' in page
-        assert '.night .flyer { display:block; position:relative; width:var(--slot); aspect-ratio:4/5;' in page
+        assert '.night .flyer { display:block; position:relative; width:calc(var(--slot) * var(--ps, 1)); max-width:100%;' in page
+        assert 'aspect-ratio:var(--ar, 4/5);' in page
         assert 'SHOW_PRICES' not in page
         assert 'if (!past) {' in build.SCRIPT and 'function priceText(n)' in build.SCRIPT
 
@@ -99,7 +100,8 @@ class Build(unittest.TestCase):
         start = build.SCRIPT.index("function makeCard(")
         end = build.SCRIPT.index("function renderList()", start)
         segment = build.SCRIPT[start:end]
-        self.assertNotIn("--pw", segment)   # one fixed poster slot on every card (cards keep one size)
+        self.assertNotIn("--pw", segment)
+        self.assertIn('li.style.setProperty("--ps", posterShare(n, past));', segment)   # poster grows with price
         self.assertIn("if (n.poster_w && n.poster_h) dims = [n.poster_w, n.poster_h];", segment)
         self.assertIn("else if (n.image && n.image_w && n.image_h)", segment)
         self.assertIn('li.style.setProperty("--ar", dims[0] + " / " + dims[1]);', segment)
@@ -123,13 +125,16 @@ class Build(unittest.TestCase):
         for gone in ('dayhead', ".when", "Past show", '"meta"', "SHOW_PRICES", 'el("span", "price"', '"btn tix"', '"tag soldout"'):
             self.assertNotIn(gone, segment)
         self.assertNotIn("dayhead", build.SCRIPT)
-        # no price-sized posters any more: every card has the same fixed 4:5 poster slot
-        self.assertNotIn("function cardPosterWidth(", page)
-        self.assertIn(".night { --slot:150px; display:grid; grid-template-columns:var(--slot) minmax(0, 1fr);", page)
-        self.assertIn(".night .flyer { display:block; position:relative; width:var(--slot); aspect-ratio:4/5;", page)
+        # price-sized posters inside one fixed poster column, so the text column starts at the same place
+        self.assertIn("function posterShare(n, past)", page)
+        self.assertIn("var px = past ? 152 : Math.round(150 + (posterWidth(n) - 170) * 30 / 130);", page)
+        self.assertIn("return Math.min(300, 170 + Math.max(0, Math.floor((p - 5) / 5)) * 25);", page)
+        self.assertIn(".night { --slot:180px; display:grid; grid-template-columns:var(--slot) minmax(0, 1fr);", page)
+        self.assertIn(".night .flyer { display:block; position:relative; width:calc(var(--slot) * var(--ps, 1)); max-width:100%;", page)
         self.assertIn("position:absolute; inset:0; width:100%; height:100%; max-height:none; object-fit:contain;", page)
         self.assertIn(".night .info { min-width:0; padding-right:8px;", page)
-        self.assertIn("  .night { --slot:116px; column-gap:12px; }", page)   # phones
+        self.assertIn("  .night { --slot:140px; column-gap:12px; }", page)   # phones
+        self.assertIn(".night .act .chip.btn.soldout { background:transparent; color:var(--accent); border-color:var(--accent); }", page)
         title_start = page.index(".night .info .title")
         title_block = page[title_start:page.index("}", title_start) + 1]
         self.assertIn(".night .info .title { margin:0; font-size:15px; line-height:1.25; font-weight:500; text-align:left;", title_block)
@@ -506,11 +511,11 @@ class Build(unittest.TestCase):
         self.assertIn('hoverable(monthPick, "title");', build.SCRIPT)
         self.assertIn('e.pointerType === "mouse"', build.SCRIPT)
         self.assertIn(".hit:hover::after, .monthpick:hover::after", page)   # fallback when the poster can't be read
-        # touch screens: the back button reads Past months, nudges, and reacts to a tap
-        self.assertIn('prev.appendChild(el("span", "pastlbl", "Past months"));', build.SCRIPT)
+        # touch screens: the back button quietly says PAST in the nav's own style, and reacts to a tap
+        self.assertIn('prev.appendChild(el("span", "pastlbl", "Past"));', build.SCRIPT)
         self.assertIn("@media (hover:none), (max-width:640px) {", page)
-        self.assertIn("animation:past-nudge", page)
-        self.assertIn(".grid.poster .mnav .navbtn.prev:not(:disabled):active", page)
+        self.assertNotIn("past-nudge", page)
+        self.assertIn(".grid.poster .mnav .navbtn:not(:disabled):active", page)
 
 if __name__ == "__main__":
     unittest.main()
