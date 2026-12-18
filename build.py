@@ -316,7 +316,22 @@ def add_eventbrite_details(nights: list[Night], previous: dict[str, dict], now: 
 
 def apply_eventbrite(n: Night, got: dict) -> None:
     """Copy one Eventbrite reading onto a night. Eventbrite's start time replaces the listing's when it is on
-    the same day (the end keeps the listing's length), so the card and the calendar use the ticketed time."""
+    the same day (the end keeps the listing's length), so the card and the calendar use the ticketed time.
+    A reading whose local start date is another day is for a different night: clear the ticket link and skip
+    every Eventbrite fact so the wrong event never shows its link, price, sold-out, doors or description."""
+    eb = got.get("start")
+    if eb:
+        try:
+            eb_date = datetime.fromisoformat(eb).date()
+        except (TypeError, ValueError):
+            eb_date = None
+        if eb_date is not None:
+            night_dt = datetime.fromisoformat(n.start)
+            night_date = (night_dt.astimezone(TZ) if night_dt.tzinfo else night_dt).date()
+            if eb_date != night_date:
+                n.ticket_url = None
+                print(f"Eventbrite date {eb_date} does not match night {night_date} ({n.title}); clearing ticket link")
+                return
     n.doors, n.age, n.about = got.get("doors"), got.get("age"), got.get("about")
     if n.about and same_words(n.about, n.title):
         n.about = None

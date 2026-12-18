@@ -1,4 +1,6 @@
 """Run: python -m unittest discover -s tests"""
+import contextlib
+import io
 import json
 import sys
 import tempfile
@@ -353,6 +355,47 @@ class Build(unittest.TestCase):
                         end="2026-12-20T23:00:00-05:00", page_url="u", ticket_url="x", label=None, image=None)
         build.apply_eventbrite(m, {"start": "2026-12-21T19:00:00"})
         self.assertEqual(m.start, "2026-12-20T20:00:00-05:00")
+
+    def test_eventbrite_other_night_clears_link_and_skips_facts(self):
+        n = build.Night(uid="jan29@t", title="Hellseeker Goth Nite", start="2027-01-29T20:00:00-05:00",
+                        end="2027-01-29T23:00:00-05:00", page_url="u",
+                        ticket_url="https://www.eventbrite.com/e/hellseeker-goth-night-w-modele-tickets-2004815908350",
+                        label=None, image=None)
+        got = {"start": "2026-12-18T20:00:00", "doors": "Doors 8 PM", "age": "21+",
+               "about": "Hellseeker Goth Nite with a performance by MODELE", "sold_out": True, "prices": [13.08]}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            build.apply_eventbrite(n, got)
+        self.assertIsNone(n.ticket_url)
+        self.assertIsNone(n.price)
+        self.assertEqual(n.prices, [])
+        self.assertFalse(n.sold_out)
+        self.assertIsNone(n.doors)
+        self.assertIsNone(n.age)
+        self.assertIsNone(n.about)
+        lines = out.getvalue().splitlines()
+        self.assertEqual(len(lines), 1)
+        self.assertIn("2026-12-18", lines[0])
+        self.assertIn("2027-01-29", lines[0])
+
+    def test_eventbrite_same_night_keeps_link_and_applies_facts(self):
+        n = build.Night(uid="same@t", title="Hellseeker Goth Nite", start="2027-01-29T20:00:00-05:00",
+                        end="2027-01-29T23:00:00-05:00", page_url="u",
+                        ticket_url="https://www.eventbrite.com/e/hellseeker-goth-night-w-modele-tickets-2004815908350",
+                        label=None, image=None)
+        got = {"start": "2027-01-29T19:30:00", "doors": "Doors 7 PM", "age": "21+",
+               "about": "Hellseeker Goth Nite with a performance by MODELE", "sold_out": True, "prices": [13.08]}
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            build.apply_eventbrite(n, got)
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(n.ticket_url, "https://www.eventbrite.com/e/hellseeker-goth-night-w-modele-tickets-2004815908350")
+        self.assertEqual(n.start, "2027-01-29T19:30:00-05:00")
+        self.assertEqual(n.price, 13.08)
+        self.assertEqual(n.prices, [13.08])
+        self.assertTrue(n.sold_out)
+        self.assertEqual(n.doors, "Doors 7 PM")
+        self.assertEqual(n.age, "21+")
 
     def test_sources_merge_eventbrite_then_feed_then_instagram(self):
         feed = build.Night(uid="sq@t", title="Trace: Mountains w/ Mallory", start="2026-12-20T20:00:00-05:00",
