@@ -1,7 +1,7 @@
 {
- "digest": "6aa493ab884f5373",
+ "digest": "e2806ee60ea938ba",
  "look": "3b642851585c",
- "generated": "2026-12-19T02:29:03.097507-05:00",
+ "generated": "2026-12-19T02:29:50.348990-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -646,11 +646,11 @@
   },
   {
    "uid": "6af72b3ea1235635409edf86@nofuntroy.com",
-   "title": "Hellseeker Goth Night w/ MODELE",
+   "title": "Hellseeker Goth Nite presents: MODELE",
    "start": "2026-12-18T20:00:00-05:00",
-   "end": "2026-12-18T20:00:00-05:00",
+   "end": "2026-12-18T23:00:00-05:00",
    "page_url": "https://www.nofuntroy.com/events/hellseeker-goth-nite-presents-modele",
-   "ticket_url": "https://www.eventbrite.com/e/hellseeker-goth-night-w-modele-tickets-2004815908350",
+   "ticket_url": "https://www.eventbrite.com/e/hellseeker-goth-night-w-modele-tickets-2004815908350?aff=oddtdtcreator",
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1794583395419-2UY4EB1DAF7AAUDDBD64/900388314_122240064962779467_8175433095176310649_n.jpg",
    "poster": "posters/2026-12-18_hellseeker-goth-nite-presents-modele.jpg?v=0b7a28c1",
@@ -1398,9 +1398,9 @@
    "uid": "6b1da151ba82db6238d3e51c@nofuntroy.com",
    "title": "Saetia / Easy Blame / Burial Dance / Daisy Chain",
    "start": "2027-02-06T19:00:00-05:00",
-   "end": "2027-02-06T23:00:00-05:00",
+   "end": "2027-02-06T19:00:00-05:00",
    "page_url": "https://www.nofuntroy.com/events/saetia-easy-blame-burial-dance-daisy-chain",
-   "ticket_url": "https://www.eventbrite.com/e/saetia-easy-blame-burial-dance-daisy-chain-tickets-2005646903880?aff=ebdsoporgprofile",
+   "ticket_url": "https://www.eventbrite.com/e/saetia-easy-blame-burial-dance-daisy-chain-tickets-2005646903880",
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797103989000-LFD5QBR6VF4QZT3FYP9M/https%253A%252F%252Fcdn-1.webp",
    "poster": "posters/2027-02-06_saetia-easy-blame-burial-dance-daisy-chain.jpg?v=f676cf49",
