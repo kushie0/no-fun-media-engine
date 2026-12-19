@@ -314,24 +314,29 @@ def add_eventbrite_details(nights: list[Night], previous: dict[str, dict], now: 
         apply_eventbrite(n, got)
 
 
+def _local_date(value: object) -> object | None:
+    """Local venue date of an ISO timestamp; aware values are converted to TZ, naive ones are already local."""
+    if not value:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(value))
+    except (TypeError, ValueError):
+        return None
+    return (dt.astimezone(TZ) if dt.tzinfo else dt).date()
+
+
 def apply_eventbrite(n: Night, got: dict) -> None:
     """Copy one Eventbrite reading onto a night. Eventbrite's start time replaces the listing's when it is on
     the same day (the end keeps the listing's length), so the card and the calendar use the ticketed time.
     A reading whose local start date is another day is for a different night: clear the ticket link and skip
     every Eventbrite fact so the wrong event never shows its link, price, sold-out, doors or description."""
     eb = got.get("start")
-    if eb:
-        try:
-            eb_date = datetime.fromisoformat(eb).date()
-        except (TypeError, ValueError):
-            eb_date = None
-        if eb_date is not None:
-            night_dt = datetime.fromisoformat(n.start)
-            night_date = (night_dt.astimezone(TZ) if night_dt.tzinfo else night_dt).date()
-            if eb_date != night_date:
-                n.ticket_url = None
-                print(f"Eventbrite date {eb_date} does not match night {night_date} ({n.title}); clearing ticket link")
-                return
+    eb_date = _local_date(eb)
+    night_date = _local_date(n.start)
+    if eb_date is not None and night_date is not None and eb_date != night_date:
+        n.ticket_url = None
+        print(f"Eventbrite date {eb_date} does not match night {night_date} ({n.title}); clearing ticket link")
+        return
     n.doors, n.age, n.about = got.get("doors"), got.get("age"), got.get("about")
     if n.about and same_words(n.about, n.title):
         n.about = None
@@ -345,7 +350,10 @@ def apply_eventbrite(n: Night, got: dict) -> None:
             eb_start = datetime.fromisoformat(eb).replace(tzinfo=TZ)
         except ValueError:
             return
-        old_start, old_end = datetime.fromisoformat(n.start), datetime.fromisoformat(n.end)
+        try:
+            old_start, old_end = datetime.fromisoformat(n.start), datetime.fromisoformat(n.end)
+        except ValueError:
+            return
         if eb_start.date() == old_start.date() and eb_start != old_start:
             n.start = eb_start.isoformat()
             n.end = (eb_start + (old_end - old_start)).isoformat()

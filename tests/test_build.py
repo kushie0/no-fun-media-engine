@@ -378,6 +378,28 @@ class Build(unittest.TestCase):
         self.assertIn("2026-12-18", lines[0])
         self.assertIn("2027-01-29", lines[0])
 
+    def test_eventbrite_date_guard_normalizes_timezone_and_tolerates_bad_starts(self):
+        n = build.Night(uid="mid@t", title="Midnight Show", start="2027-01-29T00:30:00-05:00",
+                        end="2027-01-29T03:00:00-05:00", page_url="u",
+                        ticket_url="https://www.eventbrite.com/e/midnight", label=None, image=None)
+        # same local date, sent as UTC (05:30Z on the 29th)
+        build.apply_eventbrite(n, {"start": "2027-01-29T05:30:00+00:00", "prices": [10]})
+        self.assertEqual(n.ticket_url, "https://www.eventbrite.com/e/midnight")
+        self.assertEqual(n.prices, [10.0])
+        # 00:30 UTC on the 30th is still 7:30 PM on the 29th in New York -> same night
+        n2 = build.Night(uid="mid2@t", title="Midnight Show", start="2027-01-29T19:30:00-05:00",
+                         end="2027-01-29T22:00:00-05:00", page_url="u",
+                         ticket_url="https://www.eventbrite.com/e/midnight", label=None, image=None)
+        build.apply_eventbrite(n2, {"start": "2027-01-30T00:30:00+00:00", "prices": [10]})
+        self.assertEqual(n2.ticket_url, "https://www.eventbrite.com/e/midnight")
+        # malformed night start keeps today's behavior (does not abort or clear the safe ticket link)
+        n3 = build.Night(uid="bad@t", title="Bad Start", start="not-a-date",
+                         end="2027-01-29T22:00:00-05:00", page_url="u",
+                         ticket_url="https://www.eventbrite.com/e/midnight", label=None, image=None)
+        build.apply_eventbrite(n3, {"start": "2026-12-18T20:00:00", "prices": [10]})
+        self.assertEqual(n3.ticket_url, "https://www.eventbrite.com/e/midnight")
+        self.assertEqual(n3.prices, [10.0])
+
     def test_eventbrite_same_night_keeps_link_and_applies_facts(self):
         n = build.Night(uid="same@t", title="Hellseeker Goth Nite", start="2027-01-29T20:00:00-05:00",
                         end="2027-01-29T23:00:00-05:00", page_url="u",
