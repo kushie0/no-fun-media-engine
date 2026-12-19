@@ -924,9 +924,9 @@ ol { list-style:none; margin:0; padding:0; }
 .mpbtn:hover { border-color:var(--fg); }
 .mpbtn.on { border-color:var(--accent); color:var(--accent); }
 
-/* laptop/desktop: the calendar fits the screen height and the upcoming list sits to its right,
-   scrolling on its own; --vh is the screen height (from the parent page when embedded) */
-@media (min-width:1000px) {
+/* laptop/desktop (fine pointer, wide window: not a phone zoomed out / desktop mode): the calendar
+   fits the screen height and the upcoming list sits to its right, scrolling on its own */
+@media (min-width:1200px) and (pointer:fine) {
   .wrap { display:grid; justify-content:center; align-items:start;
     grid-template-columns:minmax(0, calc((var(--vh, 100vh) - 72px) * var(--par, .78))) clamp(300px, 32vw, 420px);
     grid-template-areas:"grid acts" "grid list"; column-gap:clamp(16px, 2vw, 28px); }

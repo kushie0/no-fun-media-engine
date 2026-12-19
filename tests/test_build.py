@@ -73,7 +73,7 @@ class Build(unittest.TestCase):
     def test_large_viewport_side_list(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
         # wide screens: calendar fits the screen height, upcoming list scrolls beside it
-        self.assertIn("@media (min-width:1000px) {", page)
+        self.assertIn("@media (min-width:1200px) and (pointer:fine) {", page)
         self.assertIn('grid-template-areas:"grid acts" "grid list";', page)
         self.assertIn("max-height:calc(var(--vh, 100vh) - 84px); overflow-y:auto;", page)
         self.assertIn('w.style.setProperty("--vh", (view ? view.vh : window.innerHeight) + "px");', build.SCRIPT)
