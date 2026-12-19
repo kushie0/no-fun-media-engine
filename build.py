@@ -537,10 +537,13 @@ def apply_picks(nights: list[Night], out: Path) -> None:
     per_night: dict[str, int] = {}
     for n in nights:
         per_night[n.start[:10]] = per_night.get(n.start[:10], 0) + 1
+    matched: set[str] = set()
     for n in nights:
         night, lid = n.start[:10], listing_id(n.page_url)
         keys = [calendar_picks.key(night, lid)] + ([calendar_picks.key(night)] if per_night[night] == 1 else [])
-        entry = next((picks["listings"][k] for k in keys if k in picks["listings"]), None)
+        entry, hit = next(((picks["listings"][k], k) for k in keys if k in picks["listings"]), (None, None))
+        if hit is not None:
+            matched.add(hit)
         if entry is not None:
             src = entry.get("src")
             if src is None:
@@ -557,6 +560,9 @@ def apply_picks(nights: list[Night], out: Path) -> None:
         sold_out = bool(pop.get("sold_out")) or bool(SOLD_OUT_RE.search(f"{n.title} {n.label or ''}"))
         n.price = max(prices) if prices else None
         n.big = sold_out or max(prices, default=0) >= BIG_PRICE or likes >= BIG_LIKES
+    for k in sorted(picks["listings"]):
+        if k not in matched:
+            print(f"picks.json: no listing for {k}", file=sys.stderr)
 
 
 def _json_for_script(obj: object) -> str:

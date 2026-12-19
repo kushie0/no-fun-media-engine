@@ -471,6 +471,24 @@ class Build(unittest.TestCase):
             self.assertIn('posters/picked.jpg?v=', page)   # picked poster rides in the night data JSON
             self.assertIn('<ol class="list" id="list"></ol>', page)  # rows are rendered from that data by makeCard
 
+    def test_pick_with_no_listing_prints_line(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "posters").mkdir()
+            a = self.nights[0]
+            ka = f"{a.start[:10]}/{build.listing_id(a.page_url)}"
+            (out / "posters" / "picked.jpg").write_bytes(b"jpg")
+            (out / "posters" / "picks.json").write_text(json.dumps({"version": 1, "months": {}, "listings": {
+                ka: {"src": "posters/picked.jpg", "file": "x.jpg", "picked_at": ""},
+                "2027-01-01/ghost-show": {"src": None, "file": None, "picked_at": ""}}}), "utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                build.apply_picks(self.nights, out)
+            self.assertIn("picks.json: no listing for 2027-01-01/ghost-show", err.getvalue())
+            self.assertTrue(a.poster.startswith("posters/picked.jpg?v="))   # other picks still apply
+
     def test_month_poster_from_picks(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
