@@ -1,7 +1,7 @@
 {
- "digest": "0201a8c4894e30af",
- "look": "2c1422204b4b",
- "generated": "2026-12-18T18:25:02.798530-05:00",
+ "digest": "53b32073f39d41b8",
+ "look": "26d1783adb56",
+ "generated": "2026-12-18T22:06:44.880128-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -1409,7 +1409,7 @@
    "doors": null,
    "age": null,
    "about": "Byrdhouse Records presents Wicca Phase Springs Eternal (acoustic) w/support from Trauma Ray on 2/5 @ No Fun - Troy, NY! Doors-7PM, Music-8PM",
-   "sold_out": false,
+   "sold_out": true,
    "prices": [
     24.62
    ],

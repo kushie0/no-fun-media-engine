@@ -924,6 +924,21 @@ ol { list-style:none; margin:0; padding:0; }
 .mpbtn:hover { border-color:var(--fg); }
 .mpbtn.on { border-color:var(--accent); color:var(--accent); }
 
+/* laptop/desktop: the calendar fits the screen height and the upcoming list sits to its right,
+   scrolling on its own; --vh is the screen height (from the parent page when embedded) */
+@media (min-width:1000px) {
+  .wrap { display:grid; justify-content:center; align-items:start;
+    grid-template-columns:minmax(0, calc((var(--vh, 100vh) - 72px) * var(--par, .78))) clamp(300px, 32vw, 420px);
+    grid-template-areas:"grid acts" "grid list"; column-gap:clamp(16px, 2vw, 28px); }
+  .grid { grid-area:grid; }
+  .acts { grid-area:acts; margin:0 0 8px; }
+  .list { grid-area:list; grid-template-columns:1fr; margin-top:0;
+    max-height:calc(var(--vh, 100vh) - 84px); overflow-y:auto; overscroll-behavior:contain;
+    padding-right:6px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+  .list::-webkit-scrollbar { width:6px; }
+  .list::-webkit-scrollbar-thumb { background:var(--line); }
+}
+
 .navbtn .pastlbl { display:none; }
 /* touch screens have no hover, so the back button also says PAST, small and in the nav's own quiet style */
 @media (hover:none), (max-width:640px) {
@@ -978,8 +993,12 @@ SCRIPT = r"""
     var d = e.data;
     if (e.source !== window.parent || !d || d.type !== "nofun-cal-view") return;
     if (typeof d.top !== "number" || typeof d.vh !== "number") return;
-    view = { top: d.top, vh: d.vh }; place();
+    view = { top: d.top, vh: d.vh }; applyView(); place();
   });
+  function applyView() {
+    var w = document.querySelector(".wrap");
+    if (w) w.style.setProperty("--vh", (view ? view.vh : window.innerHeight) + "px");
+  }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls;
     if (text != null) e.textContent = text; return e; }
   function pad(n) { return String(n).padStart(2, "0"); }
@@ -1055,6 +1074,8 @@ SCRIPT = r"""
     var grid = document.getElementById("grid"); grid.textContent = "";
     var y = Math.floor(cur / 12), mo = cur % 12;
     var P = posters[y + "-" + pad(mo + 1)];
+    var wrap = document.querySelector(".wrap");
+    if (wrap) wrap.style.setProperty("--par", P ? (P.w / P.h).toFixed(4) : "1.0");
     var nav = el("div", "mnav");
     var prev = el("button", "navbtn prev", "‹"), next = el("button", "navbtn next", "›");
     prev.appendChild(el("span", "pastlbl", "Past"));
@@ -1580,6 +1601,13 @@ SCRIPT = r"""
   // Rows of upcoming shows under the Add-to-calendar row; month (poster) is always shown.
   renderList();
   if (!gotoHash(location.hash)) render();
+  applyView();
+  function askView() {
+    if (framed) parent.postMessage({ type: "nofun-cal-where" }, "*");
+    else applyView();
+  }
+  if (framed) askView();
+  addEventListener("resize", askView);
 
   // Share: the phone's own share sheet where there is one, else copy the link.
   // The Squarespace code block passes its page's address as ?page=, so the share is the events page itself.
