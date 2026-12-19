@@ -496,6 +496,22 @@ class Build(unittest.TestCase):
         # the closed span still draws on the plain grid
         self.assertIn('var sp = el("a", "span" + (n.closed ? " closed" : ""));', build.SCRIPT)
 
+    def test_closed_days_json_marks_dec_27_closed(self):
+        # the repo's data file lists Dec 27, and the page merges it into closedDays like a /closed/i listing
+        self.assertIn("2026-12-27", json.loads((ROOT / "closed_days.json").read_text("utf-8")))
+        self.assertIn("2026-12-27", build.load_closed_days())
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        self.assertIn('<script id="closed" type="application/json">["2026-12-27"]</script>', page)
+        self.assertIn("forEach(function (k) { closedDays[k] = true; });", build.SCRIPT)
+        # bad entries are dropped; an explicit list overrides the file
+        with tempfile.TemporaryDirectory() as td:
+            f = Path(td) / "c.json"
+            f.write_text('["2026-12-27", "nope", 5, "2026-12-27"]', "utf-8")
+            self.assertEqual(build.load_closed_days(f), ["2026-12-27"])
+            self.assertEqual(build.load_closed_days(Path(td) / "missing.json"), [])
+        page = build.build_html(self.nights, build.SITE_URL, NOW, closed_days=[])
+        self.assertIn('<script id="closed" type="application/json">[]</script>', page)
+
     def test_pick_with_no_listing_prints_line(self):
         import contextlib
         import io

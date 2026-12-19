@@ -458,7 +458,7 @@ def build_ics(nights: list[Night], stamp: datetime) -> str:
 
 
 def build_html(nights: list[Night], site_url: str, stamp: datetime,
-               posters: dict | None = None) -> str:
+               posters: dict | None = None, closed_days: list[str] | None = None) -> str:
     esc = html.escape
     ics_url = site_url.rstrip("/") + "/calendar.ics"
     webcal = "webcal://" + ics_url.split("://", 1)[1]
@@ -472,9 +472,28 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
         ics=esc(ics_url),
         data=data,
         posters=_json_for_script(posters or {}),
+        closed=_json_for_script(load_closed_days() if closed_days is None else sorted(set(closed_days))),
         style=STYLE,
         script=SCRIPT,
     )
+
+
+# ---------------------------------------------------------------- closed days
+
+CLOSED_DAYS = ROOT / "closed_days.json"
+CLOSED_DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def load_closed_days(path: Path | None = None) -> list[str]:
+    """Days the venue is closed with no listing to say so (closed_days.json: ["YYYY-MM-DD", ...])."""
+    path = Path(path) if path else CLOSED_DAYS
+    try:
+        raw = json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError):
+        return []
+    if not isinstance(raw, list):
+        return []
+    return sorted({d for d in raw if isinstance(d, str) and CLOSED_DAY_RE.match(d)})
 
 
 # ---------------------------------------------------------------- extra nights
@@ -766,6 +785,7 @@ TEMPLATE = """<!DOCTYPE html>
 </div>
 <script id="data" type="application/json">{data}</script>
 <script id="posters" type="application/json">{posters}</script>
+<script id="closed" type="application/json">{closed}</script>
 <script>
 {script}
 </script>
@@ -1043,6 +1063,9 @@ SCRIPT = r"""
     lastM = Math.max(lastM, e.getFullYear() * 12 + e.getMonth());
     earliestM = Math.min(earliestM, s.getFullYear() * 12 + s.getMonth());
   });
+  // closed_days.json: days closed with no listing get the same treatment as a /closed/i listing's days.
+  var closedEl = document.getElementById("closed");
+  JSON.parse((closedEl && closedEl.textContent) || "[]").forEach(function (k) { closedDays[k] = true; });
   var thisM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
   // Month chooser and prev/next only see months that have a monthly calendar poster image
   // (posters/YYYY-MM.jpg in posters.json). New monthly images appear automatically; list rows
@@ -1689,7 +1712,8 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
         add_eventbrite_details(nights, previous, now)
     fill_image_sizes(nights, out, fetch_remote=fetch_images, previous=previous)
     new = digest(nights)
-    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)).encode("utf-8")).hexdigest()[:12]
+    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)
+                           + json.dumps(load_closed_days())).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
     if not force and old_file.exists():
         try:
