@@ -645,6 +645,14 @@ class Build(unittest.TestCase):
             self.assertFalse((Path(d) / "site").exists())
 
 
+    def test_month_title_hover_fills_counters_and_whole_bar(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        # titleShape fills enclosed counters (D/B/R) so the hover letters are solid
+        self.assertIn("Fill the enclosed counters (D, B, R) so the letters fill whole, not hollow strokes.", build.SCRIPT)
+        self.assertIn("if (!m[x] && outside[x]) continue;", build.SCRIPT)
+        # desktop hover target covers the whole title bar (25%-97%), including D and R
+        self.assertIn(".monthpick { left:25%; top:2%; width:72%; height:9.2%; }", page)
+
     def test_hover_fill_and_phone_past_months(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
         # mouse hover: one translucent red silhouette of the traced edges, full cell (100%), days and month title

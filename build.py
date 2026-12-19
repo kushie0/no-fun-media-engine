@@ -938,6 +938,10 @@ ol { list-style:none; margin:0; padding:0; }
   background:transparent; border:4px solid rgba(224,37,27,.55); border-radius:4px; cursor:pointer;
   animation:vcr-pulse 2.8s ease-in-out infinite; }
 .monthpick:hover, .monthpick:focus-visible { background:rgba(224,37,27,.10); border-color:var(--accent); }
+/* desktop hover target: cover the whole printed month title (left edge D through right edge R) */
+@media (hover:hover) {
+  .monthpick { left:25%; top:2%; width:72%; height:9.2%; }
+}
 /* where the poster can be read, the chosen day's own printed lines turn red in place of the box */
 .pwrap canvas.lines { position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:1; }
 /* the page draws a soft #423106 glow round the red lines itself, so it can keep it off the show text */
@@ -1419,10 +1423,26 @@ SCRIPT = r"""
       var off = document.createElement("canvas"); off.width = w; off.height = h;
       var og = off.getContext("2d");
       if (!og) return null;
-      var out = og.createImageData(w, h), o = out.data, x, y;
+      var m = new Uint8Array(w * h), x, y;
       for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
-        if (dark[(y + ya) * P.w + (x + xa)]) continue;
-        var i = (y * w + x) * 4; o[i] = 224; o[i + 1] = 37; o[i + 2] = 27; o[i + 3] = 255;
+        if (!dark[(y + ya) * P.w + (x + xa)]) m[y * w + x] = 1;
+      }
+      // Fill the enclosed counters (D, B, R) so the letters fill whole, not hollow strokes.
+      var outside = new Uint8Array(w * h), q = [];
+      var seed = function (i) { if (!m[i] && !outside[i]) { outside[i] = 1; q.push(i); } };
+      for (x = 0; x < w; x++) { seed(x); seed((h - 1) * w + x); }
+      for (y = 0; y < h; y++) { seed(y * w); seed(y * w + w - 1); }
+      while (q.length) {
+        var k = q.pop(), kx = k % w, ky = (k - kx) / w;
+        if (kx > 0) seed(k - 1);
+        if (kx < w - 1) seed(k + 1);
+        if (ky > 0) seed(k - w);
+        if (ky < h - 1) seed(k + w);
+      }
+      var out = og.createImageData(w, h), o = out.data;
+      for (x = 0; x < w * h; x++) {
+        if (!m[x] && outside[x]) continue;
+        var i = x * 4; o[i] = 224; o[i + 1] = 37; o[i + 2] = 27; o[i + 3] = 255;
       }
       og.putImageData(out, 0, 0);
       return { img: off, x: xa, y: ya, mx: xa + w / 2, my: ya + h / 2, scale: 1, alpha: 0.92 };
