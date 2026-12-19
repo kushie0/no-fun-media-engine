@@ -583,9 +583,8 @@ def apply_picks(nights: list[Night], out: Path) -> None:
     for n in nights:
         night, lid = n.start[:10], listing_id(n.page_url)
         keys = [calendar_picks.key(night, lid)] + ([calendar_picks.key(night)] if per_night[night] == 1 else [])
-        entry, hit = next(((picks["listings"][k], k) for k in keys if k in picks["listings"]), (None, None))
-        if hit is not None:
-            matched.add(hit)
+        entry = next((picks["listings"][k] for k in keys if k in picks["listings"]), None)
+        matched.update(k for k in keys if k in picks["listings"])
         if entry is not None:
             src = entry.get("src")
             if src is None:

@@ -589,11 +589,26 @@ class Build(unittest.TestCase):
             (out / "posters" / "picks.json").write_text(json.dumps({"version": 1, "months": {}, "listings": {
                 ka: {"src": "posters/picked.jpg", "file": "x.jpg", "picked_at": ""},
                 "2027-01-01/ghost-show": {"src": None, "file": None, "picked_at": ""}}}), "utf-8")
+            # a single-listing night's bare-night fallback key is valid too (no false warning)
+            (out / "posters" / "fallback.jpg").write_bytes(b"jpg")
+            (out / "posters" / "picks.json").write_text(json.dumps({"version": 1, "months": {}, "listings": {
+                f"{a.start[:10]}/": {"src": "posters/fallback.jpg", "file": "f.jpg", "picked_at": ""},
+                "2027-01-01/ghost-show": {"src": None, "file": None, "picked_at": ""}}}), "utf-8")
             err = io.StringIO()
             with contextlib.redirect_stderr(err):
                 build.apply_picks(self.nights, out)
-            self.assertIn("picks.json: no listing for 2027-01-01/ghost-show", err.getvalue())
-            self.assertTrue(a.poster.startswith("posters/picked.jpg?v="))   # other picks still apply
+            self.assertEqual(err.getvalue(), "picks.json: no listing for 2027-01-01/ghost-show\n")
+            self.assertTrue(a.poster.startswith("posters/fallback.jpg?v="))   # bare key still applies
+
+            # exact key wins over the bare-night fallback, and neither warns
+            (out / "posters" / "picks.json").write_text(json.dumps({"version": 1, "months": {}, "listings": {
+                ka: {"src": "posters/picked.jpg", "file": "x.jpg", "picked_at": ""},
+                f"{a.start[:10]}/": {"src": "posters/fallback.jpg", "file": "f.jpg", "picked_at": ""}}}), "utf-8")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                build.apply_picks(self.nights, out)
+            self.assertEqual(err.getvalue(), "")
+            self.assertTrue(a.poster.startswith("posters/picked.jpg?v="))
 
     def test_month_poster_from_picks(self):
         with tempfile.TemporaryDirectory() as d:
