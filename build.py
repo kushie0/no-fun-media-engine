@@ -876,6 +876,8 @@ ol { list-style:none; margin:0; padding:0; }
 .pwrap img { width:100%; height:auto; display:block; }
 .pstage { position:relative; }
 .hit { position:absolute; padding:0; margin:0; border:0; background:transparent; cursor:pointer; }
+.hit.closed { pointer-events:none; cursor:default; }
+.cell.closed { cursor:default; }
 .hit:focus-visible, .hit.sel { outline:3px solid var(--accent); outline-offset:-3px; background:rgba(224,37,27,.12);
   box-shadow:0 0 10px 4px rgba(66,49,6,.6); }
 /* hover (mouse only): a soft red fill over the whole cell; where the poster can be read the
@@ -883,6 +885,7 @@ ol { list-style:none; margin:0; padding:0; }
 @media (hover:hover) {
   .hit:hover::after, .monthpick:hover::after { content:""; position:absolute; inset:0; background:rgba(224,37,27,.3);
     pointer-events:none; }
+  .hit.closed:hover::after { display:none; }
   .pwrap.drawn .hit:hover::after, .pwrap.drawn .monthpick:hover::after { display:none; }
   .cell.has:hover { background:rgba(224,37,27,.18); }
   .monthname:hover { background:rgba(224,37,27,.3); }
@@ -1024,14 +1027,19 @@ SCRIPT = r"""
   catch (e) { today = key(new Date()); }
 
   // A listing that runs past the next day (a closure, a run of nights) shows as a bar across its days.
-  var byDay = {}, lastM = 0, earliestM = Infinity;
+  // closedDays marks every day a /closed/i listing covers (start through end, local time); those
+  // days cannot be selected, hovered or opened.
+  var byDay = {}, closedDays = {}, lastM = 0, earliestM = Infinity;
   function put(k, n) { (byDay[k] = byDay[k] || []).push(n); }
   nights.forEach(function (n) {
     n.multi = (Date.parse(n.end) - Date.parse(n.start)) / 36e5 > 30;
     n.closed = /closed/i.test(n.title);
-    if (n.closed) return;   // closures (CLOSED FOR WINTER BREAK) are ignored, not calendar cells
     var s = day0(n.start), e = n.multi ? day0(n.end) : s;
     for (var d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) put(key(d), n);
+    if (n.closed) {
+      var ce = day0(n.end);
+      for (var cd = new Date(s); cd <= ce; cd.setDate(cd.getDate() + 1)) closedDays[key(cd)] = true;
+    }
     lastM = Math.max(lastM, e.getFullYear() * 12 + e.getMonth());
     earliestM = Math.min(earliestM, s.getFullYear() * 12 + s.getMonth());
   });
@@ -1121,11 +1129,13 @@ SCRIPT = r"""
     var cells = Math.ceil((first.getDay() + lastDay) / 7) * 7;
     var day = new Date(y, mo, 1 - first.getDay()), firstShowDay = null;
     for (var i = 0; i < cells; i++) {
-      var k = key(day), inMonth = day.getMonth() === mo;
-      var c = el("div", "cell" + (inMonth ? "" : " out") + (k < today ? " past" : "") + (k === today ? " today" : ""));
+      var k = key(day), inMonth = day.getMonth() === mo, closed = !!closedDays[k];
+      var c = el("div", "cell" + (inMonth ? "" : " out") + (k < today ? " past" : "") + (k === today ? " today" : "") + (closed ? " closed" : ""));
       c.dataset.day = k;
+      if (closed) c.setAttribute("aria-disabled", "true");
       c.appendChild(el("span", "n", String(day.getDate())));
       var list = inMonth ? (byDay[k] || []) : [];
+      var usable = list.filter(function (n) { return !n.closed; });
       list.filter(function (n) { return n.multi; }).forEach(function (n) {
         var sp = el("a", "span" + (n.closed ? " closed" : "")); link(sp, n); sp.title = n.title;
         var sk = n.start.slice(0, 10), ek = n.end.slice(0, 10);
@@ -1134,7 +1144,7 @@ SCRIPT = r"""
         sp.textContent = (k === sk || day.getDay() === 0 || day.getDate() === 1) ? n.title : " ";
         c.appendChild(sp);
       });
-      list.filter(function (n) { return !n.multi; }).forEach(function (n) {
+      list.filter(function (n) { return !n.multi && !n.closed; }).forEach(function (n) {
         var a = el("a", "ev"); link(a, n);
         if (n.poster || n.image) { var im = el("img"); im.src = n.poster || n.image + "?format=300w"; im.alt = ""; im.loading = "lazy";
           a.appendChild(im); }
@@ -1143,9 +1153,9 @@ SCRIPT = r"""
         if (n.label) a.appendChild(el("span", "tag", n.label));
         c.appendChild(a);
       });
-      if (list.length) {
+      if (usable.length && !closed) {
         c.className += " has";
-        if (list.every(function (n) { return n.multi; })) c.className += " only-span";
+        if (usable.every(function (n) { return n.multi; })) c.className += " only-span";
         if (!firstShowDay && k >= today) firstShowDay = k;
         c.addEventListener("click", function (ev) {
           if (!phone.matches) return;
@@ -1181,20 +1191,27 @@ SCRIPT = r"""
     var d0 = day0(P.first), n = 0, firstShow = null;
     for (var r = 0; r < P.ys.length - 1; r++) for (var c = 0; c < 7; c++, n++) {
       var d = new Date(d0); d.setDate(d0.getDate() + n);
-      var k = key(d), list = byDay[k] || [];
-      var b = el("button", "hit" + (list.length ? " has" : "") + (k === today ? " today" : "")); b.type = "button"; b.dataset.day = k;
+      var k = key(d), list = (byDay[k] || []).filter(function (x) { return !x.closed; }), closed = !!closedDays[k];
+      var b = el("button", "hit" + (list.length && !closed ? " has" : "") + (k === today && !closed ? " today" : "") + (closed ? " closed" : ""));
+      b.type = "button"; b.dataset.day = k;
       b.style.left = (P.xs[c] / P.w * 100) + "%"; b.style.width = ((P.xs[c + 1] - P.xs[c]) / P.w * 100) + "%";
       b.style.top = (P.ys[r] / P.h * 100) + "%"; b.style.height = ((P.ys[r + 1] - P.ys[r]) / P.h * 100) + "%";
-      b.setAttribute("aria-label", NAMES[d.getMonth()] + " " + d.getDate() +
-        (list.length ? ": " + list.map(function (x) { return x.title; }).join("; ") : ""));
-      b.addEventListener("click", function () {
-        // tapping the chosen day again puts the poster back with no day chosen
-        selected = selected === this.dataset.day ? null : this.dataset.day;
-        reveal = !!selected; showDay();
-        if (selected && framed) parent.postMessage({ type: "nofun-cal-where" }, "*");
-      });
-      if (!firstShow && list.length && k >= today && d.getMonth() === mo) firstShow = k;
-      hoverable(b, k);
+      if (closed) {
+        b.setAttribute("aria-disabled", "true");
+        b.setAttribute("aria-label", NAMES[d.getMonth()] + " " + d.getDate() + ": closed");
+        b.tabIndex = -1;
+      } else {
+        b.setAttribute("aria-label", NAMES[d.getMonth()] + " " + d.getDate() +
+          (list.length ? ": " + list.map(function (x) { return x.title; }).join("; ") : ""));
+        b.addEventListener("click", function () {
+          // tapping the chosen day again puts the poster back with no day chosen
+          selected = selected === this.dataset.day ? null : this.dataset.day;
+          reveal = !!selected; showDay();
+          if (selected && framed) parent.postMessage({ type: "nofun-cal-where" }, "*");
+        });
+        hoverable(b, k);
+      }
+      if (!firstShow && list.length && !closed && k >= today && d.getMonth() === mo) firstShow = k;
       stage.appendChild(b);
     }
     grid.appendChild(wrap);
@@ -1502,6 +1519,7 @@ SCRIPT = r"""
   // Phones: the grid is too narrow for flyers, so the chosen day's shows appear under it.
   function showDay() {
     var grid = document.getElementById("grid"), box = grid.querySelector(".daylist");
+    if (selected && closedDays[selected]) selected = null;
     grid.querySelectorAll(".sel").forEach(function (c) { c.classList.remove("sel"); });
     box.textContent = "";
     box.classList.toggle("empty", !selected);
@@ -1517,7 +1535,7 @@ SCRIPT = r"""
     if (trace) trace(selected);
     if (selected) {
       var ol = el("ol");
-      (byDay[selected] || []).forEach(function (n) {
+      (byDay[selected] || []).filter(function (n) { return !n.closed; }).forEach(function (n) {
         // same shared card as the list rows
         ol.appendChild(makeCard(n));
       });

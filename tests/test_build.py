@@ -180,9 +180,10 @@ class Build(unittest.TestCase):
 
     def test_closed_cells_ignored_and_inner_line_traced(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
-        # CLOSED listings stay out of the calendar cells/hit areas and the upcoming list
-        self.assertIn("if (n.closed) return;   // closures (CLOSED FOR WINTER BREAK) are ignored, not calendar cells", build.SCRIPT)
+        # CLOSED listings no longer become selectable calendar cells or upcoming-list cards
+        self.assertIn("closedDays[key(cd)] = true;", build.SCRIPT)
         self.assertIn("if (n.closed) return;                          // no closures in the upcoming list", build.SCRIPT)
+        self.assertIn("list.filter(function (n) { return !n.multi && !n.closed; })", build.SCRIPT)
         # doubled poster lines: trace only the inner line, not the outer rule
         self.assertIn("innermost line only, never the doubled outer rule", build.SCRIPT)
         self.assertNotIn("the doubled outer line", build.SCRIPT)
@@ -470,6 +471,30 @@ class Build(unittest.TestCase):
             page = (out / "index.html").read_text("utf-8")
             self.assertIn('posters/picked.jpg?v=', page)   # picked poster rides in the night data JSON
             self.assertIn('<ol class="list" id="list"></ol>', page)  # rows are rendered from that data by makeCard
+
+    def test_closed_days_cannot_be_selected(self):
+        from build import Night
+        closed = Night(uid="closed@t", title="CLOSED FOR WINTER BREAK",
+                      start="2027-01-01T12:00:00-05:00", end="2027-01-03T12:00:00-05:00",
+                      page_url="https://www.nofuntroy.com/events/closed-for-winter-break",
+                      ticket_url=None, label="CLOSED FOR WINTER BREAK", image=None)
+        show = Night(uid="show@t", title="Open Mic", start="2027-01-04T20:00:00-05:00",
+                     end="2027-01-04T23:00:00-05:00", page_url="https://www.nofuntroy.com/events/open-mic",
+                     ticket_url=None, label=None, image=None)
+        page = build.build_html([closed, show], build.SITE_URL, NOW)
+        self.assertIn("CLOSED FOR WINTER BREAK", page)
+        # closedDays covers all three days; poster buttons and grid cells get disabled markers
+        self.assertIn("var byDay = {}, closedDays = {}", build.SCRIPT)
+        self.assertIn("for (var cd = new Date(s); cd <= ce; cd.setDate(cd.getDate() + 1)) closedDays[key(cd)] = true;", build.SCRIPT)
+        self.assertIn('b.setAttribute("aria-disabled", "true");', build.SCRIPT)
+        self.assertIn('b.setAttribute("aria-label", NAMES[d.getMonth()] + " " + d.getDate() + ": closed");', build.SCRIPT)
+        self.assertIn("b.tabIndex = -1;", build.SCRIPT)
+        self.assertIn('+ (closed ? " closed" : "")', build.SCRIPT)
+        self.assertIn(".hit.closed { pointer-events:none; cursor:default; }", page)
+        self.assertIn("if (usable.length && !closed) {", build.SCRIPT)
+        self.assertIn("if (selected && closedDays[selected]) selected = null;", build.SCRIPT)
+        # the closed span still draws on the plain grid
+        self.assertIn('var sp = el("a", "span" + (n.closed ? " closed" : ""));', build.SCRIPT)
 
     def test_pick_with_no_listing_prints_line(self):
         import contextlib
