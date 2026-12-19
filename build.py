@@ -786,7 +786,7 @@ a { color:inherit; }
 .ico:hover { background:var(--fg); color:var(--bg); }
 .acts .share.done { background:var(--fg); color:var(--bg); }
 @keyframes vcr-pulse {
-  0%, 45%, 55%, 100% { opacity:.55; }
+  0%, 35%, 65%, 100% { opacity:.55; }
   50% { opacity:1; }
 }
 h2 { font-weight:400; font-size:24px; margin:28px 0 8px; border-bottom:1px solid var(--line); padding-bottom:6px; }
@@ -1023,6 +1023,7 @@ SCRIPT = r"""
   nights.forEach(function (n) {
     n.multi = (Date.parse(n.end) - Date.parse(n.start)) / 36e5 > 30;
     n.closed = /closed/i.test(n.title);
+    if (n.closed) return;   // closures (CLOSED FOR WINTER BREAK) are ignored, not calendar cells
     var s = day0(n.start), e = n.multi ? day0(n.end) : s;
     for (var d = new Date(s); d <= e; d.setDate(d.getDate() + 1)) put(key(d), n);
     lastM = Math.max(lastM, e.getFullYear() * 12 + e.getMonth());
@@ -1227,9 +1228,9 @@ SCRIPT = r"""
       }
     }
     // One edge of the box, within B of the saved line. Lines are runs of rows (or columns) that are mostly
-    // ink. Where the poster doubles a line, the inner one bounds this box and the outer one sits just past
-    // it: the band covers both, and "in" is the band's inner side, past which nothing is drawn. A thick
-    // border keeps only its inner 7px; a solid black area or no line at all gets a plain 10px bar.
+    // ink. Where the poster doubles a line, only the inner line is traced (the outer one stays the poster's
+    // own rule), and "in" is the band's inner side, past which nothing is drawn. A thick border keeps only
+    // its inner 7px; a solid black area or no line at all gets a plain 10px bar.
     function edge(nom, lo, hi, across, inward) {
       var a = Math.max(0, nom - B), b = Math.min(across ? P.w : P.h, nom + B), f = [], ls = [];
       for (var p = a; p < b; p++) {
@@ -1247,8 +1248,7 @@ SCRIPT = r"""
       if (!ls.length) return { band: [nom - 5, nom + 5], inn: inward > 0 ? nom + 5 : nom - 5 };
       if (inward < 0) ls = ls.map(function (r) { return [-r[1], -r[0]]; }).reverse();   // work as if inward > 0
       var k = ls.length - 1, lo2 = ls[k][0], hi2 = ls[k][1];
-      if (hi2 - lo2 > 8) lo2 = hi2 - 6;
-      while (k > 0 && lo2 - ls[k - 1][1] <= 10) { k--; lo2 = ls[k][0]; }   // the doubled outer line
+      if (hi2 - lo2 > 8) lo2 = hi2 - 6;   // innermost line only, never the doubled outer rule
       if (inward < 0) { var t = lo2; lo2 = -hi2; hi2 = -t; }
       lo2 = a + lo2 - 2; hi2 = a + hi2 + 2;
       return { band: [lo2, hi2], inn: inward > 0 ? hi2 : lo2 };
@@ -1487,6 +1487,7 @@ SCRIPT = r"""
     var box = document.getElementById("list");
     if (!box) return;
     nights.forEach(function (n) {
+      if (n.closed) return;                          // no closures in the upcoming list
       if (Date.parse(n.end) < Date.now()) return;   // upcoming rows only; past cells stay tappable on the grid
       box.appendChild(makeCard(n));
     });

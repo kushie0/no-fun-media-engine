@@ -178,6 +178,15 @@ class Build(unittest.TestCase):
         self.assertIn(".cell.past", page)
         self.assertIn(".list .night.gone", page)
 
+    def test_closed_cells_ignored_and_inner_line_traced(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        # CLOSED listings stay out of the calendar cells/hit areas and the upcoming list
+        self.assertIn("if (n.closed) return;   // closures (CLOSED FOR WINTER BREAK) are ignored, not calendar cells", build.SCRIPT)
+        self.assertIn("if (n.closed) return;                          // no closures in the upcoming list", build.SCRIPT)
+        # doubled poster lines: trace only the inner line, not the outer rule
+        self.assertIn("innermost line only, never the doubled outer rule", build.SCRIPT)
+        self.assertNotIn("the doubled outer line", build.SCRIPT)
+
     def test_compact_controls_picker_and_posters(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
         # icon-only add-to-calendar/share buttons, inline label
@@ -274,6 +283,7 @@ class Build(unittest.TestCase):
         key = page[page.index('@keyframes vcr-pulse'):]
         key = key[:key.index('}') + 1]
         assert 'opacity' in key and 'border-color' not in key and 'outline-color' not in key and 'box-shadow' not in key
+        assert '0%, 35%, 65%, 100% { opacity:.55; }' in key   # same 2.8s rate, 3x longer fade
         assert 'border:4px solid rgba(224,37,27,.55); border-radius:4px' in page  # month text edges (thicker, 12-16)
 
     def test_eventbrite_facts_show_only_doors_21_plus_summary_and_sold_out(self):
