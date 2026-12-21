@@ -31,8 +31,10 @@ import html
 import json
 import math
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass, field
@@ -763,6 +765,7 @@ def load_posters(out: Path) -> dict:
         if not isinstance(raw, dict):
             raw = {}
     picks = calendar_picks.load(out / "posters" / "picks.json")
+    base = dict(raw)                        # posters.json as written: "closed" lives here, even under a pick
     raw = {**raw, **calendar_picks.month_posters(picks)}
     good = {}
     for month, e in (raw.items() if isinstance(raw, dict) else []):
@@ -780,7 +783,96 @@ def load_posters(out: Path) -> dict:
         ver = hashlib.sha256((out / e["src"]).read_bytes()).hexdigest()[:8]
         good[month] = {"src": e["src"] + "?v=" + ver, "first": e["first"], "w": e["w"], "h": e["h"],
                        "xs": e["xs"], "ys": e["ys"]}
+        # "closed": the days the poster prints CLOSED (cached by cache_closed_days); absent until OCR has run
+        src = e if "closed" in e else base.get(month)
+        if isinstance(src, dict) and "closed" in src:
+            days = src["closed"] if isinstance(src["closed"], list) else []
+            good[month]["closed"] = sorted({d for d in days if isinstance(d, str) and CLOSED_DAY_RE.match(d)})
     return good
+
+
+# ---------------------------------------------------------------- closed cells on the poster
+
+CLOSED_CELL_RE = re.compile(r"\bCLOSE[DS]?\b", re.I)
+
+
+def poster_grid_days(P: dict) -> list[tuple[str, int, int, int, int]]:
+    """Each day cell of a poster's grid: (day, x0, y0, x1, y1) in the image's pixels, the same boxes the page uses."""
+    d0 = datetime.strptime(P["first"], "%Y-%m-%d")
+    cells = []
+    for r in range(len(P["ys"]) - 1):
+        for c in range(7):
+            day = (d0 + timedelta(days=r * 7 + c)).strftime("%Y-%m-%d")
+            cells.append((day, round(P["xs"][c]), round(P["ys"][r]), round(P["xs"][c + 1]), round(P["ys"][r + 1])))
+    return cells
+
+
+def ocr_closed_cells(poster: Path, P: dict) -> list[str] | None:
+    """Days whose poster cell prints CLOSED: ImageMagick crops each cell, tesseract reads it.
+
+    Returns None when a tool is missing or a crop fails, so nothing is cached and the next build tries again.
+    A cell is read as printed first, then inverted (white type on the black winter-break box).
+    """
+    magick = shutil.which("magick") or shutil.which("convert")
+    tesseract = shutil.which("tesseract")
+    if not magick or not tesseract:
+        print("closed days: magick/convert or tesseract is missing; no OCR", file=sys.stderr)
+        return None
+    found = []
+    with tempfile.TemporaryDirectory() as td:
+        for day, x0, y0, x1, y1 in poster_grid_days(P):
+            crop = Path(td) / f"{day}.png"
+            # inset 10 px so the neighbouring cells' type stays out of the crop
+            geo = f"{x1 - x0 - 20}x{y1 - y0 - 20}+{x0 + 10}+{y0 + 10}"
+            try:
+                subprocess.run([magick, str(poster), "-crop", geo, "+repage", "-colorspace", "gray", str(crop)],
+                               check=True, capture_output=True, timeout=60)
+                texts = []
+                for flip in ([], ["-negate"]):
+                    inv = Path(td) / f"{day}-inv.png"
+                    if flip:
+                        subprocess.run([magick, str(crop), "-negate", str(inv)], check=True,
+                                       capture_output=True, timeout=60)
+                    src = inv if flip else crop
+                    read = subprocess.run([tesseract, str(src), "stdout", "--psm", "6"], check=True,
+                                          capture_output=True, text=True, timeout=60)
+                    texts.append(read.stdout)
+                    if CLOSED_CELL_RE.search(read.stdout):
+                        break
+            except (OSError, subprocess.SubprocessError) as exc:
+                print(f"closed days: OCR failed on {day} ({exc}); not cached", file=sys.stderr)
+                return None
+            if any(CLOSED_CELL_RE.search(t) for t in texts):
+                found.append(day)
+    return sorted(found)
+
+
+def cache_closed_days(out: Path, posters: dict) -> None:
+    """Fill each month's "closed" list by OCR, once: posters/posters.json keeps it, later builds only read it.
+
+    A month whose "closed" is already in posters.json (even []) is left alone. If OCR cannot run, the month
+    has no "closed" list and the page shows its cells open; a hand list can go in posters.json by hand.
+    """
+    f = out / "posters" / "posters.json"
+    try:
+        raw = json.loads(f.read_text("utf-8"))
+    except (OSError, ValueError):
+        return
+    if not isinstance(raw, dict):
+        return
+    changed = False
+    for month, P in posters.items():
+        if "closed" in P or not isinstance(raw.get(month), dict):   # picks-only months are not cached
+            continue
+        days = ocr_closed_cells(out / P["src"].split("?", 1)[0], P)
+        if days is None:
+            continue
+        raw[month]["closed"] = days
+        P["closed"] = days
+        changed = True
+        print(f"closed days {month}: {', '.join(days) or 'none'} (read from the poster)")
+    if changed:
+        f.write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n", "utf-8")
 
 
 TEMPLATE = """<!DOCTYPE html>
@@ -1092,6 +1184,8 @@ SCRIPT = r"""
   // closed_days.json: days closed with no listing get the same treatment as a /closed/i listing's days.
   var closedEl = document.getElementById("closed");
   JSON.parse((closedEl && closedEl.textContent) || "[]").forEach(function (k) { closedDays[k] = true; });
+  // posters.json's "closed": the days a month's poster prints CLOSED on its cell (read at build time)
+  Object.keys(posters).forEach(function (m) { (posters[m].closed || []).forEach(function (k) { closedDays[k] = true; }); });
   var thisM = +today.slice(0, 4) * 12 + (+today.slice(5, 7) - 1);
   // Month chooser and prev/next only see months that have a monthly calendar poster image
   // (posters/YYYY-MM.jpg in posters.json). New monthly images appear automatically; list rows
@@ -1237,6 +1331,7 @@ SCRIPT = r"""
     im.alt = "No Fun " + NAMES[mo] + " " + y + " calendar poster";
     im.addEventListener("load", tell); stage.appendChild(im); wrap.appendChild(stage);
     trace = posterLines(stage, wrap, im, P);
+    trace.after = function () { place(); };   // the pop-up follows the border when the size slider moves
     var d0 = day0(P.first), n = 0, firstShow = null;
     for (var r = 0; r < P.ys.length - 1; r++) for (var c = 0; c < 7; c++, n++) {
       var d = new Date(d0); d.setDate(d0.getDate() + n);
@@ -1280,6 +1375,7 @@ SCRIPT = r"""
     var cv = el("canvas", "lines"), cvToday = el("canvas", "lines today"), cvTitle = el("canvas", "lines title"),
         cvHov = el("canvas", "lines hov");
     var dark = null, want = null, hov = null, shapes = {}, B = 30, M = 22, GROW = 5, pct = 110, HOV = 1.0;
+    var halo = null;   // the chosen day's red border on the poster: its outer edge (halo and glow), in poster pixels
     [cv, cvToday, cvTitle, cvHov].forEach(function (c) { c.width = P.w; c.height = P.h; stage.appendChild(c); });
     function read(src) {
       var t = document.createElement("canvas"); t.width = P.w; t.height = P.h;
@@ -1337,6 +1433,7 @@ SCRIPT = r"""
       var g = target.getContext("2d");
       if (!g) return;
       g.clearRect(0, 0, P.w, P.h);
+      if (target === cv) halo = null;
       if (!dark || !box) return;
       var x0 = box[0], y0 = box[1], x1 = box[2], y1 = box[3];
       var T = edge(y0, x0 + M, x1 - M, false, 1), D = edge(y1, x0 + M, x1 - M, false, -1),
@@ -1380,7 +1477,63 @@ SCRIPT = r"""
       //    resizing a selection in a paint program: the line, its thickness, the glow and the inner edge
       //    all grow by pct together, so the show text stays inside it
       var sc = scale || pct / 100, mx = (L.inn + R.inn) / 2, my = (T.inn + D.inn) / 2;
+      if (target === cv) {
+        innerFill(g, sc, mx, my, T, D, L, R);                  // under the sheet, so the dark red line stays on top
+        halo = haloOf(full, fx, fy, sc, mx, my);
+      }
       g.drawImage(full, mx - (mx - fx) * sc, my - (my - fy) * sc, full.width * sc, full.height * sc);
+    }
+    // The inside of the scaled dark red line, filled up to the poster's own inner black line in the lighter red.
+    // Each row (a column, on a top or bottom edge) walks inward from the line's scaled inner side, up to 30 px,
+    // and ends at the last ink pixel of the first ink run it meets (a gap over 2 px ends a run). The ends give a
+    // median per side; a row with no run, or one more than 5 px off the median, takes the previous row's end.
+    function innerFill(g, sc, mx, my, T, D, L, R) {
+      var WALK = 30, TOL = 5;
+      function ink(x, y) { return x >= 0 && y >= 0 && x < P.w && y < P.h && dark[y * P.w + x] === 1; }
+      // one side: lines are rows (or, for cols, columns) walked from s0 in direction dir, between from and to
+      function side(cols, s0, dir, from, to) {
+        var ends = [], i, k, start = Math.round(s0), first, last, gap, on, p, v, prev = null, med, sorted;
+        for (i = from; i <= to; i++) {
+          first = -1; last = -1; gap = 0;
+          for (k = 0; k < WALK; k++) {
+            p = start + dir * k;
+            on = cols ? ink(i, p) : ink(p, i);
+            if (on) { if (first < 0) first = k; last = k; gap = 0; }
+            else if (first >= 0 && ++gap > 2) break;
+          }
+          ends.push(first < 0 ? null : start + dir * last);
+        }
+        sorted = ends.filter(function (e) { return e !== null; }).sort(function (a, b) { return a - b; });
+        if (!sorted.length) return;
+        med = sorted[sorted.length >> 1];
+        for (i = 0; i < ends.length; i++) {
+          v = ends[i];
+          if (v === null || Math.abs(v - med) > TOL) v = prev === null ? med : prev;
+          prev = v;
+          var a = Math.min(start, v), b = Math.max(start, v), line = from + i;
+          if (cols) g.fillRect(line, a, 1, b - a + 1); else g.fillRect(a, line, b - a + 1, 1);
+        }
+      }
+      var xL = mx + (L.inn - mx) * sc, xR = mx + (R.inn - mx) * sc, yT = my + (T.inn - my) * sc, yB = my + (D.inn - my) * sc;
+      g.save(); g.fillStyle = "rgb(224,37,27)";
+      side(false, xL, 1, Math.ceil(yT) + 1, Math.floor(yB) - 1);
+      side(false, xR, -1, Math.ceil(yT) + 1, Math.floor(yB) - 1);
+      side(true, yT, 1, Math.ceil(xL) + 1, Math.floor(xR) - 1);
+      side(true, yB, -1, Math.ceil(xL) + 1, Math.floor(xR) - 1);
+      g.restore();
+    }
+    // The red border's outer edge on the poster: the sheet's painted pixels (halo and glow), mapped as drawn.
+    function haloOf(full, fx, fy, sc, mx, my) {
+      var a;
+      try { a = full.getContext("2d").getImageData(0, 0, full.width, full.height).data; } catch (e) { return null; }
+      var x0 = full.width, y0 = full.height, x1 = -1, y1 = -1, px, py;
+      for (py = 0; py < full.height; py++) for (px = 0; px < full.width; px++) {
+        if (!a[(py * full.width + px) * 4 + 3]) continue;
+        if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py;
+      }
+      if (x1 < 0) return null;
+      return { x0: mx + (fx + x0 - mx) * sc, y0: my + (fy + y0 - my) * sc,
+               x1: mx + (fx + x1 + 1 - mx) * sc, y1: my + (fy + y1 + 1 - my) * sc };
     }
     // Hover: the cell's own traced edges and everything inside them as one silhouette, in one translucent
     // red layer, scaled by HOV (100%, the whole cell) about the cell's middle. Each cell's silhouette is made once.
@@ -1498,7 +1651,13 @@ SCRIPT = r"""
       g.strokeRect(box[0] - 2, box[1] - 2, box[2] - box[0] + 4, box[3] - box[1] + 4);
     }
     // the preview's size slider sends this (100 to 150); the page itself draws at pct
-    document.addEventListener("borderpct", function (e) { pct = +e.detail || 110; redraw(); });
+    document.addEventListener("borderpct", function (e) { pct = +e.detail || 110; redraw(); if (redraw.after) redraw.after(); });
+    // the chosen day's red border as the screen sees it (viewport pixels), or null when no day is chosen
+    redraw.halo = function () {
+      if (!halo) return null;
+      var sr = stage.getBoundingClientRect(), k = sr.width / P.w;
+      return { top: sr.top + halo.y0 * k, bottom: sr.top + halo.y1 * k, left: sr.left + halo.x0 * k, right: sr.left + halo.x1 * k };
+    };
     if (im.complete && im.naturalWidth) load(); else im.addEventListener("load", load);
     return redraw;
   }
@@ -1638,7 +1797,9 @@ SCRIPT = r"""
     var cell = document.querySelector('.hit[data-day="' + selected + '"]');
     if (!cell) return;
     var stage = box.parentNode, sr = stage.getBoundingClientRect(), cr = cell.getBoundingClientRect();
-    var w = box.offsetWidth, h = box.offsetHeight, gap = 6;
+    // Above or below the chosen day's red border (halo and glow) with 20px clear; without the border, the cell with 6px.
+    var ring = trace && trace.halo ? trace.halo() : null, ref = ring || cr, gap = ring ? 20 : 6;
+    var w = box.offsetWidth, h = box.offsetHeight;
     var side = phone.matches ? (sr.width - Math.min(w, sr.width)) / 2 : 8;
     var left = cr.left + cr.width / 2 - sr.left - w / 2;
     left = Math.max(side, Math.min(left, sr.width - w - side));
@@ -1648,16 +1809,16 @@ SCRIPT = r"""
     else if (view) { vTop = -view.top; vBot = vTop + view.vh; }
     else { vTop = sr.top; vBot = sr.bottom; }               // no word from the page: keep it on the poster
     vTop = Math.max(vTop, 0);
-    var above = cr.top - Math.max(vTop, sr.top) - gap, below = vBot - cr.bottom - gap;
+    var above = ref.top - Math.max(vTop, sr.top) - gap, below = vBot - ref.bottom - gap;
     // Open above only when the whole popup fits there; otherwise open below (the page can grow/scroll to it).
     var up = h <= above && (h > below || above >= below);
-    var top = up ? cr.top - sr.top - gap - h : cr.bottom - sr.top + gap;
+    var top = up ? ref.top - sr.top - gap - h : ref.bottom - sr.top + gap;
     box.style.left = Math.round(left) + "px"; box.style.top = Math.round(top) + "px";
     box.classList.toggle("up", up);
     if (reveal && (!framed || view)) {
       reveal = false;
       var bt = box.getBoundingClientRect().top, bb = bt + h;
-      var lo = Math.min(bt, up ? bt : cr.top), hi = Math.max(bb, up ? cr.bottom : bb);
+      var lo = Math.min(bt, up ? bt : ref.top), hi = Math.max(bb, up ? ref.bottom : bb);
       if (!framed) {
         var dy = hi + 12 > window.innerHeight ? hi + 12 - window.innerHeight : 0;
         if (lo - dy < 12) dy = lo - 12;
@@ -1744,6 +1905,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
     out.mkdir(parents=True, exist_ok=True)
     # A change to the page's design also counts, so a new layout goes out even on a quiet day.
     posters = load_posters(out)
+    cache_closed_days(out, posters)
     apply_picks(nights, out)
     previous = {}
     try:

@@ -577,6 +577,36 @@ class Build(unittest.TestCase):
         page = build.build_html(self.nights, build.SITE_URL, NOW, closed_days=[])
         self.assertIn('<script id="closed" type="application/json">[]</script>', page)
 
+    def test_poster_closed_list_disables_those_cells(self):
+        # a month's "closed" list (read from the printed CLOSED on its cells) makes those cells closed
+        grid = {"src": "posters/2026-12.jpg?v=x", "first": "2026-11-29", "w": 1440, "h": 1848,
+                "xs": [38, 233, 421, 614, 813, 1010, 1212, 1404], "ys": [621, 808, 992, 1176, 1356, 1564]}
+        page = build.build_html(self.nights, build.SITE_URL, NOW,
+                                posters={"2026-12": dict(grid, closed=["2026-12-24", "2026-12-25"])})
+        self.assertIn('"closed": ["2026-12-24", "2026-12-25"]', page)
+        # the page folds those days into closedDays, the same map the closed listings use
+        self.assertIn("(posters[m].closed || []).forEach(function (k) { closedDays[k] = true; });", build.SCRIPT)
+        self.assertIn("closed = !!closedDays[k];", build.SCRIPT)
+        # a closed poster cell gets no click, hover or pop-up, and is out of the tab order
+        self.assertIn('b.setAttribute("aria-disabled", "true");', build.SCRIPT)
+        self.assertIn("b.tabIndex = -1;", build.SCRIPT)
+        self.assertIn(".hit.closed { pointer-events:none; cursor:default; }", page)
+        self.assertIn("if (selected && closedDays[selected]) selected = null;", build.SCRIPT)
+
+    def test_poster_closed_list_is_read_from_posters_json_under_a_pick(self):
+        grid = {"src": "posters/2026-12.jpg", "first": "2026-11-29", "w": 1440, "h": 1848,
+                "xs": [38, 233, 421, 614, 813, 1010, 1212, 1404], "ys": [621, 808, 992, 1176, 1356, 1564]}
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "posters").mkdir()
+            (out / "posters" / "2026-12.jpg").write_bytes(b"jpg")
+            (out / "posters" / "posters.json").write_text(json.dumps({"2026-12": dict(grid, closed=["2026-12-24"])}), "utf-8")
+            taps = {"first": "2026-11-29", "w": 1440, "h": 1848, "xs": grid["xs"], "ys": grid["ys"], "placed": "hand"}
+            (out / "posters" / "picks.json").write_text(json.dumps({"version": 1, "listings": {}, "months": {
+                "2026-12": {"src": "posters/2026-12.jpg", "file": None, "picked_at": "", "taps": taps}}}), "utf-8")
+            # the pick replaces the entry, but the closed list still comes from posters.json
+            self.assertEqual(build.load_posters(out)["2026-12"]["closed"], ["2026-12-24"])
+
     def test_pick_with_no_listing_prints_line(self):
         import contextlib
         import io
