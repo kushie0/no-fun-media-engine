@@ -14,6 +14,9 @@ html,body { margin:0; background:var(--bg); color:var(--fg);
 a { color:inherit; }
 .wrap { --pad:clamp(8px, 2vw, 24px); max-width:none; margin:0; padding:8px var(--pad) 16px; }   /* fills whatever width it is given, phone to wide screen */
 .grid { position:relative; }
+/* a chosen day pins the calendar block so its selected cell (and red border / pop-up) stays on screen;
+   SCRIPT pinGrid() sets --stick-top. Without a chosen day the class is absent and the grid scrolls as before. */
+.calpar > .grid.pin { position:sticky; top:var(--stick-top, 0px); z-index:5; background:var(--bg); }
 .navbtn { background:none; border:1px solid var(--fg); color:var(--fg);
   font:inherit; font-size:14px; padding:6px 12px; cursor:pointer; text-decoration:none; display:inline-block; }
 /* add to calendar and share: icon-only buttons on the same line as the label */
@@ -176,7 +179,9 @@ ol { list-style:none; margin:0; padding:0; }
   .wrap { display:grid; justify-content:center; align-items:start;
     grid-template-columns:minmax(0, calc((var(--vh, 100vh) - 72px) * var(--par, .78))) clamp(300px, 32vw, 420px);
     grid-template-areas:"grid acts" "grid list"; column-gap:clamp(16px, 2vw, 28px); }
-  .grid { grid-area:grid; }
+  .calpar { display:contents; }
+  .grid { grid-area:grid; position:relative; top:auto; }
+  .calpar > .grid.pin { position:relative; top:auto; }
   .acts { grid-area:acts; margin:0 0 8px; }
   .list { grid-area:list; grid-template-columns:1fr; margin-top:0;
     max-height:calc(var(--vh, 100vh) - 84px); overflow-y:auto; overscroll-behavior:contain;
@@ -219,12 +224,14 @@ ol { list-style:none; margin:0; padding:0; }
 </head>
 <body>
 <div class="wrap">
+  <div class="calpar" id="calpar">
   <div class="grid" id="grid"></div>
   <div class="acts">
     <span class="lbl">Add to your calendar</span>
     <a class="ico" href="webcal://kushie0.github.io/no-fun-media-engine/calendar.ics" target="_top" aria-label="Add to Apple Calendar (iCal)" title="Add to iCal"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg></a>
     <a class="ico" href="https://calendar.google.com/calendar/r?cid=webcal%3A%2F%2Fkushie0.github.io%2Fno-fun-media-engine%2Fcalendar.ics" target="_blank" rel="noopener" aria-label="Add to Google Calendar" title="Add to Google Calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"/></svg></a>
     <button type="button" class="ico share" id="share" aria-label="Share this page" title="Share this page"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5"/><path d="M8 10H6a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9a1 1 0 0 0-1-1h-2"/></g></svg></button>
+  </div>
   </div>
   <ol class="list" id="list"></ol>
 </div>
@@ -270,7 +277,7 @@ ol { list-style:none; margin:0; padding:0; }
     h = h % 12 || 12; return h + (m === "00" ? "" : ":" + m) + " " + ap; }
   // Only an upcoming show with an Eventbrite listing links out (to its tickets); every other show has no link.
   function link(a, n) {
-    if (Date.parse(n.end) < Date.now() || !n.ticket_url) return;
+    if (ended(n) || !n.ticket_url) return;
     a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener"; }
 
   // Today at the venue, not wherever the reader is.
@@ -278,6 +285,8 @@ ol { list-style:none; margin:0; padding:0; }
   try { today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York",
           year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date()); }
   catch (e) { today = key(new Date()); }
+  // A night has ended once its last day (venue-local date) is before today: tonight's and today's shows are still upcoming.
+  function ended(n) { return n.end.slice(0, 10) < today; }
 
   // A listing that runs past the next day (a closure, a run of nights) shows as a bar across its days.
   // closedDays marks every day a /closed/i listing covers (start through end, local time); those
@@ -444,7 +453,7 @@ ol { list-style:none; margin:0; padding:0; }
     var wrap = el("div", "pwrap"), stage = el("div", "pstage"), im = el("img");
     im.src = P.src; im.width = P.w; im.height = P.h;
     im.alt = "No Fun " + NAMES[mo] + " " + y + " calendar poster";
-    im.addEventListener("load", tell); stage.appendChild(im); wrap.appendChild(stage);
+    im.addEventListener("load", function () { pinGrid(); tell(); }); stage.appendChild(im); wrap.appendChild(stage);
     trace = posterLines(stage, wrap, im, P);
     trace.after = function () { place(); };   // the pop-up follows the border when the size slider moves
     var d0 = day0(P.first), n = 0, firstShow = null;
@@ -481,7 +490,7 @@ ol { list-style:none; margin:0; padding:0; }
     stage.appendChild(monthPick);
     // The day's posters sit right above or below the tapped day (place() picks the side).
     stage.appendChild(el("div", "daylist pop"));
-    if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(stage);
+    if (window.ResizeObserver) new ResizeObserver(function () { place(); pinGrid(); }).observe(stage);
     showDay();
   }
 
@@ -802,7 +811,7 @@ ol { list-style:none; margin:0; padding:0; }
       dims = [n.image_w, n.image_h];
     }
     if (dims) li.style.setProperty("--ar", dims[0] + " / " + dims[1]);
-    var past = Date.parse(li.dataset.end) < Date.now();
+    var past = ended(n);
     if (past) li.classList.add("was");
     li.style.setProperty("--ps", posterShare(n, past));
     var fl = el("span", "flyer");
@@ -850,7 +859,7 @@ ol { list-style:none; margin:0; padding:0; }
     if (!box) return;
     nights.forEach(function (n) {
       if (n.closed) return;                          // no closures in the upcoming list
-      if (Date.parse(n.end) < Date.now()) return;   // upcoming rows only; past cells stay tappable on the grid
+      if (ended(n)) return;                          // upcoming rows: tonight and later; past cells stay tappable on the grid
       box.appendChild(makeCard(n));
     });
   }
@@ -872,6 +881,7 @@ ol { list-style:none; margin:0; padding:0; }
       if (c) c.classList.add("sel");
     }
     if (trace) trace(selected);
+    pinGrid();
     if (selected) {
       var ol = el("ol");
       (byDay[selected] || []).filter(function (n) { return !n.closed; }).forEach(function (n) {
@@ -883,6 +893,24 @@ ol { list-style:none; margin:0; padding:0; }
     }
     place();
     tell();
+  }
+
+  // Sticky calendar: with a day chosen, the calendar block (grid, and on phones the day's shows under it) pins
+  // so the day's cell, its red border and the pop-up stay on screen. CSS sticky can only travel within its
+  // parent (#calpar, which ends where the upcoming list starts), so the block releases there and scrolls on.
+  // top = min(0, 12 - cellTop, viewport - 12 - cellBottom), all measured inside the block (scrolling does not change them).
+  // No chosen day: no class, no --stick-top, the block scrolls as it always did.
+  function pinGrid() {
+    var g = document.getElementById("grid");
+    if (!g) return;
+    var cell = selected && !framed ? g.querySelector('[data-day="' + selected + '"]') : null;
+    g.classList.toggle("pin", !!cell);
+    if (!cell) { g.style.removeProperty("--stick-top"); return; }
+    var ring = trace && trace.halo ? trace.halo() : null;     // the poster's red border, when drawn
+    var gr = g.getBoundingClientRect(), cr = cell.getBoundingClientRect();
+    var top = (ring ? ring.top : cr.top) - gr.top, bottom = (ring ? ring.bottom : cr.bottom) - gr.top;
+    var M = 12, t = Math.min(0, M - top, window.innerHeight - M - bottom);
+    g.style.setProperty("--stick-top", Math.round(t) + "px");
   }
 
   // The No Fun logo, for a show with no poster of its own.
@@ -973,7 +1001,7 @@ ol { list-style:none; margin:0; padding:0; }
     else applyView();
   }
   if (framed) askView();
-  addEventListener("resize", askView);
+  addEventListener("resize", function () { askView(); pinGrid(); });
 
   // Share: the phone's own share sheet where there is one, else copy the link.
   // The Squarespace code block passes its page's address as ?page=, so the share is the events page itself.

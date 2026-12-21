@@ -1,5 +1,6 @@
 """Run: python -m unittest discover -s tests"""
 import contextlib
+import dataclasses
 import io
 import json
 import sys
@@ -175,8 +176,8 @@ class Build(unittest.TestCase):
         # past-show path kept: calendar cell past class, data-end and was marker remain
         self.assertIn("li.dataset.end = n.end;", build.SCRIPT)
         self.assertIn("li.classList.add(\"was\")", build.SCRIPT)
-        self.assertIn("Date.parse(li.dataset.end) < Date.now()", build.SCRIPT)
-        self.assertIn("if (Date.parse(n.end) < Date.now()) return;", build.SCRIPT)
+        self.assertIn("var past = ended(n);", build.SCRIPT)
+        self.assertIn("if (ended(n)) return;", build.SCRIPT)
         self.assertIn(".cell.past", page)
         self.assertIn(".list .night.gone", page)
 
@@ -208,7 +209,7 @@ class Build(unittest.TestCase):
         assert 'for (var m = firstM; m <= lastM; m++)' not in page
         assert 'if (!posterMonths.length || posterMonths.indexOf(mi) < 0) return false;' in page
         assert '/^(\\d{4})-(0[1-9]|1[0-2])$/.exec(k)' in page
-        assert 'box.appendChild(makeCard(n))' in build.SCRIPT and 'if (Date.parse(n.end) < Date.now()) return;' in build.SCRIPT
+        assert 'box.appendChild(makeCard(n))' in build.SCRIPT and 'if (ended(n)) return;' in build.SCRIPT
         # popup stays inside the frame (opens below when full height does not fit above)
         assert 'h <= above' in page and 'vTop = Math.max(vTop, 0);' in page
         # red day/month outlines pulse; the selected printed event box draws at 110% (owner, 12-16)
@@ -714,6 +715,29 @@ class Build(unittest.TestCase):
         self.assertIn("@media (hover:none), (max-width:640px) {", page)
         self.assertNotIn("past-nudge", page)
         self.assertIn(".grid.poster .mnav .navbtn:not(:disabled):active", page)
+
+    def test_todays_shows_are_upcoming(self):
+        # "upcoming" is decided by the venue-local end date against today: a night dated today stays listed
+        self.assertIn("function ended(n) { return n.end.slice(0, 10) < today; }", build.SCRIPT)
+        self.assertIn("if (ended(n)) return;", build.SCRIPT)
+        self.assertIn("var past = ended(n);", build.SCRIPT)
+        self.assertIn("if (ended(n) || !n.ticket_url) return;", build.SCRIPT)
+        self.assertNotIn("Date.parse(n.end) < Date.now()", build.SCRIPT)
+        # a night dated 2026-12-20 is in the data the list is built from, with its venue-local times
+        tonight = dataclasses.replace(self.nights[0], uid="today@test", title="Tonight Test",
+                                      start="2026-12-20T19:00:00-05:00", end="2026-12-20T23:00:00-05:00")
+        page = build.build_html([tonight], build.SITE_URL, datetime(2026, 12, 20, 12, 0, tzinfo=build.TZ))
+        self.assertIn('"start": "2026-12-20T19:00:00-05:00"', page)
+        self.assertIn('"end": "2026-12-20T23:00:00-05:00"', page)
+
+    def test_calendar_block_sticks_to_the_chosen_day(self):
+        page = build.build_html(self.nights, build.SITE_URL, NOW)
+        self.assertIn('<div class="calpar" id="calpar">', page)          # parent ends where the upcoming list starts
+        self.assertIn(".calpar > .grid.pin { position:sticky; top:var(--stick-top, 0px);", page)
+        self.assertIn(".calpar > .grid.pin { position:relative; top:auto; }", page)   # desktop side-by-side: no sticking
+        self.assertIn("function pinGrid()", build.SCRIPT)
+        self.assertIn("Math.min(0, M - top, window.innerHeight - M - bottom)", build.SCRIPT)
+        self.assertIn('addEventListener("resize", function () { askView(); pinGrid(); });', build.SCRIPT)
 
 if __name__ == "__main__":
     unittest.main()
