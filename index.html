@@ -949,6 +949,7 @@ ol { list-style:none; margin:0; padding:0; }
     // the part of this page the reader can see (never above the iframe's own top edge)
     var vTop, vBot;
     if (!framed) { vTop = 0; vBot = window.innerHeight; }
+    else if (seen) { vTop = seen.top; vBot = seen.bottom; }  // the poster's visible part, from the observer below
     else if (view) { vTop = -view.top; vBot = vTop + view.vh; }
     else { vTop = sr.top; vBot = sr.bottom; }               // no word from the page: keep it on the poster
     vTop = Math.max(vTop, 0);
@@ -956,6 +957,12 @@ ol { list-style:none; margin:0; padding:0; }
     // Open above only when the whole popup fits there; otherwise open below (the page can grow/scroll to it).
     var up = h <= above && (h > below || above >= below);
     var top = up ? ref.top - sr.top - gap - h : ref.bottom - sr.top + gap;
+    // Follow the scroll (Hunter 12-20): while the day is on screen, keep the whole popup on screen too,
+    // sliding it along the visible part; it may then cover part of its own day's row.
+    if (ref.bottom > vTop && ref.top < vBot && h + 16 <= vBot - vTop) {
+      var st = sr.top + top, lo2 = vTop + 8, hi2 = vBot - 8 - h;
+      if (st < lo2) top += lo2 - st; else if (st > hi2) top -= st - hi2;
+    }
     box.style.left = Math.round(left) + "px"; box.style.top = Math.round(top) + "px";
     box.classList.toggle("up", up);
     if (reveal && (!framed || view)) {
@@ -1002,6 +1009,18 @@ ol { list-style:none; margin:0; padding:0; }
   }
   if (framed) askView();
   addEventListener("resize", function () { askView(); pinGrid(); });
+  // Re-place the popup as the page scrolls. In the Squarespace frame this page never sees the scroll, but an
+  // IntersectionObserver still reports which part of the poster is on the reader's screen (to ~1% of its height).
+  var seen = null, placing = 0;
+  function replace() { if (!placing) placing = requestAnimationFrame(function () { placing = 0; place(); }); }
+  if (!framed) addEventListener("scroll", replace, { passive: true });
+  else if (window.IntersectionObserver) {
+    var steps = []; for (var i = 0; i <= 100; i++) steps.push(i / 100);
+    new IntersectionObserver(function (es) {
+      var r = es[es.length - 1].intersectionRect;
+      seen = r.height > 0 ? { top: r.top, bottom: r.bottom } : null; replace();
+    }, { threshold: steps }).observe(document.getElementById("grid"));
+  }
 
   // Share: the phone's own share sheet where there is one, else copy the link.
   // The Squarespace code block passes its page's address as ?page=, so the share is the events page itself.
