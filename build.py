@@ -1058,6 +1058,8 @@ ol { list-style:none; margin:0; padding:0; }
 .daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:0; padding:0; width:100%; }
 .daylist.pop .night { width:100%; }
 .pwrap .daylist.pop.empty { display:none; }
+.pwrap .daylist.pop.glide { transition:top .24s cubic-bezier(.2,.7,.2,1), left .24s cubic-bezier(.2,.7,.2,1); }
+@media (prefers-reduced-motion: reduce) { .pwrap .daylist.pop.glide { transition:none; } }
 .daylist.pop .x { position:absolute; top:4px; right:4px; z-index:4; width:26px; height:26px;
   border:1px solid var(--fg); background:var(--bg); color:var(--fg); font-size:17px; line-height:1; cursor:pointer; padding:0; }
 
@@ -1819,9 +1821,11 @@ SCRIPT = r"""
   }
 
   // Put the popup right under the tapped day, or right over it when there's more room there on screen.
+  var glideBox = null, glideTop = 0, glideLeft = 0, glideUp = null, glideT = 0;
+  var calm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
   function place() {
     var box = document.querySelector(".pstage .daylist.pop");
-    if (!box || !selected || box.classList.contains("empty")) return;
+    if (!box || !selected || box.classList.contains("empty")) { glideBox = null; return; }
     var cell = document.querySelector('.hit[data-day="' + selected + '"]');
     if (!cell) return;
     var stage = box.parentNode, sr = stage.getBoundingClientRect(), cr = cell.getBoundingClientRect();
@@ -1848,7 +1852,15 @@ SCRIPT = r"""
       var st = sr.top + top, lo2 = vTop + 8, hi2 = vBot - 8 - h;
       if (st < lo2) top += lo2 - st; else if (st > hi2) top -= st - hi2;
     }
-    box.style.left = Math.round(left) + "px"; box.style.top = Math.round(top) + "px";
+    // Slide, don't jump (Hunter 12-20): when the popup flips sides, moves to another day, or jumps more than
+    // 40px in one go, it glides there; small per-frame scroll follows stay instant so it never trails the page.
+    var nl = Math.round(left), nt = Math.round(top);
+    if (glideBox === box && !calm.matches && (up !== glideUp || Math.abs(nt - glideTop) > 40 || Math.abs(nl - glideLeft) > 40)) {
+      box.classList.add("glide"); clearTimeout(glideT);
+      glideT = setTimeout(function () { box.classList.remove("glide"); }, 260);
+    }
+    glideBox = box; glideTop = nt; glideLeft = nl; glideUp = up;
+    box.style.left = nl + "px"; box.style.top = nt + "px";
     box.classList.toggle("up", up);
     if (reveal && (!framed || view)) {
       reveal = false;
