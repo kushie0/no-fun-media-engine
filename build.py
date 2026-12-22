@@ -264,7 +264,7 @@ def _same_show(a: Night, b: Night) -> bool:
     """Same local day, and the same listing link, or titles that share most of their words."""
     if datetime.fromisoformat(a.start).date() != datetime.fromisoformat(b.start).date():
         return False
-    if a.ticket_url and a.ticket_url == b.ticket_url:
+    if a.ticket_url and b.ticket_url and a.ticket_url.split("?")[0] == b.ticket_url.split("?")[0]:  # ?aff= tags differ per page
         return True
     wa, wb = _words(a.title), _words(b.title)
     if not wa or not wb:

@@ -420,6 +420,13 @@ class Build(unittest.TestCase):
         self.assertEqual(n.doors, "Doors 7 PM")
         self.assertEqual(n.age, "21+")
 
+    def test_same_ticket_link_with_a_tracking_tag_is_one_show(self):
+        mk = lambda title, link: build.Night(uid=title, title=title, start="2027-03-15T19:00:00-04:00", end="2027-03-15T23:00:00-04:00",
+                                             page_url="https://x/" + title[:3], ticket_url=link, label=None, image=None)
+        eb = mk("Crisis Isolation Presents: United By Fate", "https://www.eventbrite.com/e/t-1")
+        feed = mk("Cheap Heat / Taker / Killing Dream", "https://www.eventbrite.com/e/t-1?aff=ebdsoporgprofile")
+        self.assertEqual(len(build.merge_sources([eb], [feed], [])), 1)
+
     def test_sources_merge_eventbrite_then_feed_then_instagram(self):
         feed = build.Night(uid="sq@t", title="Trace: Mountains w/ Mallory", start="2026-12-20T20:00:00-05:00",
                            end="2026-12-20T23:00:00-05:00", page_url="https://www.nofuntroy.com/events/t",

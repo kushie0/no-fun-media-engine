@@ -64,11 +64,11 @@
    "src": "posters/2026-12-21_pc9ncahcla8ee63rjnwzbph7yrthxx.jpg"
   },
   "2026-12-22/d3swsezdkbyx5nnta3jywpcr7dtg9r": {
-   "file": null,
-   "listing_id": "d3swsezdkbyx5nnta3jywpcr7dtg9r",
    "night": "2026-12-22",
-   "picked_at": "2026-12-19T00:10:04-05:00",
-   "src": null
+   "listing_id": "d3swsezdkbyx5nnta3jywpcr7dtg9r",
+   "file": "26-12-19_vcrvortex_tuesday-december-22-naughty-nice-xmas_DhI_f8qNdJu.jpg",
+   "src": "posters/2026-12-22_d3swsezdkbyx5nnta3jywpcr7dtg9r.jpg",
+   "picked_at": "2026-12-22T15:26:02-05:00"
   },
   "2026-12-23/no-fun-holiday-karaoke-night": {
    "file": "26-12-16_byrdhouserecords_wednesday-12-23-at-no-fun-nofunshows-karaoke_DhBydNyN1nd.jpg",
@@ -92,18 +92,18 @@
    "src": "posters/2026-12-28_t728j5kjkt9cpxwdb8mekdda9dj9e3.jpg"
   },
   "2027-01-17/messer-chups-nicky-diamonds": {
-   "file": "27-01-17_messer-chups-nicky-diamonds.webp",
-   "listing_id": "messer-chups-nicky-diamonds",
    "night": "2027-01-17",
-   "picked_at": "2026-12-19T00:10:04-05:00",
-   "src": "posters/2027-01-17_messer-chups-nicky-diamonds.jpg"
+   "listing_id": "messer-chups-nicky-diamonds",
+   "file": "26-12-20_nofunshows_one-month-away-messer-chups-thenickydiamonds-kimonodragons518-shangri-lounger_DhLdLEqRZIy.png",
+   "src": "posters/2027-01-17_messer-chups-nicky-diamonds.png",
+   "picked_at": "2026-12-22T15:26:02-05:00"
   },
   "2027-01-23/temple-of-bones-intrusive-skull-mason-pawn-of-shame": {
-   "file": "27-01-23_temple-of-bones-intrusive-skull-mason-pawn-of-shame.webp",
-   "listing_id": "temple-of-bones-intrusive-skull-mason-pawn-of-shame",
    "night": "2027-01-23",
-   "picked_at": "2026-12-19T00:10:04-05:00",
-   "src": "posters/2027-01-23_temple-of-bones-intrusive-skull-mason-pawn-of-shame.jpg"
+   "listing_id": "temple-of-bones-intrusive-skull-mason-pawn-of-shame",
+   "file": "26-11-24_definitely-not-a-doctor_saturday-january-23rd-at-no-fun-temple-of_DgIqp0hy5yg.jpg",
+   "src": "posters/2027-01-23_temple-of-bones-intrusive-skull-mason-pawn-of-shame.jpg",
+   "picked_at": "2026-12-22T15:26:02-05:00"
   },
   "2027-02-06/saetia-easy-blame-burial-dance-daisy-chain": {
    "file": "26-12-08_pleaforguidance_saturday-february-6th-2027-doors-7pm-music_DgsgoHZRnLG.jpg",
@@ -118,6 +118,41 @@
    "night": "2027-03-27",
    "picked_at": "2026-12-14T00:00:00-05:00",
    "src": "posters/2027-03-27_efrim-manuel-menuck-and-tashi-dorji-present-bloom-and-ruin-one-leg-one-eye.jpg"
+  },
+  "2027-01-09/bimbo-nite-rave-bimbo-birthday-party-ages-21-wvalid-id": {
+   "night": "2027-01-09",
+   "listing_id": "bimbo-nite-rave-bimbo-birthday-party-ages-21-wvalid-id",
+   "file": "26-12-18_byrdhouserecords_byrdhouse-records-byrdhouserecords-x-hannahgor-presents-bimbo-nite_DhGCOpWvD1Q.jpg",
+   "src": "posters/2027-01-09_bimbo-nite-rave-bimbo-birthday-party-ages-21-wvalid-id.jpg",
+   "picked_at": "2026-12-22T15:26:02-05:00"
+  },
+  "2027-01-14/cheesy-snacks-saucer-hunter": {
+   "night": "2027-01-14",
+   "listing_id": "cheesy-snacks-saucer-hunter",
+   "file": "26-12-19_byrdhouserecords_byrdhouse-records-byrdhouserecords-presents-cheesy-snacks-cheesy-snacks_DhIo557hn5r.jpg",
+   "src": "posters/2027-01-14_cheesy-snacks-saucer-hunter.jpg",
+   "picked_at": "2026-12-22T15:26:02-05:00"
+  },
+  "2027-01-15/rare-dm-architrave-presented-by-hellseeker-future-ruins": {
+   "night": "2027-01-15",
+   "listing_id": "rare-dm-architrave-presented-by-hellseeker-future-ruins",
+   "file": "26-12-06_superdarkcollective_january-15-hellseeker-future-ruins-present_DgnmnETi9_k.jpg",
+   "src": "posters/2027-01-15_rare-dm-architrave-presented-by-hellseeker-future-ruins.jpg",
+   "picked_at": "2026-12-22T15:26:02-05:00"
+  },
+  "2027-02-05/wicca-phase-springs-eternal-trauma-ray": {
+   "night": "2027-02-05",
+   "listing_id": "wicca-phase-springs-eternal-trauma-ray",
+   "file": "26-12-04_byrdhouserecords_tickets-go-on-sale-at-10am-today-friday-12-4_DghtewvRJcM.jpg",
+   "src": "posters/2027-02-05_wicca-phase-springs-eternal-trauma-ray.jpg",
+   "picked_at": "2026-12-22T15:26:02-05:00"
+  },
+  "2027-03-05/nuovo-testamento-presented-by-hellseeker-club": {
+   "night": "2027-03-05",
+   "listing_id": "nuovo-testamento-presented-by-hellseeker-club",
+   "file": "26-12-19_hellseekerclub_nuovo-testamento-friday-march-5th-at-no_DhI31rWxqcJ.jpg",
+   "src": "posters/2027-03-05_nuovo-testamento-presented-by-hellseeker-club.jpg",
+   "picked_at": "2026-12-22T15:26:02-05:00"
   }
  },
  "months": {
@@ -151,6 +186,6 @@
    }
   }
  },
- "updated": "2026-12-14T00:00:00-05:00",
+ "updated": "2026-12-22T15:26:02-05:00",
  "version": 1
 }
