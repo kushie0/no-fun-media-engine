@@ -1,7 +1,7 @@
 {
- "digest": "f77ed4d5a9a51a11",
+ "digest": "b27e2a57a02f72d3",
  "look": "58c4e4cda68d",
- "generated": "2026-12-22T15:26:32.383106-05:00",
+ "generated": "2026-12-22T15:33:06.089984-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -1017,7 +1017,7 @@
    "ticket_url": "https://www.eventbrite.com/e/czr-entertainment-presents-trans-rage-a-benefit-for-transgender-law-center-tickets-2006353836334",
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797103238180-5PBKDZZE33D63MB1XW40/https%253A%252F%252Fcdn.webp",
-   "poster": null,
+   "poster": "posters/2027-01-16_trans-rage-a-benefit-for-transgender-law-center.webp?v=f7aff226",
    "big": false,
    "price": 13.08,
    "doors": null,
@@ -1027,8 +1027,8 @@
    "prices": [
     13.08
    ],
-   "poster_w": null,
-   "poster_h": null,
+   "poster_w": 1880,
+   "poster_h": 2501,
    "image_w": 1880,
    "image_h": 2501
   },
@@ -1359,7 +1359,7 @@
    "ticket_url": "https://www.eventbrite.com/e/scorched-earth-policy-humiliate-no-fun-tickets-2004648713265",
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797104129480-UC3VXPVT61262GLEMT7A/https%253A%252F%252Fcdn-2.webp",
-   "poster": null,
+   "poster": "posters/2027-02-07_albhc-scorched-earth-policy-humiliate-their-lies-burn-heard-no-more-the-otherside.webp?v=27c9b43b",
    "big": false,
    "price": 18.11,
    "doors": "Doors 3 PM",
@@ -1369,8 +1369,8 @@
    "prices": [
     18.11
    ],
-   "poster_w": null,
-   "poster_h": null,
+   "poster_w": 1880,
+   "poster_h": 1549,
    "image_w": 1880,
    "image_h": 1549
   },
