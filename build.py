@@ -137,7 +137,7 @@ def doors_text(value: object) -> str | None:
     m = re.match(r"\d{4}-\d{2}-\d{2}T(\d{2}):(\d{2})", str(value or ""))
     if not m:
         return None
-    t = datetime(2000, 1, 1, int(m.group(1)), int(m.group(2))).strftime("%-I:%M %p").replace(":00 ", " ")
+    t = datetime(2000, 1, 1, int(m.group(1)), int(m.group(2))).strftime("%I:%M %p").lstrip("0").replace(":00 ", " ")
     return f"Doors {t}"
 
 
