@@ -1,31 +1,9 @@
 {
- "digest": "164352e6193c54da",
+ "digest": "ff80e5ed66dc3d19",
  "look": "58c4e4cda68d",
- "generated": "2026-12-22T19:41:39.315324-05:00",
+ "generated": "2026-12-23T11:10:13.351169-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
-  {
-   "uid": "6acea28bf4fc8b1fdec176c3@nofuntroy.com",
-   "title": "No Division / Hundreds of AU / THIEV / Unfortune Teller",
-   "start": "2026-11-22T15:00:00.806000-05:00",
-   "end": "2026-11-22T23:00:00.806000-05:00",
-   "page_url": "https://www.nofuntroy.com/events/no-division-hundreds-of-au-thiev-unfortune-teller",
-   "ticket_url": "https://www.eventbrite.com/e/unitedvulture-presents-no-division-hundreds-of-au-thiev-unfortuneteller-tickets-2003172610201?aff=ebdsoporgprofile",
-   "label": null,
-   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1791926973865-QLSOU9MWY4ACOZRVKXZA/image-3.webp",
-   "poster": null,
-   "big": false,
-   "price": null,
-   "doors": null,
-   "age": null,
-   "about": null,
-   "sold_out": false,
-   "prices": [],
-   "poster_w": null,
-   "poster_h": null,
-   "image_w": 1880,
-   "image_h": 2350
-  },
   {
    "uid": "6a7cedade2a4e15d89848fed@nofuntroy.com",
    "title": "BYO Vinyl Night + All Day Happy Hour",
