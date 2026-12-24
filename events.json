@@ -1,31 +1,9 @@
 {
- "digest": "ff80e5ed66dc3d19",
+ "digest": "d58b8dfc09544bee",
  "look": "58c4e4cda68d",
- "generated": "2026-12-23T11:10:13.351169-05:00",
+ "generated": "2026-12-24T11:10:13.305820-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
-  {
-   "uid": "6a7cedade2a4e15d89848fed@nofuntroy.com",
-   "title": "BYO Vinyl Night + All Day Happy Hour",
-   "start": "2026-11-23T18:00:00.532000-05:00",
-   "end": "2026-11-23T23:00:00.532000-05:00",
-   "page_url": "https://www.nofuntroy.com/events/wgdb2ysnw96zmpgkacjswkemgle7f7",
-   "ticket_url": null,
-   "label": "FREE",
-   "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1786572254310-U2T2GY4N6SS32BZC1ITQ/BYOVplus.png.webp",
-   "poster": null,
-   "big": false,
-   "price": null,
-   "doors": null,
-   "age": null,
-   "about": null,
-   "sold_out": false,
-   "prices": [],
-   "poster_w": null,
-   "poster_h": null,
-   "image_w": 1500,
-   "image_h": 1875
-  },
   {
    "uid": "6a7cf003baed384113b1193f@nofuntroy.com",
    "title": "VCR Vortex - VHS Night: The Cable Guy (1996) / One Hour Photo (2002)",
