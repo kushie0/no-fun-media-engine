@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b05f00b14e7a707f2652630@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270124T000000Z
+DTEND:20270124T000000Z
+SUMMARY:Temple of Bones / Intrusive / Skull Mason / Pawn of Shame
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/temple-of-bones-intrusive-skull-mason-pawn
+ -of-shame-tickets-2005213945891
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/temple-of-bones-intrusive
+ -skull-mason-pawn-of-shame-tickets-2005213945891\nDetails: https://www.nof
+ untroy.com/events/temple-of-bones-intrusive-skull-mason-pawn-of-shame
+END:VEVENT
+END:VCALENDAR

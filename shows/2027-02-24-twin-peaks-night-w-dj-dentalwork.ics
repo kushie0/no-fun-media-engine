@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b1da5912906267176a568d0@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270225T000000Z
+DTEND:20270225T040000Z
+SUMMARY:Twin Peaks Night w/ DJ Dentalwork
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/twin-peaks-night-w-dj-dentalwork
+DESCRIPTION:MORE INFO COMING SOON\nDetails: https://www.nofuntroy.com/event
+ s/twin-peaks-night-w-dj-dentalwork
+END:VEVENT
+END:VCALENDAR

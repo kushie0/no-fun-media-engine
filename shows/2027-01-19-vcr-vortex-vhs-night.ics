@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b1da01b9813f831b03f865d@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270120T000000Z
+DTEND:20270120T040000Z
+SUMMARY:VCR Vortex - VHS Night
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/4xdtedwr7964s48ggxxc2gnlx6ngg2
+DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/4xdtedwr7964s48
+ ggxxc2gnlx6ngg2
+END:VEVENT
+END:VCALENDAR

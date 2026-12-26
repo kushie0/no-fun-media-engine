@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6aecfecba660154f0f868c76@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261130T010000Z
+DTEND:20261130T020000Z
+SUMMARY:No Fun Karaoke Night
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/b6zpb9npjggz95h75jsaessnfmrgn7
+DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/b6zpb9npjggz95h
+ 75jsaessnfmrgn7
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b05ee1d7cce4d03f91d3aae@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261206T000000Z
+DTEND:20261206T040000Z
+SUMMARY:New Vision / Soup Activists / Low Measure / TV Dinner
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/new-visionsoup-activistslow-measuretv-dinn
+ er-tickets-2005093058313?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/new-visionsoup-activistsl
+ ow-measuretv-dinner-tickets-2005093058313?aff=ebdsoporgprofile\nDetails: h
+ ttps://www.nofuntroy.com/events/new-vision-soup-activists-low-measure-tv-d
+ inner
+END:VEVENT
+END:VCALENDAR

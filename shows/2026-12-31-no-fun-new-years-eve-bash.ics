@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b206997c0606e232954ad3c@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270101T000000Z
+DTEND:20270101T040000Z
+SUMMARY:No Fun New Years Eve Bash
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/no-fun-new-years-eve-bash
+DESCRIPTION:MORE INFO COMING SOON\nDetails: https://www.nofuntroy.com/event
+ s/no-fun-new-years-eve-bash
+END:VEVENT
+END:VCALENDAR

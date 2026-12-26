@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b05eed48056d77a972a3046@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261213T200000Z
+DTEND:20261214T040000Z
+SUMMARY:NY State Of Grind: A Fast\, Loud and Obnoxious Benefit for CRSC
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/ny-state-of-grind-a-fast-loud-and-obnoxiou
+ s-benefit-for-crsc-tickets-2004672377044?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/ny-state-of-grind-a-fast-
+ loud-and-obnoxious-benefit-for-crsc-tickets-2004672377044?aff=ebdsoporgpro
+ file\nDetails: https://www.nofuntroy.com/events/ny-state-of-grind-a-fast-l
+ oud-and-obnoxious-benefit-for-crsc
+END:VEVENT
+END:VCALENDAR

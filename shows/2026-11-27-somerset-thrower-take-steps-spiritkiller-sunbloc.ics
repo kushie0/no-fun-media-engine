@@ -1,0 +1,32 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6aecfded99ea162bd6be1601@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261127T233000Z
+DTEND:20261128T040000Z
+SUMMARY:Somerset Thrower / Take Steps / Spiritkiller / Sunbloc / Silver Nec
+ klace
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/take-steps-somerset-thrower-no-fun-tickets
+ -2000602644364?aff=oddtdtcreator&utm_source=ig&utm_medium=social&utm_conte
+ nt=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwcF9pZA85MzY2MTk3ND
+ MzOTI0NTkAAad9jwVl4t6DA2IqR-KakGqGjA-9uaB5FQEfADmTC2yR75NeP8D9GejD2QqINA_a
+ em__olh7b-DUanH_YKezVO8bg
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/take-steps-somerset-throw
+ er-no-fun-tickets-2000602644364?aff=oddtdtcreator&utm_source=ig&utm_medium
+ =social&utm_content=link_in_bio&fbclid=PAZXh0bgNhZW0CMTEAcGRvZgJzcnRjBmFwc
+ F9pZA85MzY2MTk3NDMzOTI0NTkAAad9jwVl4t6DA2IqR-KakGqGjA-9uaB5FQEfADmTC2yR75N
+ eP8D9GejD2QqINA_aem__olh7b-DUanH_YKezVO8bg\nDetails: https://www.nofuntroy
+ .com/events/somerset-thrower-take-steps-spiritkiller-sunbloc-silver-neckla
+ ce
+END:VEVENT
+END:VCALENDAR

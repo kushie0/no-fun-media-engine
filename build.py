@@ -44,6 +44,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import calendar_picks  # noqa: E402  (the review page's picks file; a copy of the engine's reader)
+import show_pages  # noqa: E402
 
 FEED_URL = "https://www.nofuntroy.com/events?format=json"
 # Past nights older than this are left out, even if the feed still lists them.
@@ -54,7 +55,6 @@ SHOWS_BASE = "https://www.nofuntroy.com"
 SITE_URL = "https://kushie0.github.io/no-fun-media-engine/"
 TZ = ZoneInfo("America/New_York")
 CAL_NAME = "No Fun shows"
-LOCATION = "No Fun, Troy, NY"
 ROOT = Path(__file__).resolve().parent
 CARD_WIDTH_PX = 340
 POSTER_COLUMN_PX = 152
@@ -88,6 +88,8 @@ class Night:
     image_w: int | None = None  # Squarespace feed image pixel width/height
     image_h: int | None = None
     small: str | None = None  # the picked poster at card size, what the page shows; None = show `poster`
+    venue: str | None = None  # where it is when not at No Fun: "Hangar on the Hudson, 675 River St, Troy, NY"
+    page: str | None = None  # its own page, shows/<date>-<title>.html
 
 
 # ---------------------------------------------------------------- reading
@@ -299,6 +301,7 @@ def merge_sources(eventbrite: list[Night], feed: list[Night], extra: list[Night]
         m.ticket_url = m.ticket_url or g.ticket_url
         m.image = m.image or g.image
         m.poster = m.poster or g.poster
+        m.venue = m.venue or g.venue
     out.sort(key=lambda n: (n.start, n.title))
     return out
 
@@ -471,7 +474,7 @@ def build_ics(nights: list[Night], stamp: datetime) -> str:
             f"DTSTART:{_utc(n.start)}",
             f"DTEND:{_utc(n.end)}",
             f"SUMMARY:{_ics_escape(n.title)}",
-            f"LOCATION:{_ics_escape(LOCATION)}",
+            f"LOCATION:{_ics_escape(n.venue or show_pages.VENUE)}",
             f"URL:{n.ticket_url or n.page_url}",
             f"DESCRIPTION:{_ics_escape(chr(10).join(desc))}",
             "END:VEVENT",
@@ -543,7 +546,7 @@ def load_extra_nights(path: Path | None = None) -> list[Night]:
                 uid=str(item["uid"]), title=str(item["title"]), start=str(item["start"]),
                 end=str(item["end"]), page_url=str(item["page_url"]),
                 ticket_url=item.get("ticket_url"), label=item.get("label"),
-                image=item.get("image"), poster=item.get("poster"),
+                image=item.get("image"), poster=item.get("poster"), venue=item.get("venue"),
                 big=bool(item.get("big", False)),
                 price=item.get("price") if isinstance(item.get("price"), int) else None,
             ))
@@ -969,7 +972,10 @@ a { color:inherit; }
   font:inherit; font-size:14px; line-height:1; width:36px; height:36px; padding:0; cursor:pointer; text-decoration:none; }
 .ico svg { width:18px; height:18px; display:block; }
 .ico:hover { background:var(--fg); color:var(--bg); }
-.acts .share.done { background:var(--fg); color:var(--bg); }
+.share.done, .night .act .chip.shr.done { background:var(--fg); color:var(--bg); }
+.share, .night .act .chip.shr { position:relative; }
+.copied { position:absolute; bottom:calc(100% + 6px); left:50%; transform:translateX(-50%); padding:5px 8px; background:var(--fg); color:var(--bg);
+  font-size:12px; font-weight:600; letter-spacing:0; line-height:1.2; white-space:nowrap; z-index:9; }
 @keyframes vcr-pulse {
   0%, 35%, 65%, 100% { opacity:.55; }
   50% { opacity:1; }
@@ -1007,6 +1013,12 @@ ol { list-style:none; margin:0; padding:0; }
 .night .act .chip.btn.soldout { background:transparent; color:var(--accent); border-color:var(--accent); }
 .night .act .chip.btn.soldout:hover { background:rgba(224,37,27,.15); color:var(--accent); border-color:var(--accent); }
 .night .act:empty { display:none; }
+.night .info .title a { text-decoration:none; }
+.night .info .title a:hover, .night .info .title a:focus-visible { text-decoration:underline; text-underline-offset:3px; }
+.night .act .chip.shr { padding:0 7px; cursor:pointer; font-family:inherit; }
+.night .act .chip.shr svg { width:15px; height:15px; display:block; }
+.btn.both { position:relative; display:inline-flex; align-items:center; gap:8px; margin:12px 0 0; padding:9px 12px; background:none; color:var(--fg); font-family:inherit; font-size:13px; font-weight:600; line-height:1; cursor:pointer; }
+.btn.both svg { width:15px; height:15px; }
 .noimg { display:flex; align-items:center; justify-content:center; font-size:32px; color:#444; }
 .tag { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em;
   border:1px solid var(--dim); padding:1px 5px; }
@@ -1736,6 +1748,9 @@ SCRIPT = r"""
     return typeof n.price === "number" && n.price ? "$" + n.price : "";
   }
 
+  var EMBED = /[?&]page=/.test(location.search);      // framed in nofuntroy.com by the code block
+  var SHARE_I = document.getElementById("share").innerHTML;
+
   // On a slow network the calendar comes first: the list's posters wait until its picture is in (or failed).
   var waiting = [];
   function afterCal(f) { if (waiting) waiting.push(f); else f(); }
@@ -1782,8 +1797,9 @@ SCRIPT = r"""
     var info = el("div", "info");
     info.appendChild(el("div", "date", DOW[d.getDay()] + ", " + NAMES[d.getMonth()].slice(0, 3) + " " + d.getDate() +
       (past ? "" : " · " + clock(n.start))));
-    var title = el("h3", "title", n.title || "");
-    title.title = n.title || "";
+    var title = el("h3", "title"), tl = n.page ? el("a", "", n.title || "") : el("span", "", n.title || "");
+    if (n.page) { tl.href = n.page; if (EMBED) tl.target = "_blank"; }     // in the Squarespace page a show opens beside it
+    title.title = n.title || ""; title.appendChild(tl);
     info.appendChild(title);
     var act = el("div", "act");
     if (!past) {
@@ -1796,6 +1812,11 @@ SCRIPT = r"""
       a.href = n.ticket_url; a.target = "_blank"; a.rel = "noopener";
       act.appendChild(a);
     } else if (n.sold_out) act.appendChild(el("span", "chip soldout", "SOLD OUT"));
+    if (n.page) {
+      var sh = el("button", "chip btn shr"); sh.type = "button"; sh.innerHTML = SHARE_I; sh.setAttribute("aria-label", "Share " + (n.title || "this show")); sh.title = "Share this show";
+      sh.addEventListener("click", function () { share(new URL(n.page, location.href).href, n.title, sh); });
+      act.appendChild(sh);
+    }
     info.appendChild(act);
     li.appendChild(info);
     return li;
@@ -1838,6 +1859,11 @@ SCRIPT = r"""
       });
       if (ol.childNodes.length) box.appendChild(ol);
       else box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
+      if (ol.childNodes.length > 1) {                // two shows: one link for the whole night
+        var both = el("button", "btn both", "Share this night"), night = selected; both.type = "button"; both.insertAdjacentHTML("afterbegin", SHARE_I);
+        both.addEventListener("click", function () { share(new URL("shows/" + night + ".html", location.href).href, "No Fun shows", both); });
+        box.appendChild(both);
+      }
     }
     place();
     tell();
@@ -1991,23 +2017,24 @@ SCRIPT = r"""
     if (/^https:\/\//.test(document.referrer || "") && window.parent !== window) return document.referrer;
     return location.href.split(/[?#]/)[0];
   }
-  function copied(ok, url) {
-    if (!ok) { window.prompt("Link to this page:", url); return; }
-    shareBtn.classList.add("done"); shareBtn.title = "Link copied";
-    setTimeout(function () { shareBtn.classList.remove("done"); shareBtn.title = "Share this page"; }, 2500);
+  function copied(ok, url, b) {
+    if (!ok) { window.prompt("Link:", url); return; }
+    var was = b.title; b.classList.add("done"); b.title = "Link copied";
+    var tip = el("span", "copied", "Link copied"); tip.setAttribute("role", "status"); b.appendChild(tip);
+    setTimeout(function () { b.classList.remove("done"); b.title = was; tip.remove(); }, 2000);
   }
-  shareBtn.addEventListener("click", function () {
-    var url = shareUrl();
+  function share(url, title, b) {
     if (navigator.share) {
-      navigator.share({ title: "No Fun shows", url: url }).catch(function (e) {
+      navigator.share({ title: title, url: url }).catch(function (e) {
         if (e && e.name === "AbortError") return;   // they closed the share sheet
-        copy(url);
+        copy(url, b);
       });
-    } else copy(url);
-  });
-  function copy(url) {
+    } else copy(url, b);
+  }
+  shareBtn.addEventListener("click", function () { share(shareUrl(), "No Fun shows", shareBtn); });
+  function copy(url, b) {
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
-      .then(function () { copied(true, url); }, function () { copied(false, url); });
+      .then(function () { copied(true, url, b); }, function () { copied(false, url, b); });
   }
   if (window.ResizeObserver) new ResizeObserver(tell).observe(document.body);
   addEventListener("load", tell); tell();
@@ -2021,7 +2048,7 @@ SCRIPT = r"""
 def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
                now: datetime | None = None, details: bool = False,
                fetch_images: bool = False) -> bool:
-    """Write the three files; return False when the nights are unchanged."""
+    """Write the page, the feeds and the show pages; return False when the nights are unchanged."""
     now = now or datetime.now(tz=TZ)
     out.mkdir(parents=True, exist_ok=True)
     # A change to the page's design also counts, so a new layout goes out even on a quiet day.
@@ -2037,8 +2064,9 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
         add_eventbrite_details(nights, previous, now)
     fill_image_sizes(nights, out, fetch_remote=fetch_images, previous=previous)
     small_copies(nights, posters, out)
+    book = show_pages.give_addresses(nights, show_pages.read_book(out))
     new = digest(nights)
-    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)
+    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + Path(show_pages.__file__).read_text("utf-8") + site_url + json.dumps(posters, sort_keys=True)
                            + json.dumps(load_closed_days())).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
     if not force and old_file.exists():
@@ -2050,6 +2078,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
             pass
     (out / "index.html").write_text(build_html(nights, site_url, now, posters), "utf-8")
     (out / "calendar.ics").write_bytes(build_ics(nights, now).encode("utf-8"))
+    show_pages.write(nights, book, out, site_url, now, build_ics)
     old_file.write_text(json.dumps({
         "digest": new, "look": look, "generated": now.isoformat(), "source": FEED_URL,
         "nights": [asdict(n) for n in nights]}, indent=1, ensure_ascii=False) + "\n", "utf-8")

@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b2427bf0e3029252e10fa5b@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270315T230000Z
+DTEND:20270315T230000Z
+SUMMARY:Crisis Isolation Presents: United By Fate
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/crisis-isolation-presents-united-by-fate-t
+ ickets-2006925840213
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/crisis-isolation-presents
+ -united-by-fate-tickets-2006925840213\nDetails: https://www.nofuntroy.com/
+ events/united-by-fate-cheap-heat-liberty-justice-taker-killing-dream-sharp
+ -end
+END:VEVENT
+END:VCALENDAR

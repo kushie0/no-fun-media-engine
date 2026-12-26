@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b05f04399f8ee6738308db5@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270327T230000Z
+DTEND:20270328T030000Z
+SUMMARY:Efrim Manuel Menuck and Tashi Dorji Present BLOOM AND RUIN / One Le
+ g One Eye
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/efrim-manuel-menuck-and-tashi-dorji-presen
+ t-bloom-and-ruin-tickets-2005055558149?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/efrim-manuel-menuck-and-t
+ ashi-dorji-present-bloom-and-ruin-tickets-2005055558149?aff=ebdsoporgprofi
+ le\nDetails: https://www.nofuntroy.com/events/efrim-manuel-menuck-and-tash
+ i-dorji-present-bloom-and-ruin-one-leg-one-eye
+END:VEVENT
+END:VCALENDAR

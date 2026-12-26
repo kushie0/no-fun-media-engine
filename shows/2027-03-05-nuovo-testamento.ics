@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b243a724dfdea7b5d76967d@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270306T000000Z
+DTEND:20270306T000000Z
+SUMMARY:Nuovo Testamento
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/nuovo-testamento-tickets-2007170919251
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/nuovo-testamento-tickets-
+ 2007170919251\nDetails: https://www.nofuntroy.com/events/nuovo-testamento-
+ presented-by-hellseeker-club
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6ab19f0258a9343e16f8cbd8@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261209T000000Z
+DTEND:20261209T040000Z
+SUMMARY:War on Women / MakeWar / Zombie Giuliani
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/war-on-women-makewar-1-tba-tickets-2001014
+ 423005?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/war-on-women-makewar-1-tb
+ a-tickets-2001014423005?aff=ebdsoporgprofile\nDetails: https://www.nofuntr
+ oy.com/events/war-on-women-makewar
+END:VEVENT
+END:VCALENDAR

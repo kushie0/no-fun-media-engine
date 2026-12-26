@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6a9ee1155b7cee5fad069d01@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261217T000000Z
+DTEND:20261217T040000Z
+SUMMARY:Lydia Lunch : Murderous Again w/ Tim Dahl + Matt Nelson / Melting R
+ egular
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/lydia-lunch-murderous-again-tickets-200003
+ 3814980?aff=oddtdtcreator
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/lydia-lunch-murderous-aga
+ in-tickets-2000033814980?aff=oddtdtcreator\nDetails: https://www.nofuntroy
+ .com/events/lydia-lunch-murderous-again-w-tim-dahl-matt-nelson-melting-reg
+ ular
+END:VEVENT
+END:VCALENDAR

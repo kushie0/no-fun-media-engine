@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b2426f5409943637b36cf5d@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270110T010000Z
+DTEND:20270110T010000Z
+SUMMARY:Bimbo Nite Rave: Bimbo Birthday Party (Ages 21+ w/Valid ID)
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/bimbo-nite-rave-bimbo-birthday-party-ages-
+ 21-wvalid-id-tickets-2007033396918
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/bimbo-nite-rave-bimbo-bir
+ thday-party-ages-21-wvalid-id-tickets-2007033396918\nDetails: https://www.
+ nofuntroy.com/events/bimbo-nite-rave-bimbo-birthday-party-ages-21-wvalid-i
+ d
+END:VEVENT
+END:VCALENDAR

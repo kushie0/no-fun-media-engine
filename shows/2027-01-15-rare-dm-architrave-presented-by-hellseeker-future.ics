@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b135a9cca6ff66fd0118193@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270116T000000Z
+DTEND:20270116T000000Z
+SUMMARY:Rare DM + Architrave - presented by Hellseeker + Future Ruins
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/rare-dm-architrave-presented-by-hellseeker
+ -future-ruins-tickets-2005995847580
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/rare-dm-architrave-presen
+ ted-by-hellseeker-future-ruins-tickets-2005995847580\nDetails: https://www
+ .nofuntroy.com/events/rare-dm-architrave-presented-by-hellseeker-future-ru
+ ins
+END:VEVENT
+END:VCALENDAR

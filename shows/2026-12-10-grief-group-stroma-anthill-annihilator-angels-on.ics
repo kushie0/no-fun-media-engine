@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b0f1e0787d8de365fe4c7eb@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261211T000000Z
+DTEND:20261211T040000Z
+SUMMARY:Grief Group / Stroma / Anthill Annihilator / Angels on the Fourth
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/grief-group-stroma-anthill-annihilator-ang
+ els-on-the-fourth-tickets-2006007390104?aff=oddtdtcreator
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/grief-group-stroma-anthil
+ l-annihilator-angels-on-the-fourth-tickets-2006007390104?aff=oddtdtcreator
+ \nDetails: https://www.nofuntroy.com/events/stroma-angels-on-the-fourth
+END:VEVENT
+END:VCALENDAR

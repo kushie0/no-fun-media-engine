@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b1da1b6be12a16db080763e@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270207T200000Z
+DTEND:20270208T040000Z
+SUMMARY:ALBHC: Scorched Earth Policy / Humiliate / Their Lies Burn / Heard 
+ No More / The Otherside
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/scorched-earth-policy-humiliate-no-fun-tic
+ kets-2004648713265
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/scorched-earth-policy-hum
+ iliate-no-fun-tickets-2004648713265\nDetails: https://www.nofuntroy.com/ev
+ ents/albhc-scorched-earth-policy-humiliate-their-lies-burn-heard-no-more-t
+ he-otherside
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b1234529c84720766ae2a50@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270206T000000Z
+DTEND:20270206T000000Z
+SUMMARY:Wicca Phase Springs Eternal/ Trauma Ray
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/wicca-phase-springs-eternal-trauma-ray-tic
+ kets-2005779718131
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/wicca-phase-springs-etern
+ al-trauma-ray-tickets-2005779718131\nDetails: https://www.nofuntroy.com/ev
+ ents/wicca-phase-springs-eternal-trauma-ray
+END:VEVENT
+END:VCALENDAR

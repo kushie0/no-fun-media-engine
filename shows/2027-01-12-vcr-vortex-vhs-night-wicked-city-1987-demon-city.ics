@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b0f2116be1c495862b6a69b@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270113T000000Z
+DTEND:20270113T040000Z
+SUMMARY:VCR Vortex - VHS Night - Wicked City (1987) / Demon City Shinjuku (
+ 1988)
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/vcr-vortex-vhs-night-wicked-city-1987-
+ demon-city-shinjuku-1988
+DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/vcr-vortex-vhs-
+ night-wicked-city-1987-demon-city-shinjuku-1988
+END:VEVENT
+END:VCALENDAR

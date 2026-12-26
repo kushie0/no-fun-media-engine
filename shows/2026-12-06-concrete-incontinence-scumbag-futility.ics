@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6aecfa03a660154f0f8621ef@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261206T233000Z
+DTEND:20261207T040000Z
+SUMMARY:Concrete / Incontinence / SCUMBAG / FUTILITY
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/self-taught-sergeon-presents-concrete-inco
+ ntinence-scumbag-futility-tickets-2004387198066?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/self-taught-sergeon-prese
+ nts-concrete-incontinence-scumbag-futility-tickets-2004387198066?aff=ebdso
+ porgprofile\nDetails: https://www.nofuntroy.com/events/concrete-incontinen
+ ce-scumbag-futility
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6a8760078c2ccd340222fa80@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261129T000000Z
+DTEND:20261129T040000Z
+SUMMARY:atlas.b presents: SBE (NYC) / Ellis Delta / Mike.gov / Visiter / Di
+ to
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/atlasb-presents-sbe-nyc-ellis-delta-mikego
+ v-visitor-dito-tickets-1998506719396?aff=oddtdtcreator
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/atlasb-presents-sbe-nyc-e
+ llis-delta-mikegov-visitor-dito-tickets-1998506719396?aff=oddtdtcreator\nD
+ etails: https://www.nofuntroy.com/events/atlasb-presents-sbe-nyc-ellis-del
+ ta-mikegov-visitor-dito
+END:VEVENT
+END:VCALENDAR

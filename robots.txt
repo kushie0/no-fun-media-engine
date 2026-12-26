@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kushie0.github.io/no-fun-media-engine/sitemap.xml

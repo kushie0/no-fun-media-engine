@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:instagram-Dg79t12EZmy-trace-mountains@nofun
+DTSTAMP:20261226T031243Z
+DTSTART:20261221T010000Z
+DTEND:20261221T040000Z
+SUMMARY:No Fun Presents at Hangar on the Hudson: Trace Mountains / Bruiser 
+ and Bicycle / Mallory Hawk / Good Baby
+LOCATION:Hangar on the Hudson\, 675 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/trace-mountains-mallory-hawkbruiser-bicycl
+ e-good-baby-at-the-hangar-tickets-2003377696620
+DESCRIPTION:$18 adv / $23 door\nTickets: https://www.eventbrite.com/e/trace
+ -mountains-mallory-hawkbruiser-bicycle-good-baby-at-the-hangar-tickets-200
+ 3377696620\nDetails: https://www.instagram.com/p/Dg79t12EZmy/
+END:VEVENT
+END:VCALENDAR

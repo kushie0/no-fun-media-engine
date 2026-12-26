@@ -1,0 +1,23 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6aecfd2aee14241a61def814@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261126T010000Z
+DTEND:20261126T040000Z
+SUMMARY:Kulture Klub: 80' Punk & New Wave Junk: All Vinyl Dance Night
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/kulture-klub-80-punk-new-wave-junk-all
+ -vinyl-dance-night
+DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/kulture-klub-80
+ -punk-new-wave-junk-all-vinyl-dance-night
+END:VEVENT
+END:VCALENDAR

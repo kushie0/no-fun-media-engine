@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6a7cf095daf6ae2771e50e03@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261202T000000Z
+DTEND:20261202T040000Z
+SUMMARY:VCR Vortex - VHS Night: The Fly (1986) / Dead Ringers (1988)
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/aj7bzz6ad9y8n5xbzzc7jgnl9ff3nn
+DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/aj7bzz6ad9y8n5x
+ bzzc7jgnl9ff3nn
+END:VEVENT
+END:VCALENDAR

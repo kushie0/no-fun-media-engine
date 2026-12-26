@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b24275618b5c13a669d027a@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270115T000000Z
+DTEND:20270115T000000Z
+SUMMARY:Cheesy Snacks/ Saucer/ Hunter
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/cheesy-snacks-saucer-hunter-tickets-200703
+ 2878367
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/cheesy-snacks-saucer-hunt
+ er-tickets-2007032878367\nDetails: https://www.nofuntroy.com/events/cheesy
+ -snacks-saucer-hunter
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b1da438ecc0700544a3a899@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270218T000000Z
+DTEND:20270218T040000Z
+SUMMARY:Valentine's Week
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/valentines-week-1
+DESCRIPTION:MORE INFO COMING SOON\nDetails: https://www.nofuntroy.com/event
+ s/valentines-week-1
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6a7cee08b0e768773f74d054@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261130T230000Z
+DTEND:20261201T040000Z
+SUMMARY:BYO Vinyl Night + All Day Happy Hour
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/lfxndnbhblybz5ewg4s2jjjexbkdyn
+DESCRIPTION:FREE\nDetails: https://www.nofuntroy.com/events/lfxndnbhblybz5e
+ wg4s2jjjexbkdyn
+END:VEVENT
+END:VCALENDAR

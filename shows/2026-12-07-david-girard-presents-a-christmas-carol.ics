@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6a7cee5ba70ffc53214a3c91@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261207T233000Z
+DTEND:20261208T040000Z
+SUMMARY:David Girard Presents: A Christmas Carol
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/david-girard-presents-a-christmas-carol-no
+ -fun-tickets-2005205397322?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/david-girard-presents-a-c
+ hristmas-carol-no-fun-tickets-2005205397322?aff=ebdsoporgprofile\nDetails:
+  https://www.nofuntroy.com/events/hfephvt7nb4qssktfm3cn2410br1zf
+END:VEVENT
+END:VCALENDAR

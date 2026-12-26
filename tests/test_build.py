@@ -122,7 +122,7 @@ class Build(unittest.TestCase):
         self.assertIn("pic.onerror = function () { at++; if (at < chain.length) { pic.src = chain[at]; setAr(dimsChain[at]); } };", segment)
         self.assertIn('info.appendChild(el("div", "date", DOW[d.getDay()] + ", " + NAMES[d.getMonth()].slice(0, 3) + " " + d.getDate() +', segment)
         self.assertIn('(past ? "" : " · " + clock(n.start))', segment)
-        self.assertIn('var title = el("h3", "title", n.title || "");', segment)
+        self.assertIn('var title = el("h3", "title")', segment)
         self.assertIn('title.title = n.title || "";', segment)
         # one chip row: price chip, then the ticket button; a sold-out show's button reads SOLD OUT
         # (same link) and no TICKETS is shown; a sold-out show with no link keeps a plain SOLD OUT chip

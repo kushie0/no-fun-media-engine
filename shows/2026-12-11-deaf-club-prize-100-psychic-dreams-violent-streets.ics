@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6ac7d08a43f786635726a5c8@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261212T000000Z
+DTEND:20261212T040000Z
+SUMMARY:Deaf Club / Prize / 100 Psychic Dreams / Violent Streets
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/dive-presents-deaf-club-prize-100-psychic-
+ dreams-violent-streets-tickets-2002431110355?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/dive-presents-deaf-club-p
+ rize-100-psychic-dreams-violent-streets-tickets-2002431110355?aff=ebdsopor
+ gprofile\nDetails: https://www.nofuntroy.com/events/deaf-club-prize-100-ps
+ ychic-dreams-violent-streets
+END:VEVENT
+END:VCALENDAR

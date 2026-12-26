@@ -15,6 +15,8 @@ repo later.
 | `index.html` | The calendar page (list view, plus a month grid on wider screens) |
 | `calendar.ics` | Subscription feed for Apple, Google and Outlook calendars |
 | `events.json` | The same nights as data |
+| `shows/` | A page (and `.ics`) per show and per night, made by `show_pages.py`; `links.json` keeps each show's address, never delete it |
+| `sitemap.xml`, `robots.txt` | For search engines |
 | `build.py` | Rebuilds the three files above from `https://www.nofuntroy.com/events?format=json` |
 | `squarespace/code-block.html` | The block to paste into Squarespace, once |
 | `.github/workflows/refresh.yml` | Rebuilds and commits when the nights change |

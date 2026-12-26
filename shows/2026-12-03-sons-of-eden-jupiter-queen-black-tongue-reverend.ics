@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b05ed6ee6a4dc6b967d16ef@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261204T000000Z
+DTEND:20261204T040000Z
+SUMMARY:Sons Of Eden / Jupiter Queen / Black Tongue Reverend
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/sons-of-eden-jupiter-queen-black-tongue-re
+ verend-tickets-2005210745318?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/sons-of-eden-jupiter-quee
+ n-black-tongue-reverend-tickets-2005210745318?aff=ebdsoporgprofile\nDetail
+ s: https://www.nofuntroy.com/events/sons-of-eden-jupiter-queen-black-tongu
+ e-reverend
+END:VEVENT
+END:VCALENDAR

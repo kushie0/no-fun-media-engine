@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b05ef31bd4625373f608b50@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261220T000000Z
+DTEND:20261220T040000Z
+SUMMARY:ETLY Fourth Annual Holiday Show: ETLY / Cali Cuzns / Fire\, Escape!
+  / Daisy Chain
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/etly-fourth-annual-holiday-show-etlycali-c
+ uzns-fire-escapedaisy-chain-tickets-2004843266178?aff=ebdsoporgprofile
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/etly-fourth-annual-holida
+ y-show-etlycali-cuzns-fire-escapedaisy-chain-tickets-2004843266178?aff=ebd
+ soporgprofile\nDetails: https://www.nofuntroy.com/events/etly-fourth-annua
+ l-holiday-show-etly-cali-cuzns-fire-escape-daisy-chain
+END:VEVENT
+END:VCALENDAR

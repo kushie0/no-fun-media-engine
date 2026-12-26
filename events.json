@@ -1,7 +1,7 @@
 {
- "digest": "4efba0c597ac8d25",
- "look": "7da7b4d7473e",
- "generated": "2026-12-25T19:02:57.679093-05:00",
+ "digest": "3d3342ab03d74a2e",
+ "look": "eb652f85d16e",
+ "generated": "2026-12-25T22:12:43.630678-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -25,7 +25,9 @@
    "poster_h": 1540,
    "image_w": 702,
    "image_h": 1000,
-   "small": "posters/small/2026-11-24_jts95ncnsegxdrgljh8dpkwpswylsw.0a4df86e.webp"
+   "small": "posters/small/2026-11-24_jts95ncnsegxdrgljh8dpkwpswylsw.0a4df86e.webp",
+   "venue": null,
+   "page": "shows/2026-11-24-vcr-vortex-vhs-night-the-cable-guy-1996-one-hour.html"
   },
   {
    "uid": "6aecfd2aee14241a61def814@nofuntroy.com",
@@ -48,7 +50,9 @@
    "poster_h": 3125,
    "image_w": 2500,
    "image_h": 3125,
-   "small": "posters/small/2026-11-25_kulture-klub-80-punk-new-wave-junk-all-vinyl-danc.c604faec.webp"
+   "small": "posters/small/2026-11-25_kulture-klub-80-punk-new-wave-junk-all-vinyl-danc.c604faec.webp",
+   "venue": null,
+   "page": "shows/2026-11-25-kulture-klub-80-punk-and-new-wave-junk-all-vinyl.html"
   },
   {
    "uid": "6aecfded99ea162bd6be1601@nofuntroy.com",
@@ -71,7 +75,9 @@
    "poster_h": 1715,
    "image_w": 1880,
    "image_h": 2367,
-   "small": "posters/small/2026-11-27_somerset-thrower-take-steps-spiritkiller-sunbloc-.c7d17346.webp"
+   "small": "posters/small/2026-11-27_somerset-thrower-take-steps-spiritkiller-sunbloc-.c7d17346.webp",
+   "venue": null,
+   "page": "shows/2026-11-27-somerset-thrower-take-steps-spiritkiller-sunbloc.html"
   },
   {
    "uid": "6a8760078c2ccd340222fa80@nofuntroy.com",
@@ -94,7 +100,9 @@
    "poster_h": 960,
    "image_w": 768,
    "image_h": 960,
-   "small": "posters/small/2026-11-28_atlasb-presents-sbe-nyc-ellis-delta-mikegov-visit.fd8fde9e.webp"
+   "small": "posters/small/2026-11-28_atlasb-presents-sbe-nyc-ellis-delta-mikegov-visit.fd8fde9e.webp",
+   "venue": null,
+   "page": "shows/2026-11-28-atlas-b-presents-sbe-nyc-ellis-delta-mike-gov.html"
   },
   {
    "uid": "6aecfecba660154f0f868c76@nofuntroy.com",
@@ -117,7 +125,9 @@
    "poster_h": 1396,
    "image_w": 1500,
    "image_h": 1952,
-   "small": "posters/small/2026-11-29_b6zpb9npjggz95h75jsaessnfmrgn7.dd49009b.webp"
+   "small": "posters/small/2026-11-29_b6zpb9npjggz95h75jsaessnfmrgn7.dd49009b.webp",
+   "venue": null,
+   "page": "shows/2026-11-29-no-fun-karaoke-night.html"
   },
   {
    "uid": "6a7cee08b0e768773f74d054@nofuntroy.com",
@@ -140,7 +150,9 @@
    "poster_h": 1875,
    "image_w": 1500,
    "image_h": 1875,
-   "small": "posters/small/2026-11-30_lfxndnbhblybz5ewg4s2jjjexbkdyn.00caccf4.webp"
+   "small": "posters/small/2026-11-30_lfxndnbhblybz5ewg4s2jjjexbkdyn.00caccf4.webp",
+   "venue": null,
+   "page": "shows/2026-11-30-byo-vinyl-night-all-day-happy-hour.html"
   },
   {
    "uid": "6a7cf095daf6ae2771e50e03@nofuntroy.com",
@@ -163,7 +175,9 @@
    "poster_h": 1241,
    "image_w": 2081,
    "image_h": 1306,
-   "small": "posters/small/2026-12-01_aj7bzz6ad9y8n5xbzzc7jgnl9ff3nn.fb811ed2.webp"
+   "small": "posters/small/2026-12-01_aj7bzz6ad9y8n5xbzzc7jgnl9ff3nn.fb811ed2.webp",
+   "venue": null,
+   "page": "shows/2026-12-01-vcr-vortex-vhs-night-the-fly-1986-dead-ringers.html"
   },
   {
    "uid": "6b0f1b18a027ef7b81b0c3e3@nofuntroy.com",
@@ -186,7 +200,9 @@
    "poster_h": 2144,
    "image_w": 1880,
    "image_h": 3366,
-   "small": "posters/small/2026-12-02_gay-tastee-album-release-proximity-crush-ella-kas.96d8887e.webp"
+   "small": "posters/small/2026-12-02_gay-tastee-album-release-proximity-crush-ella-kas.96d8887e.webp",
+   "venue": null,
+   "page": "shows/2026-12-02-gay-tastee-album-release-proximity-crush-ella.html"
   },
   {
    "uid": "6b05ed6ee6a4dc6b967d16ef@nofuntroy.com",
@@ -209,7 +225,9 @@
    "poster_h": 2455,
    "image_w": 1880,
    "image_h": 2455,
-   "small": "posters/small/2026-12-03_sons-of-eden-jupiter-queen-black-tongue-reverend.2d54c1c3.webp"
+   "small": "posters/small/2026-12-03_sons-of-eden-jupiter-queen-black-tongue-reverend.2d54c1c3.webp",
+   "venue": null,
+   "page": "shows/2026-12-03-sons-of-eden-jupiter-queen-black-tongue-reverend.html"
   },
   {
    "uid": "6b05edda24ed571dd610d333@nofuntroy.com",
@@ -232,7 +250,9 @@
    "poster_h": 4096,
    "image_w": 1880,
    "image_h": 1253,
-   "small": "posters/small/2026-12-04_bimbo-nite-rave-bratz-vs-barbies-ages-21-wvalid-i.ae8b5634.webp"
+   "small": "posters/small/2026-12-04_bimbo-nite-rave-bratz-vs-barbies-ages-21-wvalid-i.ae8b5634.webp",
+   "venue": null,
+   "page": "shows/2026-12-04-bimbo-nite-rave-bratz-vs-barbies-ages-21-w-valid.html"
   },
   {
    "uid": "6b05ee1d7cce4d03f91d3aae@nofuntroy.com",
@@ -255,7 +275,9 @@
    "poster_h": 2348,
    "image_w": 1880,
    "image_h": 2348,
-   "small": "posters/small/2026-12-05_new-vision-soup-activists-low-measure-tv-dinner.2c296aa0.webp"
+   "small": "posters/small/2026-12-05_new-vision-soup-activists-low-measure-tv-dinner.2c296aa0.webp",
+   "venue": null,
+   "page": "shows/2026-12-05-new-vision-soup-activists-low-measure-tv-dinner.html"
   },
   {
    "uid": "6b0f1dc2f1303b6cfe35d9b6@nofuntroy.com",
@@ -278,7 +300,9 @@
    "poster_h": null,
    "image_w": 1045,
    "image_h": 602,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2026-12-06-planet-vintage-victorian-stroll-holiday-market.html"
   },
   {
    "uid": "6aecfa03a660154f0f8621ef@nofuntroy.com",
@@ -301,7 +325,9 @@
    "poster_h": null,
    "image_w": 1880,
    "image_h": 1362,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2026-12-06-concrete-incontinence-scumbag-futility.html"
   },
   {
    "uid": "6a7cee5ba70ffc53214a3c91@nofuntroy.com",
@@ -324,7 +350,9 @@
    "poster_h": 1440,
    "image_w": 1880,
    "image_h": 2507,
-   "small": "posters/small/2026-12-07_hfephvt7nb4qssktfm3cn2410br1zf.c0cf522f.webp"
+   "small": "posters/small/2026-12-07_hfephvt7nb4qssktfm3cn2410br1zf.c0cf522f.webp",
+   "venue": null,
+   "page": "shows/2026-12-07-david-girard-presents-a-christmas-carol.html"
   },
   {
    "uid": "6ab19f0258a9343e16f8cbd8@nofuntroy.com",
@@ -347,7 +375,9 @@
    "poster_h": 1350,
    "image_w": 1880,
    "image_h": 1262,
-   "small": "posters/small/2026-12-08_war-on-women-makewar.111cd0cd.webp"
+   "small": "posters/small/2026-12-08_war-on-women-makewar.111cd0cd.webp",
+   "venue": null,
+   "page": "shows/2026-12-08-war-on-women-makewar-zombie-giuliani.html"
   },
   {
    "uid": "6b0f1c88b1c358211cd6f313@nofuntroy.com",
@@ -370,7 +400,9 @@
    "poster_h": null,
    "image_w": 1880,
    "image_h": 940,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2026-12-09-tranny-jackass-screening.html"
   },
   {
    "uid": "6b0f1e0787d8de365fe4c7eb@nofuntroy.com",
@@ -393,7 +425,9 @@
    "poster_h": 1540,
    "image_w": 1000,
    "image_h": 1241,
-   "small": "posters/small/2026-12-10_stroma-angels-on-the-fourth.2619e7a9.webp"
+   "small": "posters/small/2026-12-10_stroma-angels-on-the-fourth.2619e7a9.webp",
+   "venue": null,
+   "page": "shows/2026-12-10-grief-group-stroma-anthill-annihilator-angels-on.html"
   },
   {
    "uid": "6ac7d08a43f786635726a5c8@nofuntroy.com",
@@ -416,7 +450,9 @@
    "poster_h": 600,
    "image_w": 768,
    "image_h": 960,
-   "small": "posters/small/2026-12-11_deaf-club-prize-100-psychic-dreams-violent-street.a507cdac.webp"
+   "small": "posters/small/2026-12-11_deaf-club-prize-100-psychic-dreams-violent-street.a507cdac.webp",
+   "venue": null,
+   "page": "shows/2026-12-11-deaf-club-prize-100-psychic-dreams-violent-streets.html"
   },
   {
    "uid": "6b0770dda039a80252ceaa3f@nofuntroy.com",
@@ -439,7 +475,9 @@
    "poster_h": 589,
    "image_w": 1000,
    "image_h": 1241,
-   "small": "posters/small/2026-12-12_no-fun-5-year-anniversary-show-talking-heads-cove.4fda52f6.webp"
+   "small": "posters/small/2026-12-12_no-fun-5-year-anniversary-show-talking-heads-cove.4fda52f6.webp",
+   "venue": null,
+   "page": "shows/2026-12-12-no-fun-5-year-anniversary-show-talking-heads-cover.html"
   },
   {
    "uid": "6b05eed48056d77a972a3046@nofuntroy.com",
@@ -462,7 +500,9 @@
    "poster_h": 600,
    "image_w": 1880,
    "image_h": 1111,
-   "small": "posters/small/2026-12-13_ny-state-of-grind-a-fast-loud-and-obnoxious-benef.87d632ba.webp"
+   "small": "posters/small/2026-12-13_ny-state-of-grind-a-fast-loud-and-obnoxious-benef.87d632ba.webp",
+   "venue": null,
+   "page": "shows/2026-12-13-ny-state-of-grind-a-fast-loud-and-obnoxious.html"
   },
   {
    "uid": "6a7ceeab2fee3f2761829c73@nofuntroy.com",
@@ -485,7 +525,9 @@
    "poster_h": 600,
    "image_w": 1500,
    "image_h": 1875,
-   "small": "posters/small/2026-12-14_553krb3tm2tdacxyrrjgsyr998yk3w.f65d6a9a.webp"
+   "small": "posters/small/2026-12-14_553krb3tm2tdacxyrrjgsyr998yk3w.f65d6a9a.webp",
+   "venue": null,
+   "page": "shows/2026-12-14-byo-vinyl-night-all-day-happy-hour.html"
   },
   {
    "uid": "6a7cf05efd3293271c24e372@nofuntroy.com",
@@ -508,7 +550,9 @@
    "poster_h": 1540,
    "image_w": 612,
    "image_h": 501,
-   "small": "posters/small/2026-12-15_nyp7ja3rs72r3aj5ctgl7x57r7jw9j.8c81d1c6.webp"
+   "small": "posters/small/2026-12-15_nyp7ja3rs72r3aj5ctgl7x57r7jw9j.8c81d1c6.webp",
+   "venue": null,
+   "page": "shows/2026-12-15-vcr-vortex-vhs-night-kill-bill-2003-kill-bill-2.html"
   },
   {
    "uid": "6a9ee1155b7cee5fad069d01@nofuntroy.com",
@@ -533,7 +577,9 @@
    "poster_h": 1396,
    "image_w": 1000,
    "image_h": 1241,
-   "small": "posters/small/2026-12-16_lydia-lunch-murderous-again-w-tim-dahl-matt-nelso.d19e7c50.webp"
+   "small": "posters/small/2026-12-16_lydia-lunch-murderous-again-w-tim-dahl-matt-nelso.d19e7c50.webp",
+   "venue": null,
+   "page": "shows/2026-12-16-lydia-lunch-murderous-again-w-tim-dahl-matt-nelson.html"
   },
   {
    "uid": "6b1da26f2906267176a50760@nofuntroy.com",
@@ -556,7 +602,9 @@
    "poster_h": null,
    "image_w": 640,
    "image_h": 640,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2026-12-17-secret-show.html"
   },
   {
    "uid": "6af72b3ea1235635409edf86@nofuntroy.com",
@@ -581,7 +629,9 @@
    "poster_h": 596,
    "image_w": 1522,
    "image_h": 940,
-   "small": "posters/small/2026-12-18_hellseeker-goth-nite-presents-modele.0b7a28c1.webp"
+   "small": "posters/small/2026-12-18_hellseeker-goth-nite-presents-modele.0b7a28c1.webp",
+   "venue": null,
+   "page": "shows/2026-12-18-hellseeker-goth-nite-presents-modele.html"
   },
   {
    "uid": "6b05ef31bd4625373f608b50@nofuntroy.com",
@@ -606,7 +656,9 @@
    "poster_h": 600,
    "image_w": 1880,
    "image_h": 2350,
-   "small": "posters/small/2026-12-19_etly-fourth-annual-holiday-show-etly-cali-cuzns-f.442258cc.webp"
+   "small": "posters/small/2026-12-19_etly-fourth-annual-holiday-show-etly-cali-cuzns-f.442258cc.webp",
+   "venue": null,
+   "page": "shows/2026-12-19-etly-fourth-annual-holiday-show-etly-cali-cuzns.html"
   },
   {
    "uid": "6ae211723753997022a1d33a@nofuntroy.com",
@@ -631,7 +683,9 @@
    "poster_h": 640,
    "image_w": 1880,
    "image_h": 2507,
-   "small": "posters/small/2026-12-20_eyehategod.d0e81a2f.webp"
+   "small": "posters/small/2026-12-20_eyehategod.d0e81a2f.webp",
+   "venue": null,
+   "page": "shows/2026-12-20-eyehategod-ice-queen-carnwennan.html"
   },
   {
    "uid": "instagram-Dg79t12EZmy-trace-mountains@nofun",
@@ -654,7 +708,9 @@
    "poster_h": 1200,
    "image_w": null,
    "image_h": null,
-   "small": "posters/small/2026-12-20_trace-mountains.4ca42698.webp"
+   "small": "posters/small/2026-12-20_trace-mountains.4ca42698.webp",
+   "venue": "Hangar on the Hudson, 675 River St, Troy, NY",
+   "page": "shows/2026-12-20-no-fun-presents-at-hangar-on-the-hudson-trace.html"
   },
   {
    "uid": "6a7ceefd4471ee234d830434@nofuntroy.com",
@@ -677,7 +733,9 @@
    "poster_h": 600,
    "image_w": 1500,
    "image_h": 1875,
-   "small": "posters/small/2026-12-21_pc9ncahcla8ee63rjnwzbph7yrthxx.3741431c.webp"
+   "small": "posters/small/2026-12-21_pc9ncahcla8ee63rjnwzbph7yrthxx.3741431c.webp",
+   "venue": null,
+   "page": "shows/2026-12-21-byo-vinyl-night-all-day-happy-hour.html"
   },
   {
    "uid": "6a7cf0da4471ee234d840032@nofuntroy.com",
@@ -700,7 +758,9 @@
    "poster_h": 1241,
    "image_w": 1200,
    "image_h": 1600,
-   "small": "posters/small/2026-12-22_d3swsezdkbyx5nnta3jywpcr7dtg9r.c50ad79b.webp"
+   "small": "posters/small/2026-12-22_d3swsezdkbyx5nnta3jywpcr7dtg9r.c50ad79b.webp",
+   "venue": null,
+   "page": "shows/2026-12-22-vcr-vortex-vhs-night-silent-night-deadly-night.html"
   },
   {
    "uid": "6b0f1e8f07b36920df06a461@nofuntroy.com",
@@ -723,7 +783,9 @@
    "poster_h": 593,
    "image_w": 447,
    "image_h": 447,
-   "small": "posters/small/2026-12-23_no-fun-holiday-karaoke-night.64d5aa9b.webp"
+   "small": "posters/small/2026-12-23_no-fun-holiday-karaoke-night.64d5aa9b.webp",
+   "venue": null,
+   "page": "shows/2026-12-23-no-fun-holiday-karaoke-night.html"
   },
   {
    "uid": "6b0f1be94231941fd394a412@nofuntroy.com",
@@ -746,7 +808,9 @@
    "poster_h": 462,
    "image_w": 1030,
    "image_h": 779,
-   "small": "posters/small/2026-12-26_pony-in-the-pancake-annual-holiday-show-w-the-ams.a2bc8dec.webp"
+   "small": "posters/small/2026-12-26_pony-in-the-pancake-annual-holiday-show-w-the-ams.a2bc8dec.webp",
+   "venue": null,
+   "page": "shows/2026-12-26-pony-in-the-pancake-annual-holiday-show-w-the-ams.html"
   },
   {
    "uid": "6a7cef3e189d6e1eb975aa90@nofuntroy.com",
@@ -769,7 +833,9 @@
    "poster_h": 600,
    "image_w": 1500,
    "image_h": 1875,
-   "small": "posters/small/2026-12-28_t728j5kjkt9cpxwdb8mekdda9dj9e3.3741431c.webp"
+   "small": "posters/small/2026-12-28_t728j5kjkt9cpxwdb8mekdda9dj9e3.3741431c.webp",
+   "venue": null,
+   "page": "shows/2026-12-28-byo-vinyl-night-all-day-happy-hour.html"
   },
   {
    "uid": "6b0f1fe14530d362fe9ce597@nofuntroy.com",
@@ -792,7 +858,9 @@
    "poster_h": 1241,
    "image_w": 672,
    "image_h": 456,
-   "small": "posters/small/2026-12-29_vcr-vortex-vhs-night-se7en-1995-fallen-1998.35ae9054.webp"
+   "small": "posters/small/2026-12-29_vcr-vortex-vhs-night-se7en-1995-fallen-1998.35ae9054.webp",
+   "venue": null,
+   "page": "shows/2026-12-29-vcr-vortex-vhs-night-se7en-1995-fallen-1998.html"
   },
   {
    "uid": "6b0f1ee3b5e229562067b6ed@nofuntroy.com",
@@ -815,7 +883,9 @@
    "poster_h": null,
    "image_w": 447,
    "image_h": 447,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2026-12-30-no-fun-open-mic-and-talent-show.html"
   },
   {
    "uid": "6b206997c0606e232954ad3c@nofuntroy.com",
@@ -838,7 +908,9 @@
    "poster_h": null,
    "image_w": 336,
    "image_h": 199,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2026-12-31-no-fun-new-years-eve-bash.html"
   },
   {
    "uid": "6b05f0a6f6bf0018bfee7b95@nofuntroy.com",
@@ -861,7 +933,9 @@
    "poster_h": null,
    "image_w": 1500,
    "image_h": 1952,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": null
   },
   {
    "uid": "6b2426f5409943637b36cf5d@nofuntroy.com",
@@ -886,7 +960,9 @@
    "poster_h": 3296,
    "image_w": 1880,
    "image_h": 1253,
-   "small": "posters/small/2027-01-09_bimbo-nite-rave-bimbo-birthday-party-ages-21-wval.1e6ddf33.webp"
+   "small": "posters/small/2027-01-09_bimbo-nite-rave-bimbo-birthday-party-ages-21-wval.1e6ddf33.webp",
+   "venue": null,
+   "page": "shows/2027-01-09-bimbo-nite-rave-bimbo-birthday-party-ages-21-w.html"
   },
   {
    "uid": "6b1d9f945ce5047834e3f25c@nofuntroy.com",
@@ -909,7 +985,9 @@
    "poster_h": 1250,
    "image_w": 1000,
    "image_h": 1250,
-   "small": "posters/small/2027-01-11_byo-vinyl-night-super-crafting-party-all-day-happ.6191cf07.webp"
+   "small": "posters/small/2027-01-11_byo-vinyl-night-super-crafting-party-all-day-happ.6191cf07.webp",
+   "venue": null,
+   "page": "shows/2027-01-11-byo-vinyl-night-super-crafting-party-all-day-happy.html"
   },
   {
    "uid": "6b0f2116be1c495862b6a69b@nofuntroy.com",
@@ -932,7 +1010,9 @@
    "poster_h": 1241,
    "image_w": 447,
    "image_h": 447,
-   "small": "posters/small/2027-01-12_vcr-vortex-vhs-night-wicked-city-1987-demon-city-.8a640341.webp"
+   "small": "posters/small/2027-01-12_vcr-vortex-vhs-night-wicked-city-1987-demon-city-.8a640341.webp",
+   "venue": null,
+   "page": "shows/2027-01-12-vcr-vortex-vhs-night-wicked-city-1987-demon-city.html"
   },
   {
    "uid": "6b1d9f1a1347f00254f3a533@nofuntroy.com",
@@ -955,7 +1035,9 @@
    "poster_h": null,
    "image_w": 1000,
    "image_h": 1301,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-01-13-no-fun-open-mic-and-talent-show.html"
   },
   {
    "uid": "6b24275618b5c13a669d027a@nofuntroy.com",
@@ -980,7 +1062,9 @@
    "poster_h": 2032,
    "image_w": 1880,
    "image_h": 1253,
-   "small": "posters/small/2027-01-14_cheesy-snacks-saucer-hunter.6bfbe3d5.webp"
+   "small": "posters/small/2027-01-14_cheesy-snacks-saucer-hunter.6bfbe3d5.webp",
+   "venue": null,
+   "page": "shows/2027-01-14-cheesy-snacks-saucer-hunter.html"
   },
   {
    "uid": "6b135a9cca6ff66fd0118193@nofuntroy.com",
@@ -1005,7 +1089,9 @@
    "poster_h": 1606,
    "image_w": 1200,
    "image_h": 1200,
-   "small": "posters/small/2027-01-15_rare-dm-architrave-presented-by-hellseeker-future.753f8b48.webp"
+   "small": "posters/small/2027-01-15_rare-dm-architrave-presented-by-hellseeker-future.753f8b48.webp",
+   "venue": null,
+   "page": "shows/2027-01-15-rare-dm-architrave-presented-by-hellseeker-future.html"
   },
   {
    "uid": "6b1d9e14ac9fd34a4ca0fda8@nofuntroy.com",
@@ -1030,7 +1116,9 @@
    "poster_h": 2501,
    "image_w": 1880,
    "image_h": 2501,
-   "small": "posters/small/2027-01-16_trans-rage-a-benefit-for-transgender-law-center.f7aff226.webp"
+   "small": "posters/small/2027-01-16_trans-rage-a-benefit-for-transgender-law-center.f7aff226.webp",
+   "venue": null,
+   "page": "shows/2027-01-16-czr-entertainment-presents-trans-rage-a-benefit.html"
   },
   {
    "uid": "6b05efba8879e96e2bde2f9c@nofuntroy.com",
@@ -1055,7 +1143,9 @@
    "poster_h": 2048,
    "image_w": 1880,
    "image_h": 2406,
-   "small": "posters/small/2027-01-17_messer-chups-nicky-diamonds.8afe6376.webp"
+   "small": "posters/small/2027-01-17_messer-chups-nicky-diamonds.8afe6376.webp",
+   "venue": null,
+   "page": "shows/2027-01-17-messer-chups-nicky-diamonds-at-no-fun.html"
   },
   {
    "uid": "6b1d9fd92d2e324efbaf0fae@nofuntroy.com",
@@ -1078,7 +1168,9 @@
    "poster_h": 1250,
    "image_w": 1000,
    "image_h": 1250,
-   "small": "posters/small/2027-01-18_byo-vinly-night-all-day-happy-hour.6191cf07.webp"
+   "small": "posters/small/2027-01-18_byo-vinly-night-all-day-happy-hour.6191cf07.webp",
+   "venue": null,
+   "page": "shows/2027-01-18-byo-vinly-night-all-day-happy-hour.html"
   },
   {
    "uid": "6b1da01b9813f831b03f865d@nofuntroy.com",
@@ -1101,7 +1193,9 @@
    "poster_h": 1241,
    "image_w": 1200,
    "image_h": 1200,
-   "small": "posters/small/2027-01-19_4xdtedwr7964s48ggxxc2gnlx6ngg2.d8a7d9df.webp"
+   "small": "posters/small/2027-01-19_4xdtedwr7964s48ggxxc2gnlx6ngg2.d8a7d9df.webp",
+   "venue": null,
+   "page": "shows/2027-01-19-vcr-vortex-vhs-night.html"
   },
   {
    "uid": "6b05f00b14e7a707f2652630@nofuntroy.com",
@@ -1126,7 +1220,9 @@
    "poster_h": 1864,
    "image_w": 1880,
    "image_h": 2428,
-   "small": "posters/small/2027-01-23_temple-of-bones-intrusive-skull-mason-pawn-of-sha.df89b24d.webp"
+   "small": "posters/small/2027-01-23_temple-of-bones-intrusive-skull-mason-pawn-of-sha.df89b24d.webp",
+   "venue": null,
+   "page": "shows/2027-01-23-temple-of-bones-intrusive-skull-mason-pawn-of.html"
   },
   {
    "uid": "6b1da0679813f831b03f8e20@nofuntroy.com",
@@ -1149,7 +1245,9 @@
    "poster_h": 1250,
    "image_w": 1000,
    "image_h": 1250,
-   "small": "posters/small/2027-01-25_5beglzdy4gc53trbhez3nsk6p4wjjx.6191cf07.webp"
+   "small": "posters/small/2027-01-25_5beglzdy4gc53trbhez3nsk6p4wjjx.6191cf07.webp",
+   "venue": null,
+   "page": "shows/2027-01-25-byo-vinyl-night-all-day-happy-hour.html"
   },
   {
    "uid": "6b1da0a06a796b532c2932cd@nofuntroy.com",
@@ -1172,7 +1270,9 @@
    "poster_h": 1241,
    "image_w": 1200,
    "image_h": 1200,
-   "small": "posters/small/2027-01-26_6f8jda8rgbrdk5e8e9js5wgkf5sbda.57a5f5e5.webp"
+   "small": "posters/small/2027-01-26_6f8jda8rgbrdk5e8e9js5wgkf5sbda.57a5f5e5.webp",
+   "venue": null,
+   "page": "shows/2027-01-26-vcr-vortex-vhs-night.html"
   },
   {
    "uid": "6b1da0cd1347f00254f3d24f@nofuntroy.com",
@@ -1195,7 +1295,9 @@
    "poster_h": null,
    "image_w": 1000,
    "image_h": 1301,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-01-27-no-fun-karaoke-night-w-2nd-ch-ld.html"
   },
   {
    "uid": "6b1da5fcda79ce4ccc47d664@nofuntroy.com",
@@ -1218,7 +1320,9 @@
    "poster_h": null,
    "image_w": 401,
    "image_h": 276,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-01-29-hellseeker-goth-nite.html"
   },
   {
    "uid": "6b20690590d9f91bc94e748f@nofuntroy.com",
@@ -1243,7 +1347,9 @@
    "poster_h": null,
    "image_w": 2500,
    "image_h": 2500,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-01-30-mista-pigz-x-sc-static-album-release-show.html"
   },
   {
    "uid": "6b1da1063d87d14d31266ff0@nofuntroy.com",
@@ -1266,7 +1372,9 @@
    "poster_h": 1250,
    "image_w": 1000,
    "image_h": 1250,
-   "small": "posters/small/2027-02-01_558udqpqhsevn5d6fm630c9ov7z3o6.6191cf07.webp"
+   "small": "posters/small/2027-02-01_558udqpqhsevn5d6fm630c9ov7z3o6.6191cf07.webp",
+   "venue": null,
+   "page": "shows/2027-02-01-byo-vinyl-night-super-crafting-party-all-day-happy.html"
   },
   {
    "uid": "6b1da2e0589c4233f9365ebd@nofuntroy.com",
@@ -1289,7 +1397,9 @@
    "poster_h": 1241,
    "image_w": 1200,
    "image_h": 1200,
-   "small": "posters/small/2027-02-02_ym4a83cjmrf7ye923pdnx4346khwxl.c74934d7.webp"
+   "small": "posters/small/2027-02-02_ym4a83cjmrf7ye923pdnx4346khwxl.c74934d7.webp",
+   "venue": null,
+   "page": "shows/2027-02-02-vcr-vortex-vhs-night.html"
   },
   {
    "uid": "6b1da3163d87d14d31269fa3@nofuntroy.com",
@@ -1312,7 +1422,9 @@
    "poster_h": null,
    "image_w": 1000,
    "image_h": 1301,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-03-no-fun-open-mic-and-talent-show.html"
   },
   {
    "uid": "6b1234529c84720766ae2a50@nofuntroy.com",
@@ -1337,7 +1449,9 @@
    "poster_h": 816,
    "image_w": 1880,
    "image_h": 2507,
-   "small": "posters/small/2027-02-05_wicca-phase-springs-eternal-trauma-ray.4a784c63.webp"
+   "small": "posters/small/2027-02-05_wicca-phase-springs-eternal-trauma-ray.4a784c63.webp",
+   "venue": null,
+   "page": "shows/2027-02-05-wicca-phase-springs-eternal-trauma-ray.html"
   },
   {
    "uid": "6b1da151ba82db6238d3e51c@nofuntroy.com",
@@ -1362,7 +1476,9 @@
    "poster_h": 621,
    "image_w": 1880,
    "image_h": 940,
-   "small": "posters/small/2027-02-06_saetia-easy-blame-burial-dance-daisy-chain.f676cf49.webp"
+   "small": "posters/small/2027-02-06_saetia-easy-blame-burial-dance-daisy-chain.f676cf49.webp",
+   "venue": null,
+   "page": "shows/2027-02-06-saetia-easy-blame-burial-dance-daisy-chain.html"
   },
   {
    "uid": "6b1da1b6be12a16db080763e@nofuntroy.com",
@@ -1387,7 +1503,9 @@
    "poster_h": 1549,
    "image_w": 1880,
    "image_h": 1549,
-   "small": "posters/small/2027-02-07_albhc-scorched-earth-policy-humiliate-their-lies-.27c9b43b.webp"
+   "small": "posters/small/2027-02-07_albhc-scorched-earth-policy-humiliate-their-lies-.27c9b43b.webp",
+   "venue": null,
+   "page": "shows/2027-02-07-albhc-scorched-earth-policy-humiliate-their-lies.html"
   },
   {
    "uid": "6b1da378ac9fd34a4ca184e4@nofuntroy.com",
@@ -1410,7 +1528,9 @@
    "poster_h": null,
    "image_w": 1962,
    "image_h": 622,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-14-valentines-week.html"
   },
   {
    "uid": "6b1da3bd2d2e324efbaf7954@nofuntroy.com",
@@ -1433,7 +1553,9 @@
    "poster_h": 1875,
    "image_w": 1962,
    "image_h": 622,
-   "small": "posters/small/2027-02-15_valentines-week-byo-vinyl-locals-only.00caccf4.webp"
+   "small": "posters/small/2027-02-15_valentines-week-byo-vinyl-locals-only.00caccf4.webp",
+   "venue": null,
+   "page": "shows/2027-02-15-valentines-week-byo-vinyl-locals-only.html"
   },
   {
    "uid": "6b1da404bf881175d2a12827@nofuntroy.com",
@@ -1456,7 +1578,9 @@
    "poster_h": null,
    "image_w": 1962,
    "image_h": 622,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-16-valentines-week-vcr-vortex-vhs-night.html"
   },
   {
    "uid": "6b1da438ecc0700544a3a899@nofuntroy.com",
@@ -1479,7 +1603,9 @@
    "poster_h": null,
    "image_w": 1962,
    "image_h": 622,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-17-valentines-week.html"
   },
   {
    "uid": "6b1da466589c4233f93683b3@nofuntroy.com",
@@ -1502,7 +1628,9 @@
    "poster_h": null,
    "image_w": 1962,
    "image_h": 622,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-18-valentines-week.html"
   },
   {
    "uid": "6b1da49913567520e0cb3a55@nofuntroy.com",
@@ -1525,7 +1653,9 @@
    "poster_h": null,
    "image_w": 1962,
    "image_h": 622,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-19-valentines-week.html"
   },
   {
    "uid": "6aecf99575d4c71dd97129b0@nofuntroy.com",
@@ -1550,7 +1680,9 @@
    "poster_h": null,
    "image_w": 1880,
    "image_h": 1397,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-20-lydia-loveless-wsg-the-regal-selects.html"
   },
   {
    "uid": "6b1da4cc49d41a3387690bda@nofuntroy.com",
@@ -1573,7 +1705,9 @@
    "poster_h": null,
    "image_w": 1962,
    "image_h": 622,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-21-valentines-week.html"
   },
   {
    "uid": "6b1da50fdecfd2539c68f341@nofuntroy.com",
@@ -1596,7 +1730,9 @@
    "poster_h": 1250,
    "image_w": 1000,
    "image_h": 1250,
-   "small": "posters/small/2027-02-22_ne5mtedxyfe9t8z8746wcmfhhzrx5d.6191cf07.webp"
+   "small": "posters/small/2027-02-22_ne5mtedxyfe9t8z8746wcmfhhzrx5d.6191cf07.webp",
+   "venue": null,
+   "page": "shows/2027-02-22-byo-vinyl-night-all-day-happy-hour.html"
   },
   {
    "uid": "6b1da53f9813f831b0400e0f@nofuntroy.com",
@@ -1619,7 +1755,9 @@
    "poster_h": null,
    "image_w": 1200,
    "image_h": 1200,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-23-vcr-vortex-vhs-night.html"
   },
   {
    "uid": "6b1da5912906267176a568d0@nofuntroy.com",
@@ -1642,7 +1780,9 @@
    "poster_h": null,
    "image_w": 1280,
    "image_h": 720,
-   "small": null
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-02-24-twin-peaks-night-w-dj-dentalwork.html"
   },
   {
    "uid": "6b243a724dfdea7b5d76967d@nofuntroy.com",
@@ -1667,7 +1807,9 @@
    "poster_h": 1438,
    "image_w": 1389,
    "image_h": 1390,
-   "small": "posters/small/2027-03-05_nuovo-testamento-presented-by-hellseeker-club.52799ae1.webp"
+   "small": "posters/small/2027-03-05_nuovo-testamento-presented-by-hellseeker-club.52799ae1.webp",
+   "venue": null,
+   "page": "shows/2027-03-05-nuovo-testamento.html"
   },
   {
    "uid": "6b2427bf0e3029252e10fa5b@nofuntroy.com",
@@ -1692,7 +1834,9 @@
    "poster_h": 3504,
    "image_w": 1880,
    "image_h": 2350,
-   "small": "posters/small/2027-03-15_united-by-fate-cheap-heat-liberty-justice-taker-k.06f597f8.webp"
+   "small": "posters/small/2027-03-15_united-by-fate-cheap-heat-liberty-justice-taker-k.06f597f8.webp",
+   "venue": null,
+   "page": "shows/2027-03-15-crisis-isolation-presents-united-by-fate.html"
   },
   {
    "uid": "6b05f04399f8ee6738308db5@nofuntroy.com",
@@ -1717,7 +1861,9 @@
    "poster_h": 600,
    "image_w": 1000,
    "image_h": 1250,
-   "small": "posters/small/2027-03-27_efrim-manuel-menuck-and-tashi-dorji-present-bloom.d63e5294.webp"
+   "small": "posters/small/2027-03-27_efrim-manuel-menuck-and-tashi-dorji-present-bloom.d63e5294.webp",
+   "venue": null,
+   "page": "shows/2027-03-27-efrim-manuel-menuck-and-tashi-dorji-present-bloom.html"
   }
  ]
 }

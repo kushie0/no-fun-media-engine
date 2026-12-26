@@ -1,0 +1,26 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b1d9e14ac9fd34a4ca0fda8@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20270117T000000Z
+DTEND:20270117T000000Z
+SUMMARY:CZR Entertainment Presents: TRANS RAGE a benefit for transgender la
+ w center
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/czr-entertainment-presents-trans-rage-a-be
+ nefit-for-transgender-law-center-tickets-2006353836334
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/czr-entertainment-present
+ s-trans-rage-a-benefit-for-transgender-law-center-tickets-2006353836334\nD
+ etails: https://www.nofuntroy.com/events/trans-rage-a-benefit-for-transgen
+ der-law-center
+END:VEVENT
+END:VCALENDAR

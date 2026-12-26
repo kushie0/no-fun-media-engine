@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6af72b3ea1235635409edf86@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261219T010000Z
+DTEND:20261219T040000Z
+SUMMARY:Hellseeker Goth Nite presents: MODELE
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/hellseeker-goth-night-w-modele-tickets-200
+ 4815908350?aff=oddtdtcreator
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/hellseeker-goth-night-w-m
+ odele-tickets-2004815908350?aff=oddtdtcreator\nDetails: https://www.nofunt
+ roy.com/events/hellseeker-goth-nite-presents-modele
+END:VEVENT
+END:VCALENDAR

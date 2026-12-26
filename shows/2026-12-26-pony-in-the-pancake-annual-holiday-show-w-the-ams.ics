@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b0f1be94231941fd394a412@nofuntroy.com
+DTSTAMP:20261226T031243Z
+DTSTART:20261226T233000Z
+DTEND:20261227T040000Z
+SUMMARY:Pony in the Pancake Annual Holiday Show w/ The AM's / Huntress Wiza
+ rd / Greetings / Cooper's hawk / Los Espejos
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.nofuntroy.com/events/pony-in-the-pancake-annual-holiday-sho
+ w-w-the-ams-huntress-wizard-greetings-coopers-hawk-los-espejos
+DESCRIPTION:$10\nDetails: https://www.nofuntroy.com/events/pony-in-the-panc
+ ake-annual-holiday-show-w-the-ams-huntress-wizard-greetings-coopers-hawk-l
+ os-espejos
+END:VEVENT
+END:VCALENDAR
