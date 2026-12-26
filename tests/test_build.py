@@ -105,9 +105,9 @@ class Build(unittest.TestCase):
     def test_rows_and_popup_share_poster_card_with_stable_box(self):
         page = build.build_html(self.nights, build.SITE_URL, NOW)
         # one shared card builder used by both upcoming rows and day popup
-        self.assertIn("function makeCard(n)", build.SCRIPT)
+        self.assertIn("function makeCard(n, lazy)", build.SCRIPT)
         self.assertIn("function renderList()", build.SCRIPT)
-        self.assertIn("box.appendChild(makeCard(n))", build.SCRIPT)
+        self.assertIn("box.appendChild(makeCard(n, true))", build.SCRIPT)
         self.assertIn("ol.appendChild(makeCard(n))", build.SCRIPT)
         # shared horizontal card: poster left (real aspect ratio), date/title/badge/ticket right
         start = build.SCRIPT.index("function makeCard(")
@@ -157,8 +157,8 @@ class Build(unittest.TestCase):
         self.assertIn(".list { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 360px), 1fr));", page)
         self.assertIn(".daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px;", page)
         self.assertIn("padding:8px", page)
-        self.assertIn("width:min(420px, calc(100% - 16px))", page)
-        self.assertIn(".daylist.pop .night { width:100%; }", page)
+        self.assertIn("width:min(630px, calc(100% - 16px))", page)
+        self.assertIn(".daylist.pop .night { --slot:270px; grid-template-columns:auto minmax(0, 1fr); width:100%; column-gap:18px; }", page)
         self.assertIn(".daylist.pop .x { position:absolute; top:4px; right:4px;", page)
         # chips share the TICKETS button's height/padding/font; outline styles kept; row wraps between chips
         self.assertIn(".night .act { display:flex; flex-wrap:wrap; align-items:center; gap:4px;", page)
@@ -209,7 +209,7 @@ class Build(unittest.TestCase):
         assert 'for (var m = firstM; m <= lastM; m++)' not in page
         assert 'if (!posterMonths.length || posterMonths.indexOf(mi) < 0) return false;' in page
         assert '/^(\\d{4})-(0[1-9]|1[0-2])$/.exec(k)' in page
-        assert 'box.appendChild(makeCard(n))' in build.SCRIPT and 'if (ended(n)) return;' in build.SCRIPT
+        assert 'box.appendChild(makeCard(n, true))' in build.SCRIPT and 'if (ended(n)) return;' in build.SCRIPT
         # popup stays inside the frame (opens below when full height does not fit above)
         assert 'h <= above' in page and 'vTop = Math.max(vTop, 0);' in page
         # red day/month outlines pulse; the selected printed event box draws at 110% (owner, 12-16)
@@ -311,7 +311,7 @@ class Build(unittest.TestCase):
         self.assertFalse(hasattr(build, "night_card"))
         self.assertFalse(hasattr(build, "price_text"))
         self.assertFalse(hasattr(build, "flyer_px"))
-        self.assertIn("box.appendChild(makeCard(n))", build.SCRIPT)
+        self.assertIn("box.appendChild(makeCard(n, true))", build.SCRIPT)
         self.assertIn("ol.appendChild(makeCard(n))", build.SCRIPT)
         for gone in ("Lineup", "<details", "Doors 3 PM", "Eventbrite"):
             self.assertNotIn(gone, build.SCRIPT[build.SCRIPT.index("function makeCard("):build.SCRIPT.index("function renderList()")])
@@ -745,6 +745,28 @@ class Build(unittest.TestCase):
         self.assertIn("function pinGrid()", build.SCRIPT)
         self.assertIn("Math.min(0, M - top, window.innerHeight - M - bottom)", build.SCRIPT)
         self.assertIn('addEventListener("resize", function () { askView(); pinGrid(); });', build.SCRIPT)
+
+
+class SmallPictures(unittest.TestCase):
+    def test_a_big_poster_gets_one_small_copy_and_a_missing_or_light_one_none(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("no Pillow here")
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stderr(io.StringIO()):
+            out = Path(tmp)
+            (out / "posters").mkdir()
+            Image.effect_noise((1400, 1750), 60).save(out / "posters/a.png")
+            Image.new("RGB", (20, 20)).save(out / "posters/tiny.webp", lossless=True)
+            rel = build.small_copy(out, "posters/a.png?v=1")
+            with Image.open(out / rel) as im:
+                self.assertEqual(im.size, (640, 800))
+            made = (out / rel).stat().st_mtime_ns
+            self.assertEqual(build.small_copy(out, "posters/a.png"), rel)
+            self.assertEqual((out / rel).stat().st_mtime_ns, made)          # made once
+            self.assertIsNone(build.small_copy(out, "posters/tiny.webp"))
+            self.assertIsNone(build.small_copy(out, "posters/gone.jpg"))
+
 
 if __name__ == "__main__":
     unittest.main()

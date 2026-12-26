@@ -87,6 +87,7 @@ class Night:
     poster_h: int | None = None
     image_w: int | None = None  # Squarespace feed image pixel width/height
     image_h: int | None = None
+    small: str | None = None  # the picked poster at card size, what the page shows; None = show `poster`
 
 
 # ---------------------------------------------------------------- reading
@@ -700,6 +701,45 @@ def image_size_url(url: str) -> tuple[int, int] | None:
         return None
 
 
+SMALL_W = 640   # the widest a card's poster gets, on a sharp screen
+
+
+def small_copy(out: Path, src: str, width: int | None = SMALL_W) -> str | None:
+    """posters/small/<name>.<content>.webp: a quick-loading copy of a picture in posters/, made once per picture.
+
+    None when there is none: no Pillow here (GitHub's own build; prod's daily build makes them) or the original is lighter.
+    """
+    src = src.split("?", 1)[0]
+    file = out / src
+    if not file.exists():
+        return None
+    rel = f"posters/small/{file.stem[:60]}.{hashlib.sha256(file.read_bytes()).hexdigest()[:8]}.webp"
+    small = out / rel
+    if not small.exists():
+        try:
+            from PIL import Image, ImageOps
+            small.parent.mkdir(exist_ok=True)
+            with Image.open(file) as im:
+                im = ImageOps.exif_transpose(im).convert("RGB")
+                if width and im.width > width:
+                    im = im.resize((width, round(im.height * width / im.width)), Image.Resampling.LANCZOS)
+                im.save(small, "WEBP", quality=76, method=6)
+        except (ImportError, OSError, ValueError) as exc:
+            small.unlink(missing_ok=True)
+            print(f"no small copy of {src}: {exc}", file=sys.stderr)
+            return None
+    return rel if small.stat().st_size < file.stat().st_size else None
+
+
+def small_copies(nights: list[Night], posters: dict, out: Path) -> None:
+    for n in nights:
+        n.small = small_copy(out, n.poster) if n.poster else None
+    for P in posters.values():
+        small = small_copy(out, P["src"], None)      # same pixels: the page traces the picture's lines
+        if small:
+            P["small"] = small
+
+
 def fill_image_sizes(nights: list[Night], out: Path, *, fetch_remote: bool = False,
                      previous: dict[str, dict] | None = None) -> None:
     """Record real poster/image pixel sizes on every night for the card's aspect-ratio box.
@@ -1052,11 +1092,17 @@ ol { list-style:none; margin:0; padding:0; }
 /* the chosen day's shows float right above or below the day you tapped, in a box only as big as its text */
 /* small even padding; close X is an overlay in the top-right corner; compact card gap */
 .pwrap .daylist.pop { line-height:1.4; background:var(--bg); z-index:3; padding:8px;
-  border:2px solid var(--accent); position:absolute; left:0; top:0; width:min(420px, calc(100% - 16px));
+  border:2px solid var(--accent); position:absolute; left:0; top:0; width:min(630px, calc(100% - 16px));
   max-width:calc(100% - 16px); box-shadow:0 6px 24px rgba(0,0,0,.6);
   display:flex; flex-direction:column; align-items:stretch; }
 .daylist.pop ol { display:flex; flex-direction:column; align-items:stretch; gap:10px; margin:0; padding:0; width:100%; }
-.daylist.pop .night { width:100%; }
+/* half as big again as the list's cards (Hunter 12-25) */
+.daylist.pop .night { --slot:270px; grid-template-columns:auto minmax(0, 1fr); width:100%; column-gap:18px; }
+.daylist.pop .night .date { font-size:17px; padding-right:26px; }   /* clear of the close button */
+.daylist.pop .night .info { gap:8px; }
+.daylist.pop .night .info .title { font-size:22px; }
+.daylist.pop .night .act { gap:6px; }
+.daylist.pop .night .act .chip { height:42px; padding:0 10px; font-size:17px; }
 .pwrap .daylist.pop.empty { display:none; }
 .pwrap .daylist.pop.glide { transition:top .24s cubic-bezier(.2,.7,.2,1), left .24s cubic-bezier(.2,.7,.2,1); }
 @media (prefers-reduced-motion: reduce) { .pwrap .daylist.pop.glide { transition:none; } }
@@ -1110,7 +1156,13 @@ ol { list-style:none; margin:0; padding:0; }
   .night { --slot:140px; column-gap:12px; }
   .wrap { padding-top:8px; }
   .pwrap { width:calc(100% + 2 * var(--pad)); margin:0 calc(-1 * var(--pad)); }
-  .pwrap .daylist.pop { max-width:calc(100% - 2 * var(--pad)); }
+  /* a phone's popup is already as wide as the screen: the poster grows, and the text a little */
+  .pwrap .daylist.pop { width:calc(100% - 16px); max-width:none; }
+  .daylist.pop .night { --slot:210px; column-gap:12px; }
+  .daylist.pop .night .date { font-size:14px; }
+  .daylist.pop .night .info { padding-right:0; }
+  .daylist.pop .night .info .title { font-size:17px; }
+  .daylist.pop .night .act .chip { height:38px; padding:0 8px; font-size:14px; }
   .btn { padding:6px 12px; }
   /* phone month: compact grid, tap a day to see its shows below */
   .cell { min-height:52px; padding:3px; align-items:center; cursor:default; gap:2px; }
@@ -1300,7 +1352,7 @@ SCRIPT = r"""
       });
       list.filter(function (n) { return !n.multi && !n.closed; }).forEach(function (n) {
         var a = el("a", "ev"); link(a, n);
-        if (n.poster || n.image) { var im = el("img"); im.src = n.poster || n.image + "?format=300w"; im.alt = ""; im.loading = "lazy";
+        if (n.poster || n.image) { var im = el("img"); im.src = n.small || n.poster || n.image + "?format=300w"; im.alt = ""; im.loading = "lazy";
           a.appendChild(im); }
         a.appendChild(el("span", "t", clock(n.start)));
         a.appendChild(el("span", "tt", n.title));
@@ -1338,9 +1390,11 @@ SCRIPT = r"""
     // The tap areas and the red lines sit on a layer exactly the picture's size, so the shows box
     // under the grid can never stretch or squash them.
     var wrap = el("div", "pwrap"), stage = el("div", "pstage"), im = el("img");
-    im.src = P.src; im.width = P.w; im.height = P.h;
+    im.width = P.w; im.height = P.h; im.fetchPriority = "high";
+    im.onerror = function () { if (im.src.indexOf("/small/") > 0) im.src = P.src; else calIn(); };
+    im.src = P.small || P.src;
     im.alt = "No Fun " + NAMES[mo] + " " + y + " calendar poster";
-    im.addEventListener("load", function () { pinGrid(); tell(); }); stage.appendChild(im); wrap.appendChild(stage);
+    im.addEventListener("load", function () { calIn(); pinGrid(); tell(); }); stage.appendChild(im); wrap.appendChild(stage);
     trace = posterLines(stage, wrap, im, P);
     trace.after = function () { place(); };   // the pop-up follows the border when the size slider moves
     var d0 = day0(P.first), n = 0, firstShow = null;
@@ -1682,11 +1736,16 @@ SCRIPT = r"""
     return typeof n.price === "number" && n.price ? "$" + n.price : "";
   }
 
+  // On a slow network the calendar comes first: the list's posters wait until its picture is in (or failed).
+  var waiting = [];
+  function afterCal(f) { if (waiting) waiting.push(f); else f(); }
+  function calIn() { var w = waiting || []; waiting = null; w.forEach(function (f) { f(); }); }
+
   // Shared horizontal show card: rows below the calendar and the day popup use this exact
   // component/CSS. Fixed poster column left with its real aspect ratio; right column top-aligned:
   // compact date (+ start time for upcoming), clamped title (full title in title/alt),
   // SOLD OUT badge, optional price + TICKETS for upcoming only (past cards omit both).
-  function makeCard(n) {
+  function makeCard(n, lazy) {
     var li = el("li", "night");
     li.dataset.day = n.start.slice(0, 10);
     li.dataset.uid = n.uid;
@@ -1704,6 +1763,7 @@ SCRIPT = r"""
     var fl = el("span", "flyer");
     var pic = el("img"); pic.alt = n.title || ""; pic.className = "pic";
     var chain = [], dimsChain = [];
+    if (n.small) { chain.push(n.small); dimsChain.push([n.poster_w, n.poster_h]); }
     if (n.poster) { chain.push(n.poster); dimsChain.push([n.poster_w, n.poster_h]); }
     if (n.image) { chain.push(n.image + "?format=750w"); dimsChain.push([n.image_w, n.image_h]); }
     chain.push(LOGO); dimsChain.push(null);
@@ -1712,7 +1772,8 @@ SCRIPT = r"""
       else li.style.removeProperty("--ar");
     }
     var at = 0;
-    pic.src = chain[0];
+    if (lazy) { pic.loading = "lazy"; afterCal(function () { pic.src = chain[0]; }); }
+    else pic.src = chain[0];
     pic.onerror = function () { at++; if (at < chain.length) { pic.src = chain[at]; setAr(dimsChain[at]); } };
     pic.addEventListener("load", function () { place(); tell(); });
     fl.appendChild(pic);
@@ -1747,7 +1808,7 @@ SCRIPT = r"""
     nights.forEach(function (n) {
       if (n.closed) return;                          // no closures in the upcoming list
       if (ended(n)) return;                          // upcoming rows: tonight and later; past cells stay tappable on the grid
-      box.appendChild(makeCard(n));
+      box.appendChild(makeCard(n, true));
     });
   }
 
@@ -1899,6 +1960,7 @@ SCRIPT = r"""
   // Rows of upcoming shows under the Add-to-calendar row; month (poster) is always shown.
   renderList();
   if (!gotoHash(location.hash)) render();
+  if (!document.querySelector(".pstage")) calIn();      // no month picture to wait for
   applyView();
   function askView() {
     if (framed) parent.postMessage({ type: "nofun-cal-where" }, "*");
@@ -1974,6 +2036,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
     if details:
         add_eventbrite_details(nights, previous, now)
     fill_image_sizes(nights, out, fetch_remote=fetch_images, previous=previous)
+    small_copies(nights, posters, out)
     new = digest(nights)
     look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + json.dumps(posters, sort_keys=True)
                            + json.dumps(load_closed_days())).encode("utf-8")).hexdigest()[:12]
