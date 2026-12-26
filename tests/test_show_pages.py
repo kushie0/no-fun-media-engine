@@ -132,6 +132,8 @@ class Pages(unittest.TestCase):
         index = (self.out / "index.html").read_text("utf-8")
         self.assertIn('"page": "shows/2026-12-26-pony-in-the-pancake-the-ams.html"', index.replace('":"', '": "'))
         self.assertFalse(build.write_site([dataclasses.replace(n)], self.out, SITE, False, NOW))
+        (self.out / n.page).unlink()                                                                  # an upload that left the pages out
+        self.assertTrue(build.write_site([dataclasses.replace(n)], self.out, SITE, False, NOW) and (self.out / n.page).exists())
         (self.out / "shows/links.json").write_text("{cut")
         with self.assertRaises(ValueError):
             build.write_site([dataclasses.replace(n)], self.out, SITE, True, NOW)

@@ -2072,7 +2072,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
     if not force and old_file.exists():
         try:
             old = json.loads(old_file.read_text("utf-8"))
-            if old.get("digest") == new and old.get("look") == look:
+            if old.get("digest") == new and old.get("look") == look and all((out / n.page).exists() for n in nights if n.page):
                 return False
         except ValueError:
             pass
