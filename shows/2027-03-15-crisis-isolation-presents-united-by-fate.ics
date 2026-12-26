@@ -10,16 +10,17 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:6b2427bf0e3029252e10fa5b@nofuntroy.com
-DTSTAMP:20261226T205955Z
+DTSTAMP:20261226T210105Z
 DTSTART:20270315T230000Z
-DTEND:20270315T230000Z
-SUMMARY:Crisis Isolation Presents: United By Fate
+DTEND:20270316T030000Z
+SUMMARY:United By Fate: Cheap Heat / Liberty & Justice / Taker / Killing Dr
+ eam / Sharp End
 LOCATION:No Fun\, 275 River St\, Troy\, NY
 URL:https://www.eventbrite.com/e/crisis-isolation-presents-united-by-fate-t
- ickets-2006925840213
+ ickets-2006925840213?aff=ebdsoporgprofile
 DESCRIPTION:Tickets: https://www.eventbrite.com/e/crisis-isolation-presents
- -united-by-fate-tickets-2006925840213\nDetails: https://www.nofuntroy.com/
- events/united-by-fate-cheap-heat-liberty-justice-taker-killing-dream-sharp
- -end
+ -united-by-fate-tickets-2006925840213?aff=ebdsoporgprofile\nDetails: https
+ ://www.nofuntroy.com/events/united-by-fate-cheap-heat-liberty-justice-take
+ r-killing-dream-sharp-end
 END:VEVENT
 END:VCALENDAR
