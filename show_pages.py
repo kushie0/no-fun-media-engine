@@ -192,8 +192,8 @@ def summary(n) -> str:
     return f"{d:%a, %b} {d.day}, {d.year} · {facts(n)} · {(n.venue or VENUE).split(',')[0]}, Troy NY"
 
 
-def write(nights: list, book: dict, out: Path, site: str, now: datetime, ics) -> None:
-    """ics: build.build_ics. Files of shows that are no longer in `nights` because they are long past are left alone."""
+def write(nights: list, book: dict, out: Path, site: str, now: datetime, ics, listed: bool = True) -> None:
+    """ics: build.build_ics. listed: the sitemap names the show pages. Files of shows that are no longer in `nights` because they are long past are left alone."""
     folder, site = out / "shows", site.rstrip("/") + "/"
     folder.mkdir(parents=True, exist_ok=True)
     forward = lambda to, about: page(site, f"shows/{to}.html", about, "This show's page has moved.", f'<p><a href="{to}.html">{esc(about)}</a></p>', go=f"{to}.html", listed=False)
@@ -223,7 +223,7 @@ def write(nights: list, book: dict, out: Path, site: str, now: datetime, ics) ->
             (folder / f"{b['file']}.ics").unlink(missing_ok=True)
             if b["start"][:10] not in by_day and (folder / f"{b['start'][:10]}.html").exists():
                 (folder / f"{b['start'][:10]}.html").write_text(gone, "utf-8")
-    pages = ["", *sorted(n.page for n in shows), *(f"shows/{d}.html" for d, ns in sorted(by_day.items()) if len(ns) > 1)]
+    pages = ["", *sorted(n.page for n in shows), *(f"shows/{d}.html" for d, ns in sorted(by_day.items()) if len(ns) > 1)] if listed else [""]
     (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                                      + "".join(f"<url><loc>{esc(site + p)}</loc></url>\n" for p in pages) + "</urlset>\n", "utf-8")
     (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {site}sitemap.xml\n", "utf-8")

@@ -53,6 +53,9 @@ SHOWS_BASE = "https://www.nofuntroy.com"
 # Test home: the gh-pages branch of the public no-fun-media-engine repo.
 # When the calendar moves to its own repo, change this (or pass --site-url).
 SITE_URL = "https://kushie0.github.io/no-fun-media-engine/"
+# 2026-12-27: the show pages (shows/*.html) carry the address above, which is not one to hand out. False: they are still
+# made and links already sent keep working, but the calendar and the sitemap don't lead to them. True brings all of it back.
+SHOW_PAGE_LINKS = False
 TZ = ZoneInfo("America/New_York")
 CAL_NAME = "No Fun shows"
 ROOT = Path(__file__).resolve().parent
@@ -493,7 +496,7 @@ def build_html(nights: list[Night], site_url: str, stamp: datetime,
     webcal = "webcal://" + ics_url.split("://", 1)[1]
     gcal = "https://calendar.google.com/calendar/r?cid=" + urllib.parse.quote(webcal, safe="")
 
-    data = _json_for_script([asdict(n) for n in nights])
+    data = _json_for_script([asdict(n) if SHOW_PAGE_LINKS else {**asdict(n), "page": None} for n in nights])
 
     return TEMPLATE.format(
         webcal=esc(webcal),
@@ -1859,7 +1862,7 @@ SCRIPT = r"""
       });
       if (ol.childNodes.length) box.appendChild(ol);
       else box.appendChild(el("p", "none", "Nothing is listed on nofuntroy.com for this night."));
-      if (ol.childNodes.length > 1) {                // two shows: one link for the whole night
+      if (ol.childNodes.length > 1 && byDay[selected].some(function (n) { return n.page; })) {                // two shows: one link for the whole night
         var both = el("button", "btn both", "Share this night"), night = selected; both.type = "button"; both.insertAdjacentHTML("afterbegin", SHARE_I);
         both.addEventListener("click", function () { share(new URL("shows/" + night + ".html", location.href).href, "No Fun shows", both); });
         box.appendChild(both);
@@ -2066,7 +2069,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
     small_copies(nights, posters, out)
     book = show_pages.give_addresses(nights, show_pages.read_book(out))
     new = digest(nights)
-    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + Path(show_pages.__file__).read_text("utf-8") + site_url + json.dumps(posters, sort_keys=True)
+    look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + Path(show_pages.__file__).read_text("utf-8") + site_url + str(SHOW_PAGE_LINKS) + json.dumps(posters, sort_keys=True)
                            + json.dumps(load_closed_days())).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
     if not force and old_file.exists():
@@ -2078,7 +2081,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
             pass
     (out / "index.html").write_text(build_html(nights, site_url, now, posters), "utf-8")
     (out / "calendar.ics").write_bytes(build_ics(nights, now).encode("utf-8"))
-    show_pages.write(nights, book, out, site_url, now, build_ics)
+    show_pages.write(nights, book, out, site_url, now, build_ics, SHOW_PAGE_LINKS)
     old_file.write_text(json.dumps({
         "digest": new, "look": look, "generated": now.isoformat(), "source": FEED_URL,
         "nights": [asdict(n) for n in nights]}, indent=1, ensure_ascii=False) + "\n", "utf-8")

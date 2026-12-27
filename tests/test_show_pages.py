@@ -127,6 +127,8 @@ class Pages(unittest.TestCase):
         self.assertEqual(sp.slug("???"), "show")
 
     def test_the_calendar_links_each_show_and_a_broken_book_stops_the_build(self):
+        self.addCleanup(setattr, build, "SHOW_PAGE_LINKS", build.SHOW_PAGE_LINKS)
+        build.SHOW_PAGE_LINKS = True
         n = night()
         build.write_site([n], self.out, SITE, False, NOW)
         index = (self.out / "index.html").read_text("utf-8")
@@ -137,6 +139,22 @@ class Pages(unittest.TestCase):
         (self.out / "shows/links.json").write_text("{cut")
         with self.assertRaises(ValueError):
             build.write_site([dataclasses.replace(n)], self.out, SITE, True, NOW)
+
+
+class Switch(unittest.TestCase):
+    def test_links_to_show_pages_can_be_hidden_and_brought_back(self):
+        was = build.SHOW_PAGE_LINKS
+        self.addCleanup(setattr, build, "SHOW_PAGE_LINKS", was)
+        with tempfile.TemporaryDirectory() as tmp:
+            out, page = Path(tmp), "shows/2026-12-26-pony-in-the-pancake-the-ams.html"
+            for on in (True, False, True):                                       # no --force: turning it is enough for a new build
+                build.SHOW_PAGE_LINKS = on
+                self.assertTrue(build.write_site([night(ticket_url="https://www.eventbrite.com/e/1")], out, SITE, False, NOW))
+                index = (out / "index.html").read_text("utf-8")
+                self.assertEqual(page in index, on)
+                self.assertEqual(page in (out / "sitemap.xml").read_text("utf-8"), on)
+                self.assertIn("https://www.eventbrite.com/e/1", index)
+                self.assertTrue((out / page).exists() and (out / page).with_suffix(".ics").exists() and (out / "shows/2026-12-26.html").exists())   # links already sent
 
 
 if __name__ == "__main__":
