@@ -471,6 +471,27 @@ class Build(unittest.TestCase):
         page = build.build_html(build.nights_from_feed(feed), build.SITE_URL, NOW)
         self.assertNotIn("<script>alert(1)", page)
 
+    def test_feed_starts_yesterday_and_moves_on_by_itself(self):
+        def night(uid, start, end):
+            return dataclasses.replace(self.nights[0], uid=uid, start=start, end=end)
+        nights = [night("old", "2026-12-26T18:30:00-05:00", "2026-12-26T23:00:00-05:00"),
+                  night("late", "2026-12-26T21:00:00-05:00", "2026-12-27T02:00:00-05:00"),
+                  night("yesterday", "2026-12-27T18:00:00-05:00", "2026-12-27T23:30:00-05:00"),
+                  night("break", "2026-12-20T12:00:00-05:00", "2026-12-28T12:00:00-05:00"),
+                  night("next", "2027-03-01T18:00:00-05:00", "2027-03-01T23:00:00-05:00")]
+        at = lambda day, hour: datetime(2026, 12, day, hour, 30, tzinfo=build.TZ)
+        ids = lambda now: [n.uid for n in build.in_feed(nights, now)]
+        self.assertEqual(ids(at(28, 0)), ["late", "yesterday", "break", "next"])
+        self.assertEqual(ids(at(28, 23)), ["late", "yesterday", "break", "next"])     # already the 29th in UTC
+        self.assertEqual(ids(at(29, 10)), ["break", "next"])
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            self.assertTrue(build.write_site(nights, out, build.SITE_URL, False, at(28, 10)))
+            self.assertFalse(build.write_site(nights, out, build.SITE_URL, False, at(28, 12)))
+            self.assertTrue(build.write_site(nights, out, build.SITE_URL, False, at(29, 10)))
+            self.assertEqual((out / "calendar.ics").read_text("utf-8").count("BEGIN:VEVENT"), 2)
+            self.assertEqual(len(json.loads((out / "events.json").read_text("utf-8"))["nights"]), 5)
+
     def test_unchanged_nights_write_nothing(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)

@@ -449,6 +449,13 @@ def _utc(iso: str) -> str:
     return datetime.fromisoformat(iso).astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 
 
+def in_feed(nights: list[Night], now: datetime) -> list[Night]:
+    """What the subscription feed holds (Hunter 2026-12-28): everything from yesterday on, by the Eastern day a night ends.
+    The page keeps its past nights."""
+    yesterday = (now.astimezone(TZ) - timedelta(days=1)).date()
+    return [n for n in nights if datetime.fromisoformat(n.end).astimezone(TZ).date() >= yesterday]
+
+
 def build_ics(nights: list[Night], stamp: datetime) -> str:
     lines = [
         "BEGIN:VCALENDAR",
@@ -2068,7 +2075,8 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
     fill_image_sizes(nights, out, fetch_remote=fetch_images, previous=previous)
     small_copies(nights, posters, out)
     book = show_pages.give_addresses(nights, show_pages.read_book(out))
-    new = digest(nights)
+    feed = in_feed(nights, now)
+    new = digest(nights + feed)                      # the feed moves on every day, also when no night changed
     look = hashlib.sha256((TEMPLATE + STYLE + SCRIPT + Path(show_pages.__file__).read_text("utf-8") + site_url + str(SHOW_PAGE_LINKS) + json.dumps(posters, sort_keys=True)
                            + json.dumps(load_closed_days())).encode("utf-8")).hexdigest()[:12]
     old_file = out / "events.json"
@@ -2080,7 +2088,7 @@ def write_site(nights: list[Night], out: Path, site_url: str, force: bool,
         except ValueError:
             pass
     (out / "index.html").write_text(build_html(nights, site_url, now, posters), "utf-8")
-    (out / "calendar.ics").write_bytes(build_ics(nights, now).encode("utf-8"))
+    (out / "calendar.ics").write_bytes(build_ics(feed, now).encode("utf-8"))
     show_pages.write(nights, book, out, site_url, now, build_ics, SHOW_PAGE_LINKS)
     old_file.write_text(json.dumps({
         "digest": new, "look": look, "generated": now.isoformat(), "source": FEED_URL,
