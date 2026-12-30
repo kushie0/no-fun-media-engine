@@ -369,6 +369,20 @@
    "file": "26-12-14_vcrvortex_tuesday-december-15-kill-bill-the-whole_Dg8hy3aNPem.jpg",
    "src": "posters/2026-12-15_nyp7ja3rs72r3aj5ctgl7x57r7jw9j.jpg",
    "picked_at": "2026-12-21T18:02:10+00:00"
+  },
+  "2026-12-30/no-fun-open-mic-talent-show-4": {
+   "night": "2026-12-30",
+   "listing_id": "no-fun-open-mic-talent-show-4",
+   "file": "26-12-29_nofunshows_this-week-at-nofun-12-28-1-1-monday-12-28_DhipO3eRq0a_03.png",
+   "src": "posters/2026-12-30_no-fun-open-mic-talent-show-4.png",
+   "picked_at": "2026-12-30T15:50:22+00:00"
+  },
+  "2026-12-31/no-fun-new-years-eve-bash": {
+   "night": "2026-12-31",
+   "listing_id": "no-fun-new-years-eve-bash",
+   "file": "26-12-29_nofunshows_new-years-eve-last-show-of-the_DhifvIGRv-R.png",
+   "src": "posters/2026-12-31_no-fun-new-years-eve-bash.png",
+   "picked_at": "2026-12-30T15:50:32+00:00"
   }
  },
  "months": {
@@ -402,6 +416,6 @@
    }
   }
  },
- "updated": "2026-12-25T13:23:36-05:00",
+ "updated": "2026-12-30T11:49:14-05:00",
  "version": 1
 }

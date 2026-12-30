@@ -1,7 +1,7 @@
 {
- "digest": "434064e2e4ebcb72",
+ "digest": "409ff243c812328c",
  "look": "cfa007909b4b",
- "generated": "2026-12-30T10:21:21.738884-05:00",
+ "generated": "2026-12-30T11:49:15.842746-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -846,7 +846,7 @@
    "ticket_url": null,
    "label": "FREE",
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1796153087253-0QSE74MJ66NUHVQMS8F5/images-5.png",
-   "poster": null,
+   "poster": "posters/2026-12-30_no-fun-open-mic-talent-show-4.png?v=3765dfbb",
    "big": false,
    "price": null,
    "doors": null,
@@ -854,11 +854,11 @@
    "about": null,
    "sold_out": false,
    "prices": [],
-   "poster_w": null,
-   "poster_h": null,
+   "poster_w": 1440,
+   "poster_h": 1787,
    "image_w": 447,
    "image_h": 447,
-   "small": null,
+   "small": "posters/small/2026-12-30_no-fun-open-mic-talent-show-4.3765dfbb.webp",
    "venue": null,
    "page": "shows/2026-12-30-no-fun-open-mic-and-talent-show.html"
   },
@@ -871,7 +871,7 @@
    "ticket_url": "https://www.eventbrite.com/e/no-fun-new-years-eve-21-tickets-2007923644673",
    "label": "MORE INFO COMING SOON",
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797286384241-IZOBMRIXE3M58OG70V8K/images.jpeg",
-   "poster": null,
+   "poster": "posters/2026-12-31_no-fun-new-years-eve-bash.png?v=8675fe79",
    "big": false,
    "price": 10.0,
    "doors": null,
@@ -881,11 +881,11 @@
    "prices": [
     10.0
    ],
-   "poster_w": null,
-   "poster_h": null,
+   "poster_w": 2048,
+   "poster_h": 1600,
    "image_w": 336,
    "image_h": 199,
-   "small": null,
+   "small": "posters/small/2026-12-31_no-fun-new-years-eve-bash.8675fe79.webp",
    "venue": null,
    "page": "shows/2026-12-31-no-fun-new-years-eve-bash.html"
   },
