@@ -1,7 +1,7 @@
 {
- "digest": "409ff243c812328c",
+ "digest": "3e634cc568e352c1",
  "look": "cfa007909b4b",
- "generated": "2026-12-30T11:49:15.842746-05:00",
+ "generated": "2026-12-30T12:13:18.374442-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -871,7 +871,7 @@
    "ticket_url": "https://www.eventbrite.com/e/no-fun-new-years-eve-21-tickets-2007923644673",
    "label": "MORE INFO COMING SOON",
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797286384241-IZOBMRIXE3M58OG70V8K/images.jpeg",
-   "poster": "posters/2026-12-31_no-fun-new-years-eve-bash.png?v=8675fe79",
+   "poster": "posters/2026-12-31_no-fun-new-years-eve-bash.png?v=e140ffa5",
    "big": false,
    "price": 10.0,
    "doors": null,
@@ -881,11 +881,11 @@
    "prices": [
     10.0
    ],
-   "poster_w": 2048,
-   "poster_h": 1600,
+   "poster_w": 1125,
+   "poster_h": 1396,
    "image_w": 336,
    "image_h": 199,
-   "small": "posters/small/2026-12-31_no-fun-new-years-eve-bash.8675fe79.webp",
+   "small": "posters/small/2026-12-31_no-fun-new-years-eve-bash.e140ffa5.webp",
    "venue": null,
    "page": "shows/2026-12-31-no-fun-new-years-eve-bash.html"
   },
