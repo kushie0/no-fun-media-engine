@@ -10,15 +10,15 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:6b20690590d9f91bc94e748f@nofuntroy.com
-DTSTAMP:20261231T215102Z
+DTSTAMP:20261231T215147Z
 DTSTART:20270131T000000Z
-DTEND:20270131T000000Z
+DTEND:20270131T040000Z
 SUMMARY:Mista Pigz x SC Static Album Release Show
 LOCATION:No Fun\, 275 River St\, Troy\, NY
 URL:https://www.eventbrite.com/e/mista-pigz-x-sc-static-album-release-show-
- tickets-2006801955671
+ tickets-2006801955671?aff=oddtdtcreator
 DESCRIPTION:Tickets: https://www.eventbrite.com/e/mista-pigz-x-sc-static-al
- bum-release-show-tickets-2006801955671\nDetails: https://www.nofuntroy.com
- /events/mista-pigz-x-sc-static-album-release-show
+ bum-release-show-tickets-2006801955671?aff=oddtdtcreator\nDetails: https:/
+ /www.nofuntroy.com/events/mista-pigz-x-sc-static-album-release-show
 END:VEVENT
 END:VCALENDAR

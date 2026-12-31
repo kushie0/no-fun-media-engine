@@ -1,7 +1,7 @@
 {
- "digest": "cdb7755f45214266",
+ "digest": "7ab74ef82837d437",
  "look": "cfa007909b4b",
- "generated": "2026-12-31T16:51:02.451343-05:00",
+ "generated": "2026-12-31T16:51:47.713973-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -1302,12 +1302,39 @@
    "page": "shows/2027-01-29-hellseeker-goth-nite.html"
   },
   {
+   "uid": "eb-2006801955671@eventbrite",
+   "title": "StaticPigz Release Show w/ Blizz the iLLest / GRIMEWAV + more",
+   "start": "2027-01-30T19:00:00-05:00",
+   "end": "2027-01-30T19:00:00-05:00",
+   "page_url": "https://www.eventbrite.com/e/staticpigz-release-show-w-blizz-the-illest-grimewav-more-tickets-2006801955671",
+   "ticket_url": "https://www.eventbrite.com/e/staticpigz-release-show-w-blizz-the-illest-grimewav-more-tickets-2006801955671",
+   "label": null,
+   "image": null,
+   "poster": null,
+   "big": false,
+   "price": 18.73,
+   "doors": null,
+   "age": null,
+   "about": "Blizz the iLLest / GRIMEWAV / The Know Names / King Gus & Declan the Celebrity / Shyste & Xwkisit / Benwah & Juice Mega / StaticPigz",
+   "sold_out": false,
+   "prices": [
+    18.73
+   ],
+   "poster_w": null,
+   "poster_h": null,
+   "image_w": null,
+   "image_h": null,
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-01-30-staticpigz-release-show-w-blizz-the-illest.html"
+  },
+  {
    "uid": "6b20690590d9f91bc94e748f@nofuntroy.com",
    "title": "Mista Pigz x SC Static Album Release Show",
    "start": "2027-01-30T19:00:00-05:00",
-   "end": "2027-01-30T19:00:00-05:00",
+   "end": "2027-01-30T23:00:00-05:00",
    "page_url": "https://www.nofuntroy.com/events/mista-pigz-x-sc-static-album-release-show",
-   "ticket_url": "https://www.eventbrite.com/e/mista-pigz-x-sc-static-album-release-show-tickets-2006801955671",
+   "ticket_url": "https://www.eventbrite.com/e/mista-pigz-x-sc-static-album-release-show-tickets-2006801955671?aff=oddtdtcreator",
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797286190052-PNTMUH0SUC37F2N6AUZZ/IMG_3537.jpeg",
    "poster": "posters/2027-01-30_mista-pigz-x-sc-static-album-release-show.jpg?v=87ad8265",
@@ -1315,7 +1342,7 @@
    "price": 18.73,
    "doors": null,
    "age": null,
-   "about": "Mista Pigz x SC Static Album Release Show - presented by Super Dark Collective",
+   "about": "Blizz the iLLest / GRIMEWAV / The Know Names / King Gus & Declan the Celebrity / Shyste & Xwkisit / Benwah & Juice Mega / StaticPigz",
    "sold_out": false,
    "prices": [
     18.73

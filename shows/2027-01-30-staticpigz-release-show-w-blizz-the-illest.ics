@@ -1,0 +1,25 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:eb-2006801955671@eventbrite
+DTSTAMP:20261231T215147Z
+DTSTART:20270131T000000Z
+DTEND:20270131T000000Z
+SUMMARY:StaticPigz Release Show w/ Blizz the iLLest / GRIMEWAV + more
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/staticpigz-release-show-w-blizz-the-illest
+ -grimewav-more-tickets-2006801955671
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/staticpigz-release-show-w
+ -blizz-the-illest-grimewav-more-tickets-2006801955671\nDetails: https://ww
+ w.eventbrite.com/e/staticpigz-release-show-w-blizz-the-illest-grimewav-mor
+ e-tickets-2006801955671
+END:VEVENT
+END:VCALENDAR
