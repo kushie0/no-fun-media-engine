@@ -1,7 +1,7 @@
 {
- "digest": "792e08df0dbad66d",
+ "digest": "cdb7755f45214266",
  "look": "cfa007909b4b",
- "generated": "2026-12-31T12:38:52.091680-05:00",
+ "generated": "2026-12-31T16:51:02.451343-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -1310,7 +1310,7 @@
    "ticket_url": "https://www.eventbrite.com/e/mista-pigz-x-sc-static-album-release-show-tickets-2006801955671",
    "label": null,
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797286190052-PNTMUH0SUC37F2N6AUZZ/IMG_3537.jpeg",
-   "poster": null,
+   "poster": "posters/2027-01-30_mista-pigz-x-sc-static-album-release-show.jpg?v=87ad8265",
    "big": false,
    "price": 18.73,
    "doors": null,
@@ -1320,11 +1320,11 @@
    "prices": [
     18.73
    ],
-   "poster_w": null,
-   "poster_h": null,
+   "poster_w": 1000,
+   "poster_h": 1241,
    "image_w": 2500,
    "image_h": 2500,
-   "small": null,
+   "small": "posters/small/2027-01-30_mista-pigz-x-sc-static-album-release-show.87ad8265.webp",
    "venue": null,
    "page": "shows/2027-01-30-mista-pigz-x-sc-static-album-release-show.html"
   },
