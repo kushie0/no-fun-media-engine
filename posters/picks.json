@@ -391,6 +391,14 @@
    "src": "posters/2027-01-30_mista-pigz-x-sc-static-album-release-show.jpg",
    "picked_at": "2026-12-31T16:49:26-05:00",
    "auto": true
+  },
+  "2027-03-15/crisis-isolation-presents-liberty-justice-tx-tickets-2006925840213": {
+   "night": "2027-03-15",
+   "listing_id": "crisis-isolation-presents-liberty-justice-tx-tickets-2006925840213",
+   "file": "26-12-16_crisisisolation_crisis-isolation-presents-monday-march-15th-cheap-heat_DhA4I2EgAJ7.jpg",
+   "src": "posters/2027-03-15_crisis-isolation-presents-liberty-justice-tx-tickets-2006925840213.jpg",
+   "picked_at": "2026-12-25T12:42:14-05:00",
+   "auto": true
   }
  },
  "months": {
@@ -424,6 +432,6 @@
    }
   }
  },
- "updated": "2026-12-31T16:51:00-05:00",
+ "updated": "2027-01-01T10:20:45-05:00",
  "version": 1
 }
