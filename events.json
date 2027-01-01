@@ -1,7 +1,7 @@
 {
- "digest": "7ab74ef82837d437",
+ "digest": "14e845d1dd12f4d3",
  "look": "cfa007909b4b",
- "generated": "2026-12-31T16:51:47.713973-05:00",
+ "generated": "2027-01-01T01:34:21.144013-05:00",
  "source": "https://www.nofuntroy.com/events?format=json",
  "nights": [
   {
@@ -864,23 +864,21 @@
   },
   {
    "uid": "6b206997c0606e232954ad3c@nofuntroy.com",
-   "title": "NO FUN - NEW YEARS EVE (21+)",
-   "start": "2026-12-31T19:00:00-05:00",
-   "end": "2026-12-31T19:00:00-05:00",
+   "title": "No Fun New Years Eve Bash",
+   "start": "2026-12-31T19:00:00.094000-05:00",
+   "end": "2026-12-31T23:00:00.094000-05:00",
    "page_url": "https://www.nofuntroy.com/events/no-fun-new-years-eve-bash",
-   "ticket_url": "https://www.eventbrite.com/e/no-fun-new-years-eve-21-tickets-2007923644673",
+   "ticket_url": null,
    "label": "MORE INFO COMING SOON",
    "image": "https://images.squarespace-cdn.com/content/v1/617abd1c0421534a734278c1/1797286384241-IZOBMRIXE3M58OG70V8K/images.jpeg",
    "poster": "posters/2026-12-31_no-fun-new-years-eve-bash.png?v=e140ffa5",
    "big": false,
-   "price": 10.0,
+   "price": null,
    "doors": null,
    "age": null,
-   "about": "NO FUN STAFF BANDS ROCK FOR YOU! FULL LINEUP TBA (21+) CHAMPAGNE TOAST & $5 GLASSES ALL NITE",
+   "about": null,
    "sold_out": false,
-   "prices": [
-    10.0
-   ],
+   "prices": [],
    "poster_w": 1125,
    "poster_h": 1396,
    "image_w": 336,
@@ -1814,6 +1812,33 @@
    "small": "posters/small/2027-03-05_nuovo-testamento-presented-by-hellseeker-club.52799ae1.webp",
    "venue": null,
    "page": "shows/2027-03-05-nuovo-testamento.html"
+  },
+  {
+   "uid": "eb-2006925840213@eventbrite",
+   "title": "Crisis Isolation Presents: LIBERTY & JUSTICE (TX)",
+   "start": "2027-03-15T19:00:00-04:00",
+   "end": "2027-03-15T19:00:00-04:00",
+   "page_url": "https://www.eventbrite.com/e/crisis-isolation-presents-liberty-justice-tx-tickets-2006925840213",
+   "ticket_url": "https://www.eventbrite.com/e/crisis-isolation-presents-liberty-justice-tx-tickets-2006925840213",
+   "label": null,
+   "image": null,
+   "poster": null,
+   "big": false,
+   "price": 13.08,
+   "doors": null,
+   "age": null,
+   "about": "Cheap Heat, Liberty & Justice (TX), Taker (Buffalo), Killing Dream, Sharp End - Oi, Punk, Rock n Roll for everyone",
+   "sold_out": false,
+   "prices": [
+    13.08
+   ],
+   "poster_w": null,
+   "poster_h": null,
+   "image_w": null,
+   "image_h": null,
+   "small": null,
+   "venue": null,
+   "page": "shows/2027-03-15-crisis-isolation-presents-liberty-and-justice-tx.html"
   },
   {
    "uid": "6b2427bf0e3029252e10fa5b@nofuntroy.com",

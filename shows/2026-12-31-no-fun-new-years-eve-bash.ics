@@ -10,15 +10,13 @@ REFRESH-INTERVAL;VALUE=DURATION:PT12H
 X-PUBLISHED-TTL:PT12H
 BEGIN:VEVENT
 UID:6b206997c0606e232954ad3c@nofuntroy.com
-DTSTAMP:20261231T215147Z
+DTSTAMP:20270101T063421Z
 DTSTART:20270101T000000Z
-DTEND:20270101T000000Z
-SUMMARY:NO FUN - NEW YEARS EVE (21+)
+DTEND:20270101T040000Z
+SUMMARY:No Fun New Years Eve Bash
 LOCATION:No Fun\, 275 River St\, Troy\, NY
-URL:https://www.eventbrite.com/e/no-fun-new-years-eve-21-tickets-2007923644
- 673
-DESCRIPTION:MORE INFO COMING SOON\nTickets: https://www.eventbrite.com/e/no
- -fun-new-years-eve-21-tickets-2007923644673\nDetails: https://www.nofuntro
- y.com/events/no-fun-new-years-eve-bash
+URL:https://www.nofuntroy.com/events/no-fun-new-years-eve-bash
+DESCRIPTION:MORE INFO COMING SOON\nDetails: https://www.nofuntroy.com/event
+ s/no-fun-new-years-eve-bash
 END:VEVENT
 END:VCALENDAR
