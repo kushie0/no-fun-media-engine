@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//No Fun//nofun-calendar//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:No Fun shows
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:Upcoming shows at No Fun\, Troy NY. Updates daily.
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:6b38278c68e61d63824ff109@nofuntroy.com
+DTSTAMP:20270102T152042Z
+DTSTART:20270129T000000Z
+DTEND:20270129T000000Z
+SUMMARY:Cronies (NYC) / Brick Windows / Proximity Crush
+LOCATION:No Fun\, 275 River St\, Troy\, NY
+URL:https://www.eventbrite.com/e/cronies-nyc-brick-windows-proximity-crush-
+ tickets-2008335787403
+DESCRIPTION:Tickets: https://www.eventbrite.com/e/cronies-nyc-brick-windows
+ -proximity-crush-tickets-2008335787403\nDetails: https://www.nofuntroy.com
+ /events/cronies-nyc-brick-windows-proximity-crush
+END:VEVENT
+END:VCALENDAR
